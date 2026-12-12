@@ -2,6 +2,11 @@
 @import "tailwindcss";
 @custom-variant dark (&:is(.dark *));
 @import "./kuroto-theme.css";
-@import "./legacy-1.css";
-@import "./legacy-2.css";
-@import "./legacy-3.css";
+@import "./legacy-watch.css";
+@import "./legacy-hud.css";
+@import "./legacy-dropdown.css";
+@import "./legacy-settings-a.css";
+@import "./legacy-settings-b.css";
+@import "./legacy-nav-auth.css";
+@import "./legacy-sync-a.css";
+@import "./legacy-sync-b.css";
