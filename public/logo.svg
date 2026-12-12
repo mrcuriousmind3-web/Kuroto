@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 96" fill="none">
+  <defs>
+    <radialGradient id="kLogoBg" cx="50%" cy="45%" r="65%">
+      <stop offset="0%" stop-color="#3b0710"/>
+      <stop offset="65%" stop-color="#110305"/>
+      <stop offset="100%" stop-color="#050507"/>
+    </radialGradient>
+    <linearGradient id="kLogoCrim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff6b6b"/>
+      <stop offset="45%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#b91c1c"/>
+    </linearGradient>
+    <linearGradient id="kTextGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="62%" stop-color="#ffe4e6"/>
+      <stop offset="100%" stop-color="#ef4444"/>
+    </linearGradient>
+  </defs>
+  <!-- Left Bunny Girl Chibi Emblem -->
+  <g transform="translate(8, 6)">
+    <rect x="2" y="8" width="76" height="76" rx="20" fill="url(#kLogoBg)" stroke="url(#kLogoCrim)" stroke-width="2.5"/>
+    <!-- Left & Right Bunny Ears peeking out above badge -->
+    <path d="M25 32 C17 16 19 2 27 2 C34 2 35 16 34 29 Z" fill="#18181b" stroke="#ef4444" stroke-width="1.8"/>
+    <path d="M26 27 C23 17 24 7 27 7 C31 7 31 17 31 27 Z" fill="#dc2626"/>
+    <path d="M55 32 C63 16 61 2 53 2 C46 2 45 16 46 29 Z" fill="#18181b" stroke="#ef4444" stroke-width="1.8"/>
+    <path d="M54 27 C57 17 56 7 53 7 C49 7 49 17 49 27 Z" fill="#dc2626"/>
+    <!-- Headband -->
+    <path d="M23 36 C30 28 50 28 57 36" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+    <!-- Twin tails -->
+    <path d="M18 42 C11 50 11 64 18 72 C21 63 21 54 22 46 Z" fill="#09090b" stroke="#991b1b" stroke-width="1.2"/>
+    <path d="M62 42 C69 50 69 64 62 72 C59 63 59 54 58 46 Z" fill="#09090b" stroke="#991b1b" stroke-width="1.2"/>
+    <!-- Chibi Face -->
+    <path d="M21 45 C21 31 59 31 59 45 C59 61 51 71 40 71 C29 71 21 61 21 45 Z" fill="#fff1f2" stroke="#18181b" stroke-width="1.5"/>
+    <!-- Eyes -->
+    <ellipse cx="31" cy="51" rx="4.2" ry="5.3" fill="#18181b"/>
+    <ellipse cx="31" cy="52" rx="3" ry="3.8" fill="#dc2626"/>
+    <circle cx="29.6" cy="49.5" r="1.5" fill="#ffffff"/>
+    <circle cx="32.5" cy="53.8" r="0.8" fill="#fecaca"/>
+    <ellipse cx="49" cy="51" rx="4.2" ry="5.3" fill="#18181b"/>
+    <ellipse cx="49" cy="52" rx="3" ry="3.8" fill="#dc2626"/>
+    <circle cx="47.6" cy="49.5" r="1.5" fill="#ffffff"/>
+    <circle cx="50.5" cy="53.8" r="0.8" fill="#fecaca"/>
+    <!-- Blush -->
+    <ellipse cx="26" cy="57.5" rx="3" ry="1.5" fill="#f87171" opacity="0.6"/>
+    <ellipse cx="54" cy="57.5" rx="3" ry="1.5" fill="#f87171" opacity="0.6"/>
+    <!-- Mouth & tiny fang -->
+    <path d="M36 60 Q38 62.8 40 60 Q42 62.8 44 60" stroke="#18181b" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+    <polygon points="42.2,60.8 43.4,60.8 42.8,62.5" fill="#ffffff"/>
+    <!-- Bangs -->
+    <path d="M20 44 C21 30 29 27 40 27 C51 27 59 30 60 44 C55 38 50 37 46 43 C44 36 41 36 40 42 C38 35 35 35 32 43 C28 37 24 38 20 44 Z" fill="#18181b"/>
+    <path d="M27 33 Q35 30 43 33" stroke="#f87171" stroke-width="1.2" opacity="0.7" stroke-linecap="round"/>
+    <!-- Bowtie -->
+    <polygon points="40,74 32,70 32,79" fill="url(#kLogoCrim)"/>
+    <polygon points="40,74 48,70 48,79" fill="url(#kLogoCrim)"/>
+    <circle cx="40" cy="74.5" r="2.4" fill="#ffe4e6" stroke="#991b1b" stroke-width="1"/>
+  </g>
+  <!-- KUROTO Wordmark + Crimson Accent Bar -->
+  <g transform="translate(100, 18)">
+    <text x="0" y="38" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="900" font-size="38" letter-spacing="-1.5" fill="url(#kTextGrad)">KUROTO</text>
+    <rect x="2" y="47" width="42" height="3.5" rx="1.75" fill="#ef4444"/>
+    <text x="52" y="53" font-family="Inter, system-ui, -apple-system, sans-serif" font-weight="700" font-size="11" letter-spacing="3.5" fill="#a1a1aa">ANIME &amp; MANGA</text>
+  </g>
+</svg>
