@@ -9,17 +9,10 @@
       <div class="relative z-10 flex h-full min-h-0 w-full flex-1 flex-col gap-3 p-4 xl:gap-4 xl:p-5 c-1u7mu3r">
         <div class="relative z-10 flex shrink-0 flex-col items-center gap-4 c-1u7mu3r">
           <div class="relative aspect-[2/3] w-full max-w-[170px] overflow-hidden rounded-lg border border-white/10 shadow-2xl xl:max-w-[200px] c-1u7mu3r">
-            <img
-              :alt="displayTitle"
-              class="h-full w-full object-cover transition-transform duration-500 hover:scale-105 c-1u7mu3r"
-              loading="lazy"
-              :src="anime.coverImage?.extraLarge"
-            />
+            <img :alt="displayTitle" class="h-full w-full object-cover transition-transform duration-500 hover:scale-105 c-1u7mu3r" loading="lazy" :src="anime.coverImage?.extraLarge" />
           </div>
           <div class="w-full text-center c-1u7mu3r">
-            <h2 class="line-clamp-2 text-lg leading-tight font-bold text-white xl:text-xl c-1u7mu3r" :title="displayTitle">
-              {{ displayTitle }}
-            </h2>
+            <h2 class="line-clamp-2 text-lg leading-tight font-bold text-white xl:text-xl c-1u7mu3r" :title="displayTitle">{{ displayTitle }}</h2>
           </div>
         </div>
 
@@ -28,17 +21,14 @@
             <div class="absolute top-0 right-0 h-full w-1 bg-white/10 c-1u7mu3r"></div>
             <div class="relative z-10 flex skew-x-12 items-center gap-1.5 text-[11px] font-black tracking-wider text-primary uppercase c-1u7mu3r">
               <svg aria-hidden="true" class="lucide-icon lucide lucide-captions size-3.5" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
-                <rect height="14" rx="2" ry="2" width="18" x="3" y="5"></rect>
-                <path d="M7 15h4M15 15h2M7 11h2M13 11h4"></path>
+                <rect height="14" rx="2" ry="2" width="18" x="3" y="5"></rect><path d="M7 15h4M15 15h2M7 11h2M13 11h4"></path>
               </svg>
               <span class="c-1u7mu3r">{{ episodeCount }}</span>
             </div>
           </div>
           <div class="relative flex -skew-x-12 items-center justify-center border border-white/10 bg-black/80 px-3 py-1 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-black c-1u7mu3r">
             <div class="absolute top-0 right-0 h-full w-1 bg-white/10 c-1u7mu3r"></div>
-            <div class="relative z-10 flex skew-x-12 items-center justify-center text-[11px] font-black tracking-wider text-primary uppercase c-1u7mu3r">
-              {{ anime.format }}
-            </div>
+            <div class="relative z-10 flex skew-x-12 items-center justify-center text-[11px] font-black tracking-wider text-primary uppercase c-1u7mu3r">{{ anime.format }}</div>
           </div>
           <div
             v-for="cat in categories"
@@ -46,9 +36,7 @@
             class="relative flex -skew-x-12 items-center justify-center border border-white/10 bg-black/80 px-3 py-1 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/50 hover:bg-black c-1u7mu3r"
           >
             <div class="absolute top-0 right-0 h-full w-1 bg-white/10 c-1u7mu3r"></div>
-            <div class="relative z-10 flex skew-x-12 items-center justify-center text-[11px] font-black tracking-wider text-primary uppercase c-1u7mu3r">
-              {{ cat }}
-            </div>
+            <div class="relative z-10 flex skew-x-12 items-center justify-center text-[11px] font-black tracking-wider text-primary uppercase c-1u7mu3r">{{ cat }}</div>
           </div>
         </div>
 
@@ -109,6 +97,8 @@
 </template>
 
 <script setup>
+import WatchRatingCard from './WatchRatingCard.vue'
+
 defineProps({
   anime: { type: Object, required: true },
   displayTitle: { type: String, default: '' },
