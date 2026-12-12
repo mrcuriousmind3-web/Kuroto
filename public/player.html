@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuroto Player</title>
+  <style>
+    html, body { width: 100%; height: 100%; margin: 0; background: #000; color: #fff; font-family: Inter, system-ui, sans-serif; display: flex; align-items: center; justify-content: center; }
+  </style>
+  <script>
+    const d = new URLSearchParams(location.search).get('d') || new URLSearchParams(location.search).get('data') || '';
+    if (d) location.replace('/e/' + encodeURIComponent(d));
+  </script>
+</head>
+<body>
+  <p style="color:#ef4444;font-weight:700;">Kuroto Video Player — Ready</p>
+</body>
+</html>
