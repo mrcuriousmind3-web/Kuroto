@@ -260,6 +260,19 @@ export const useAuth = () => {
     return res
   }
 
+  const claimDevPerks = async (devKey, devTitle = 'Fellow Developer') => {
+    const res = await $fetch('/api/auth/local/claim-dev', {
+      method: 'POST',
+      credentials: 'include',
+      body: { devKey, devTitle }
+    })
+    if (res?.user) {
+      localUser.value = res.user
+      if (res.data) applyAccountSnapshot(res.data)
+    }
+    return res
+  }
+
   const grantDevPerk = async ({ targetUsername, role = 'dev', devTitle = '' }) => {
     const res = await $fetch('/api/auth/local/grant-perk', {
       method: 'POST',
@@ -323,6 +336,7 @@ export const useAuth = () => {
     loginLocal,
     registerLocal,
     claimCreatorPerks,
+    claimDevPerks,
     grantDevPerk,
     syncAccountSnapshot,
     signOutLocal,

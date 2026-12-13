@@ -64,17 +64,29 @@ export function verifyPassword(password, storedHash) {
   return crypto.timingSafeEqual(derived, expected)
 }
 
-export function isCreatorKeyConfigured() {
-  return Boolean(String(process.env.KUROTO_CREATOR_KEY || '').trim())
-}
-
-export function verifyCreatorKey(candidate) {
-  const expected = String(process.env.KUROTO_CREATOR_KEY || '').trim()
+function verifySecretKey(envVarName, candidate) {
+  const expected = String(process.env[envVarName] || '').trim()
   const provided = String(candidate || '').trim()
   if (!expected || !provided) return false
   const a = crypto.createHash('sha256').update(expected).digest()
   const b = crypto.createHash('sha256').update(provided).digest()
   return crypto.timingSafeEqual(a, b)
+}
+
+export function isCreatorKeyConfigured() {
+  return Boolean(String(process.env.KUROTO_CREATOR_KEY || '').trim())
+}
+
+export function verifyCreatorKey(candidate) {
+  return verifySecretKey('KUROTO_CREATOR_KEY', candidate)
+}
+
+export function isDevKeyConfigured() {
+  return Boolean(String(process.env.KUROTO_DEV_KEY || '').trim())
+}
+
+export function verifyDevKey(candidate) {
+  return verifySecretKey('KUROTO_DEV_KEY', candidate)
 }
 
 function getSessionSecret() {

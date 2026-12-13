@@ -29,6 +29,7 @@ const {
   isCreator,
   hasDevPerks,
   claimCreatorPerks,
+  claimDevPerks,
   grantDevPerk,
   openLoginModal,
   init
@@ -42,6 +43,10 @@ const uploadError = ref('')
 const creatorKeyInput = ref('')
 const creatorTitleInput = ref('Website Creator')
 const claimingCreator = ref(false)
+
+const devKeyInput = ref('')
+const devKeyTitleInput = ref('Fellow Developer')
+const claimingDev = ref(false)
 
 const devTargetUsername = ref('')
 const devGrantRole = ref('dev')
@@ -104,7 +109,7 @@ watch(profile, () => {
 function selectDecoration(dec) {
   if (!canUsePerk(dec.tier, userRole.value)) {
     activeSection.value = 'perks'
-    perkActionErr.value = `"${dec.name}" requires ${dec.tier === 'creator' ? 'Creator' : 'Fellow Developer'} perks. Contact for Perks or unlock below.`
+    perkActionErr.value = `"${dec.name}" requires ${dec.tier === 'creator' ? 'Creator' : 'Fellow Developer'} perks. Enter your code or contact for perks below.`
     return
   }
   draft.avatarDecoration = dec.id
@@ -113,7 +118,7 @@ function selectDecoration(dec) {
 function selectEffect(ef) {
   if (!canUsePerk(ef.tier, userRole.value)) {
     activeSection.value = 'perks'
-    perkActionErr.value = `"${ef.name}" requires ${ef.tier === 'creator' ? 'Creator' : 'Fellow Developer'} perks. Contact for Perks or unlock below.`
+    perkActionErr.value = `"${ef.name}" requires ${ef.tier === 'creator' ? 'Creator' : 'Fellow Developer'} perks. Enter your code or contact for perks below.`
     return
   }
   draft.profileEffect = ef.id
@@ -189,7 +194,7 @@ async function handleClaimCreator() {
     return
   }
   if (!creatorKeyInput.value.trim()) {
-    perkActionErr.value = 'Enter your Creator Key first.'
+    perkActionErr.value = 'Enter your Creator Code first.'
     return
   }
   claimingCreator.value = true
@@ -198,9 +203,32 @@ async function handleClaimCreator() {
     creatorKeyInput.value = ''
     perkActionMsg.value = 'Creator Crown unlocked! You now have all Creator & Fellow Dev perks plus permission to grant perks to fellow devs.'
   } catch (err) {
-    perkActionErr.value = err?.data?.statusMessage || err?.statusMessage || err?.message || 'Invalid Creator Key.'
+    perkActionErr.value = err?.data?.statusMessage || err?.statusMessage || err?.message || 'Invalid Creator Code.'
   } finally {
     claimingCreator.value = false
+  }
+}
+
+async function handleClaimDev() {
+  perkActionErr.value = ''
+  perkActionMsg.value = ''
+  if (!localLoggedIn.value) {
+    openLoginModal()
+    return
+  }
+  if (!devKeyInput.value.trim()) {
+    perkActionErr.value = 'Enter the Dev Code first.'
+    return
+  }
+  claimingDev.value = true
+  try {
+    await claimDevPerks(devKeyInput.value.trim(), devKeyTitleInput.value.trim() || 'Fellow Developer')
+    devKeyInput.value = ''
+    perkActionMsg.value = 'Fellow Developer perks unlocked! Cyber Oni Horns, Matrix Cascade, Dev Hologram nameplate, and Dev badges are now yours.'
+  } catch (err) {
+    perkActionErr.value = err?.data?.statusMessage || err?.statusMessage || err?.message || 'Invalid Dev Code.'
+  } finally {
+    claimingDev.value = false
   }
 }
 
@@ -675,7 +703,7 @@ function applyThemePreset(preset) {
                   <div>
                     <h3 class="text-sm font-extrabold text-white">Want Fellow Developer Perks?</h3>
                     <p class="mt-0.5 text-xs text-zinc-300">
-                      Fellow developers &amp; contributors can contact the Kuroto creator directly to receive Dev frames, Matrix Cascade effects, custom dev titles, and badges.
+                      Fellow developers &amp; contributors can contact the Kuroto creator directly for the Dev Code to unlock Dev frames, Matrix Cascade effects, custom dev titles, and badges.
                     </p>
                   </div>
                   <a
@@ -697,12 +725,12 @@ function applyThemePreset(preset) {
                 {{ perkActionErr }}
               </div>
 
-              <!-- Claim Creator Key Box (for website creator before unlocking) -->
-              <div v-if="!isCreator" class="rounded-xl border border-amber-400/30 bg-amber-500/5 p-4 space-y-3">
+              <!-- Claim Dev Code Box (for fellow devs) -->
+              <div v-if="!hasDevPerks" class="rounded-xl border border-cyan-400/30 bg-cyan-500/5 p-4 space-y-3">
                 <div>
-                  <h3 class="text-sm font-extrabold text-amber-300">👑 Website Creator Verification</h3>
+                  <h3 class="text-sm font-extrabold text-cyan-300">💻 Fellow Developer Code</h3>
                   <p class="mt-0.5 text-xs text-zinc-400">
-                    If you are the creator of Kuroto, sign in with your account and enter your Creator Key to permanently unlock all Creator Perks and the ability to grant Fellow Dev perks to other usernames.
+                    Got a Dev Code from the Kuroto Creator? Sign in and enter it here to unlock Fellow Dev frames, Matrix Crimson Cascade, Reactor Overclock, and Dev badges.
                   </p>
                 </div>
                 <div v-if="!localLoggedIn">
@@ -712,7 +740,36 @@ function applyThemePreset(preset) {
                 </div>
                 <div v-else class="space-y-2.5">
                   <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                    <input v-model="creatorKeyInput" type="password" placeholder="Enter Creator Key" class="rounded-xl border border-white/15 bg-black/70 px-3.5 py-2 text-sm text-white focus:border-amber-400 focus:outline-none">
+                    <input v-model="devKeyInput" type="password" placeholder="Enter Dev Code" class="rounded-xl border border-white/15 bg-black/70 px-3.5 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none">
+                    <input v-model="devKeyTitleInput" maxlength="40" placeholder="Custom Dev Title (e.g. Fellow Developer)" class="rounded-xl border border-white/15 bg-black/70 px-3.5 py-2 text-sm text-white focus:border-cyan-400 focus:outline-none">
+                  </div>
+                  <button
+                    type="button"
+                    @click="handleClaimDev"
+                    :disabled="claimingDev"
+                    class="rounded-xl bg-cyan-500 px-4 py-2 text-xs font-extrabold text-black transition-colors hover:bg-cyan-400 disabled:opacity-50"
+                  >
+                    {{ claimingDev ? 'Verifying...' : 'Unlock Dev Perks' }}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Claim Creator Code Box -->
+              <div v-if="!isCreator" class="rounded-xl border border-amber-400/30 bg-amber-500/5 p-4 space-y-3">
+                <div>
+                  <h3 class="text-sm font-extrabold text-amber-300">👑 Website Creator Code</h3>
+                  <p class="mt-0.5 text-xs text-zinc-400">
+                    If you are the creator of Kuroto, sign in with your account and enter the Creator Code to permanently unlock all Creator Perks and grant perks to fellow devs.
+                  </p>
+                </div>
+                <div v-if="!localLoggedIn">
+                  <button type="button" @click="openLoginModal()" class="rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white">
+                    Sign In with Kuroto Account First
+                  </button>
+                </div>
+                <div v-else class="space-y-2.5">
+                  <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <input v-model="creatorKeyInput" type="password" placeholder="Enter Creator Code" class="rounded-xl border border-white/15 bg-black/70 px-3.5 py-2 text-sm text-white focus:border-amber-400 focus:outline-none">
                     <input v-model="creatorTitleInput" maxlength="40" placeholder="Custom Title (e.g. Website Creator)" class="rounded-xl border border-white/15 bg-black/70 px-3.5 py-2 text-sm text-white focus:border-amber-400 focus:outline-none">
                   </div>
                   <button
@@ -731,7 +788,7 @@ function applyThemePreset(preset) {
                 <div>
                   <h3 class="text-sm font-extrabold text-amber-300">👑 Grant Perks to Fellow Developers</h3>
                   <p class="mt-0.5 text-xs text-zinc-400">
-                    Enter any fellow developer's Kuroto username to grant or update their exclusive Dev/Co-Creator profile frames, effects, badges, and custom title. Works even before they register!
+                    Share the Dev Code with fellow devs OR enter any username below to grant or update their exclusive Dev/Co-Creator perks directly.
                   </p>
                 </div>
 
