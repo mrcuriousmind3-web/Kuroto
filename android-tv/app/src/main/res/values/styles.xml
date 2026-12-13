@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.KurotoTV" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+        <item name="android:colorBackground">@android:color/black</item>
+        <item name="colorPrimary">#EF4444</item>
+        <item name="colorPrimaryDark">#000000</item>
+        <item name="colorAccent">#DC2626</item>
+    </style>
+</resources>

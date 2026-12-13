@@ -1,0 +1,70 @@
+name: Build Kuroto TV Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "android-tv/**"
+      - ".github/workflows/build-tv-apk.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-tv-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Generate release signing keystore
+        run: |
+          keytool -genkeypair -v \
+            -keystore /tmp/kuroto-tv-release.jks \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -alias kuroto \
+            -storepass kuroto123 -keypass kuroto123 \
+            -dname "CN=Kuroto TV, OU=TV, O=Kuroto, L=Web, S=Web, C=US"
+
+      - name: Build signed Release TV APK
+        working-directory: android-tv
+        env:
+          KEYSTORE_PATH: /tmp/kuroto-tv-release.jks
+          KEYSTORE_PASS: kuroto123
+          KEY_ALIAS: kuroto
+          KEY_PASS: kuroto123
+        run: gradle assembleRelease --no-daemon
+
+      - name: Prepare TV APK artifact
+        run: cp android-tv/app/build/outputs/apk/release/app-release.apk Kuroto-TV-v1.0.0.apk
+
+      - name: Upload TV APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Kuroto-TV-APK
+          path: Kuroto-TV-v1.0.0.apk
+
+      - name: Publish GitHub Release tv-v1.0.0
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: tv-v1.0.0
+          name: Kuroto Android TV v1.0.0
+          body: |
+            Official Kuroto Android TV / Google TV APK (`Kuroto-TV-v1.0.0.apk`).
+            - Leanback Launcher banner & landscape 10-foot UI
+            - D-pad crimson focus ring & media remote controls (Play/Pause/Back/Menu)
+            - Built-in Mirror Switcher (Vercel <-> Cloudflare Workers)
+          files: Kuroto-TV-v1.0.0.apk

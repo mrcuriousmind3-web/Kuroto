@@ -1,0 +1,46 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <path
+        android:fillColor="#050507"
+        android:pathData="M0,0h320v180h-320z" />
+    <path
+        android:fillColor="#3B0710"
+        android:pathData="M0,0h320v6h-320z" />
+    <path
+        android:fillColor="#EF4444"
+        android:pathData="M0,174h320v6h-320z" />
+    <!-- Left Bunny Emblem -->
+    <path
+        android:fillColor="#18181B"
+        android:strokeColor="#EF4444"
+        android:strokeWidth="2.5"
+        android:pathData="M48,48h64a16,16 0 0,1 16,16v64a16,16 0 0,1 -16,16h-64a16,16 0 0,1 -16,-16v-64a16,16 0 0,1 16,-16z" />
+    <path
+        android:fillColor="#DC2626"
+        android:pathData="M62,56 C56,34 58,20 66,20 C73,20 74,34 72,54 Z" />
+    <path
+        android:fillColor="#DC2626"
+        android:pathData="M98,56 C104,34 102,20 94,20 C87,20 86,34 88,54 Z" />
+    <path
+        android:fillColor="#FFF1F2"
+        android:pathData="M56,82 C56,64 104,64 104,82 C104,102 94,114 80,114 C66,114 56,102 56,82 Z" />
+    <path
+        android:fillColor="#DC2626"
+        android:pathData="M66,85a4,5 0 1,0 8,0a4,5 0 1,0 -8,0z" />
+    <path
+        android:fillColor="#DC2626"
+        android:pathData="M86,85a4,5 0 1,0 8,0a4,5 0 1,0 -8,0z" />
+    <!-- KUROTO TV Text Accent Bars -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M150,62h12v54h-12z M162,89l22,-27h14l-24,27l26,27h-15z" />
+    <path
+        android:fillColor="#EF4444"
+        android:pathData="M150,126h120v6h-120z" />
+    <path
+        android:fillColor="#DC2626"
+        android:pathData="M214,62h56v12h-22v42h-12v-42h-22z" />
+</vector>
