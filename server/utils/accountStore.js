@@ -249,6 +249,61 @@ export async function writeAccount(account, event = null) {
   return payload
 }
 
+function cleanMediaRef(val, maxLen = 220000) {
+  if (typeof val !== 'string') return ''
+  const trimmed = val.trim()
+  if (!trimmed) return ''
+  if (trimmed.length > maxLen) return ''
+  if (
+    trimmed.startsWith('https://') ||
+    trimmed.startsWith('http://') ||
+    trimmed.startsWith('/') ||
+    /^data:image\/(png|jpeg|jpg|webp|gif|svg\+xml);base64,/i.test(trimmed)
+  ) {
+    return trimmed
+  }
+  return ''
+}
+
+function cleanHexColor(val, fallback) {
+  const str = String(val || '').trim()
+  return /^#[0-9a-fA-F]{6}$/.test(str) ? str.toLowerCase() : fallback
+}
+
+export function sanitizeProfile(profile = {}) {
+  if (!profile || typeof profile !== 'object') return {}
+  const safe = {}
+  if (typeof profile.displayName === 'string') safe.displayName = profile.displayName.trim().slice(0, 40)
+  if (typeof profile.pronouns === 'string') safe.pronouns = profile.pronouns.trim().slice(0, 32)
+  if (typeof profile.bio === 'string') safe.bio = profile.bio.slice(0, 300)
+  if (typeof profile.status === 'string' && ['online', 'watching', 'idle', 'dnd', 'invisible'].includes(profile.status)) {
+    safe.status = profile.status
+  }
+  if (typeof profile.customStatusEmoji === 'string') safe.customStatusEmoji = profile.customStatusEmoji.trim().slice(0, 12)
+  if (typeof profile.customStatusText === 'string') safe.customStatusText = profile.customStatusText.trim().slice(0, 80)
+  if (typeof profile.avatar === 'string') safe.avatar = cleanMediaRef(profile.avatar)
+  if (typeof profile.avatarDecoration === 'string') safe.avatarDecoration = profile.avatarDecoration.trim().slice(0, 40)
+  if (typeof profile.bannerPreset === 'string') safe.bannerPreset = profile.bannerPreset.trim().slice(0, 40)
+  if (typeof profile.bannerUrl === 'string') safe.bannerUrl = cleanMediaRef(profile.bannerUrl)
+  if (typeof profile.profileEffect === 'string') safe.profileEffect = profile.profileEffect.trim().slice(0, 40)
+  if (typeof profile.nameplateStyle === 'string') safe.nameplateStyle = profile.nameplateStyle.trim().slice(0, 40)
+  if (profile.themeColors && typeof profile.themeColors === 'object') {
+    safe.themeColors = {
+      primary: cleanHexColor(profile.themeColors.primary, '#dc2626'),
+      accent: cleanHexColor(profile.themeColors.accent, '#18181b')
+    }
+  }
+  if (Array.isArray(profile.badges)) {
+    safe.badges = profile.badges.filter(b => typeof b === 'string').slice(0, 8)
+  }
+  if (Array.isArray(profile.favoriteGenres)) {
+    safe.favoriteGenres = profile.favoriteGenres.filter(g => typeof g === 'string').map(g => g.trim().slice(0, 24)).filter(Boolean).slice(0, 6)
+  }
+  if (typeof profile.favoriteQuote === 'string') safe.favoriteQuote = profile.favoriteQuote.trim().slice(0, 120)
+  if (Number.isFinite(Number(profile.updatedAt))) safe.updatedAt = Number(profile.updatedAt)
+  return safe
+}
+
 export function sanitizeSnapshot(snapshot = {}) {
   const safe = {}
   if (snapshot.preferences && typeof snapshot.preferences === 'object') {
@@ -262,6 +317,9 @@ export function sanitizeSnapshot(snapshot = {}) {
   }
   if (snapshot.ratings && typeof snapshot.ratings === 'object') {
     safe.ratings = snapshot.ratings
+  }
+  if (snapshot.profile && typeof snapshot.profile === 'object') {
+    safe.profile = sanitizeProfile(snapshot.profile)
   }
   return safe
 }
@@ -298,21 +356,31 @@ export function mergeSnapshots(existing = {}, incoming = {}) {
     ? { ...prevPrefs, ...nextPrefs, player: mergedPlayer }
     : { ...nextPrefs, ...prevPrefs, player: mergedPlayer }
 
+  const prevProfile = a.profile || {}
+  const nextProfile = b.profile || {}
+  const useNextProfile = Number(nextProfile.updatedAt || 0) >= Number(prevProfile.updatedAt || 0)
+  const mergedProfile = useNextProfile
+    ? { ...prevProfile, ...nextProfile }
+    : { ...nextProfile, ...prevProfile }
+
   return {
     preferences: mergedPrefs,
     watchlist: mergeByUpdatedAt(a.watchlist, b.watchlist),
     progress: mergeByUpdatedAt(a.progress, b.progress),
-    ratings: { ...(a.ratings || {}), ...(b.ratings || {}) }
+    ratings: { ...(a.ratings || {}), ...(b.ratings || {}) },
+    profile: mergedProfile
   }
 }
 
 export function toPublicUser(account) {
+  const prof = account.profile || {}
   return {
     id: account.username,
     username: account.username,
-    name: account.displayName || account.username,
-    avatar: { large: '/avatar-fallback.svg' },
+    name: prof.displayName || account.displayName || account.username,
+    avatar: { large: prof.avatar || '/avatar-fallback.svg' },
     createdAt: Math.floor((account.createdAt || Date.now()) / 1000),
-    provider: 'local'
+    provider: 'local',
+    profile: prof
   }
 }

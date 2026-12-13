@@ -28,14 +28,15 @@ export default defineEventHandler(async (event) => {
   const cleanSnapshot = sanitizeSnapshot(snapshot)
   const account = {
     username: check.username,
-    displayName: String(displayName || username || check.username).trim().slice(0, 32) || check.username,
+    displayName: String(displayName || cleanSnapshot.profile?.displayName || username || check.username).trim().slice(0, 40) || check.username,
     passwordHash: hashPassword(password),
     createdAt: Date.now(),
     updatedAt: Date.now(),
     preferences: cleanSnapshot.preferences || {},
     watchlist: cleanSnapshot.watchlist || {},
     progress: cleanSnapshot.progress || {},
-    ratings: cleanSnapshot.ratings || {}
+    ratings: cleanSnapshot.ratings || {},
+    profile: cleanSnapshot.profile || {}
   }
 
   await writeAccount(account, event)
@@ -48,7 +49,8 @@ export default defineEventHandler(async (event) => {
       preferences: account.preferences,
       watchlist: account.watchlist,
       progress: account.progress,
-      ratings: account.ratings
+      ratings: account.ratings,
+      profile: account.profile
     }
   }
 })

@@ -28,6 +28,7 @@ export function readClientSnapshot() {
     window.localStorage.getItem('kuroto:local-progress') || window.localStorage.getItem('anikage:local-progress'),
     {}
   )
+  const profile = safeParseJson(window.localStorage.getItem('kuroto:profile'), {})
 
   const ratings = {}
   for (let i = 0; i < window.localStorage.length; i++) {
@@ -39,7 +40,7 @@ export function readClientSnapshot() {
     }
   }
 
-  return { preferences, watchlist, progress, ratings }
+  return { preferences, watchlist, progress, ratings, profile }
 }
 
 export function applyAccountSnapshot(data = {}) {
@@ -95,8 +96,19 @@ export function applyAccountSnapshot(data = {}) {
     }
   }
 
+  if (data.profile && typeof data.profile === 'object') {
+    const existingProf = safeParseJson(window.localStorage.getItem('kuroto:profile'), {})
+    const incomingProf = data.profile
+    const preferIncoming = Number(incomingProf.updatedAt || 0) >= Number(existingProf.updatedAt || 0)
+    const mergedProf = preferIncoming
+      ? { ...existingProf, ...incomingProf }
+      : { ...incomingProf, ...existingProf }
+    window.localStorage.setItem('kuroto:profile', JSON.stringify(mergedProf))
+  }
+
   try {
     window.dispatchEvent(new CustomEvent('kuroto:prefs-updated'))
+    window.dispatchEvent(new CustomEvent('kuroto:profile-updated'))
     window.dispatchEvent(new CustomEvent('kuroto:account-hydrated'))
   } catch {}
 }

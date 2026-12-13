@@ -32,7 +32,8 @@ export default defineEventHandler(async (event) => {
         preferences: account.preferences,
         watchlist: account.watchlist,
         progress: account.progress,
-        ratings: account.ratings
+        ratings: account.ratings,
+        profile: account.profile
       },
       snapshot
     )
@@ -49,7 +50,8 @@ export default defineEventHandler(async (event) => {
       preferences: account.preferences || {},
       watchlist: account.watchlist || {},
       progress: account.progress || {},
-      ratings: account.ratings || {}
+      ratings: account.ratings || {},
+      profile: account.profile || {}
     }
   }
 })
