@@ -648,20 +648,18 @@ function formatAirTime(unixSeconds) {
 }
 
 const { data, pending, error } = await useFetch('/api/home')
-const { loggedIn, init: initAuth } = useAuth()
+const { loggedIn, anilistConnected, init: initAuth } = useAuth()
 const { hydrateRemote } = useWatchlist()
 const continueWatchingList = ref([])
 
-onMounted(async () => {
-  await initAuth()
-  await hydrateRemote()
-
+function buildContinueWatching() {
   const { getLocalData } = useProgressSync()
   const localData = getLocalData()
   const { entries } = useWatchlist()
 
+  const list = []
   if (loggedIn.value) {
-    continueWatchingList.value = Object.values(entries.value)
+    list.push(...Object.values(entries.value)
       .filter(e => e.watchlistStatus === 'watching')
       .map(e => {
         const total = e.totalEpisodes || 0
@@ -688,11 +686,11 @@ onMounted(async () => {
           timeString,
           coverImage: { large: e.cover }
         }
-      })
+      }))
   }
 
   const localEntries = Object.values(localData)
-    .filter(item => item.type !== 'manga' && !loggedIn.value)
+    .filter(item => item.type !== 'manga' && !anilistConnected.value)
     .map(item => ({
       ...item,
       id: item.id,
@@ -702,8 +700,28 @@ onMounted(async () => {
       progressPercentage: item.duration > 0 ? (item.time / item.duration) * 100 : 0,
       timeString: item.time >= 0 ? `${Math.floor(item.time / 60)}:${Math.floor(item.time % 60).toString().padStart(2, '0')}` : '0:00'
     }))
-  const seen = new Set(continueWatchingList.value.map(item => `${item.type || 'anime'}:${item.id}`))
-  continueWatchingList.value = [...continueWatchingList.value, ...localEntries.filter(item => !seen.has(`${item.type}:${item.id}`))]
+  const seen = new Set(list.map(item => `${item.type || 'anime'}:${item.id}`))
+  continueWatchingList.value = [...list, ...localEntries.filter(item => !seen.has(`${item.type}:${item.id}`))]
+}
+
+async function onAccountHydrated() {
+  await hydrateRemote()
+  buildContinueWatching()
+}
+
+onMounted(async () => {
+  await initAuth()
+  await hydrateRemote()
+  buildContinueWatching()
+  if (typeof window !== 'undefined') {
+    window.addEventListener('kuroto:account-hydrated', onAccountHydrated)
+  }
+})
+
+onBeforeUnmount(() => {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('kuroto:account-hydrated', onAccountHydrated)
+  }
 })
 
 function continueLink(item) {
