@@ -13,7 +13,7 @@ export const CREATOR_ONLY_NAMEPLATES = new Set(['creator-royal'])
 export const DEV_NAMEPLATES = new Set(['dev-hologram'])
 
 export const CREATOR_ONLY_BADGES = new Set(['kuroto-creator', 'perk-granter'])
-export const DEV_BADGES = new Set(['kuroto-dev', 'early-architect'])
+export const DEV_BADGES = new Set(['kuroto-dev', 'early-architect', 'uryu-ishida-glazer'])
 
 export function normalizeUsername(raw) {
   return String(raw || '').trim().toLowerCase()

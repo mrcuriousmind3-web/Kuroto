@@ -165,6 +165,7 @@ export const PROFILE_BADGES = [
   { id: 'zero-ads', label: 'Ad-Free Purist', icon: '🛡', color: '#dc2626', tier: 'free' },
   { id: 'kuroto-dev', label: 'Fellow Developer', icon: '💻', color: '#22d3ee', tier: 'dev' },
   { id: 'early-architect', label: 'Core Contributor', icon: '🔧', color: '#f97316', tier: 'dev' },
+  { id: 'uryu-ishida-glazer', label: 'Uryu Ishida Glazer', icon: '🌸', color: '#60a5fa', tier: 'dev' },
   { id: 'kuroto-creator', label: 'Kuroto Creator', icon: '👑', color: '#fbbf24', tier: 'creator' },
   { id: 'perk-granter', label: 'Perks Architect', icon: '🔱', color: '#ef4444', tier: 'creator' }
 ]
