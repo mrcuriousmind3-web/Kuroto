@@ -4,7 +4,9 @@ definePageMeta({
 })
 useHead({ title: 'Settings — Kuroto' })
 import { ref, reactive, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
+import AvatarWithDecoration from '~/components/AvatarWithDecoration.vue'
 import { useAuth } from '~/composables/useAuth'
+import { useProfile } from '~/composables/useProfile'
 
 const config = useRuntimeConfig()
 const primarySiteUrl = 'https://kuroto.vercel.app'
@@ -76,6 +78,7 @@ const {
   logout,
   init
 } = useAuth()
+const { profile, effectiveName, effectiveAvatar } = useProfile()
 
 const aniListConnected = anilistConnected
 const aniListUser = computed(() => authAniListUser.value || {
@@ -367,7 +370,7 @@ watch(activeTab, async () => {
           <div class="stat-item c-19uecn3">
             <span class="stat-label c-19uecn3">Account Name</span>
             <span class="stat-value c-19uecn3">
-              {{ loggedIn && user ? user.name : 'Guest Mode' }}
+              {{ effectiveName }}
             </span>
           </div>
           <div class="stat-item c-19uecn3">
@@ -512,28 +515,27 @@ watch(activeTab, async () => {
             <h2 class="section-heading c-19uecn3">Sync</h2>
             
             <div class="sync-grid animate-fade-in-up c-19uecn3" style="animation-delay: 150ms;">
-              <!-- Kuroto Account (Username & Password in Vercel Cache/Blob) -->
+              <!-- Kuroto Account + Free Profile Studio -->
               <div :class="['anilist-integrator c-19uecn3', { 'is-connected': localLoggedIn }]">
                 <div class="integrator-mesh c-19uecn3"></div>
                 <div class="integrator-header c-19uecn3">
                   <div class="integrator-hero c-19uecn3">
-                    <div class="integrator-avatar-wrapper c-19uecn3">
-                      <img class="integrator-avatar c-19uecn3" src="/avatar-fallback.svg" :alt="localLoggedIn ? localUser.name : 'Kuroto Account'">
-                      <div v-if="localLoggedIn" class="integrator-pulse-ring c-19uecn3"></div>
-                      <div v-if="localLoggedIn" class="integrator-badge c-19uecn3">
-                        <svg viewBox="0 0 24 24" fill="currentColor" class="anilist-check c-19uecn3">
-                          <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"></path>
-                        </svg>
-                      </div>
-                    </div>
+                    <AvatarWithDecoration
+                      :src="effectiveAvatar"
+                      :alt="effectiveName"
+                      :decoration="profile.avatarDecoration"
+                      :status="profile.status"
+                      size-class="size-14"
+                    />
                     <div class="integrator-title c-19uecn3">
-                      <h3 class="c-19uecn3">{{ localLoggedIn ? localUser.name : 'Kuroto Account' }}</h3>
+                      <h3 class="c-19uecn3">{{ localLoggedIn ? effectiveName : 'Kuroto Account & Profile' }}</h3>
                       <p class="anilist-stats-text c-19uecn3">
-                        {{ localLoggedIn ? 'Signed in · Saved in Vercel cloud storage & cache' : 'Sign in or create an account with username & password' }}
+                        {{ localLoggedIn ? 'Signed in · Saved in Vercel cloud storage & cache' : 'Customize Discord-style profile free or sign in to sync' }}
                       </p>
                     </div>
                   </div>
-                  <div class="integrator-actions c-19uecn3">
+                  <div class="integrator-actions c-19uecn3" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <NuxtLink to="/profile" class="btn-primary c-19uecn3">Customize Profile</NuxtLink>
                     <button v-if="localLoggedIn" @click="logout" class="btn-ghost-danger c-19uecn3">Sign Out</button>
                     <button v-else @click="openLoginModal()" class="btn-primary c-19uecn3">Sign In / Register</button>
                   </div>
