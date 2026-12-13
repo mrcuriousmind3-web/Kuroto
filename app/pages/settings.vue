@@ -47,15 +47,22 @@ const moveSettingsSection = (delta) => {
   window.setTimeout(() => { wheelLock = false }, 620)
 }
 
-const accountForm = reactive({
-  username: 'Kuroto',
-  avatar: '/avatar-fallback.svg'
-})
+const {
+  user,
+  localUser,
+  anilistUser: authAniListUser,
+  loggedIn,
+  localLoggedIn,
+  anilistConnected,
+  openLoginModal,
+  syncAccountSnapshot,
+  login,
+  logout,
+  init
+} = useAuth()
 
-const { user, loggedIn, login, logout, init } = useAuth()
-
-const aniListConnected = loggedIn
-const aniListUser = computed(() => user.value || {
+const aniListConnected = anilistConnected
+const aniListUser = computed(() => authAniListUser.value || {
   id: null,
   name: '',
   avatar: '/avatar-fallback.svg',
@@ -96,11 +103,13 @@ const PROGRESS_KEY = 'kuroto:local-progress'
 const connectAniList = () => login('/settings')
 const disconnectAniList = () => logout()
 
-onMounted(() => {
-  init()
+let hydratingPrefs = true
+
+function readSavedPrefs() {
   try {
     const raw = window.localStorage.getItem(PREFS_KEY) || window.localStorage.getItem(LEGACY_PREFS_KEY) || '{}'
     const saved = JSON.parse(raw)
+    hydratingPrefs = true
     if (typeof saved.preferDub === 'boolean') preferences.preferDub = saved.preferDub
     const skipIntroVal = saved.skipIntro ?? saved.autoSkipIntro
     if (typeof skipIntroVal === 'boolean') preferences.skipIntro = skipIntroVal
@@ -111,12 +120,38 @@ onMounted(() => {
     if (typeof saved.showComments === 'boolean') preferences.showComments = saved.showComments
     if (typeof saved.syncThreshold === 'number') preferences.syncThreshold = saved.syncThreshold
   } catch {}
+  nextTick(() => { hydratingPrefs = false })
+}
+
+onMounted(async () => {
+  readSavedPrefs()
+  await init()
+  readSavedPrefs()
+  window.addEventListener('kuroto:account-hydrated', readSavedPrefs)
+})
+
+onUnmounted(() => {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('kuroto:account-hydrated', readSavedPrefs)
+  }
+})
+
+watch(() => preferences.preferDub, (val) => {
+  if (hydratingPrefs) return
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(PREFS_KEY) || '{}')
+    saved.preferredCategory = val ? 'dub' : 'h-sub'
+    saved.preferDub = val
+    saved.updatedAt = Date.now()
+    window.localStorage.setItem(PREFS_KEY, JSON.stringify(saved))
+  } catch {}
 })
 
 watch(preferences, (val) => {
+  if (hydratingPrefs) return
   try {
     const saved = JSON.parse(window.localStorage.getItem(PREFS_KEY) || '{}')
-    window.localStorage.setItem(PREFS_KEY, JSON.stringify({
+    const merged = {
       ...saved,
       preferDub: val.preferDub,
       skipIntro: val.skipIntro,
@@ -127,7 +162,12 @@ watch(preferences, (val) => {
       autoPlay: val.autoPlay,
       showComments: val.showComments,
       syncThreshold: val.syncThreshold,
-    }))
+      updatedAt: Date.now()
+    }
+    window.localStorage.setItem(PREFS_KEY, JSON.stringify(merged))
+    if (localLoggedIn.value) {
+      syncAccountSnapshot({ preferences: merged })
+    }
   } catch {}
 }, { deep: true })
 
@@ -209,6 +249,7 @@ const importBackup = async event => {
       if (data.progress) window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(data.progress))
       if (data.watchlist) window.localStorage.setItem(WATCHLIST_KEY, JSON.stringify(data.watchlist))
     }
+    if (localLoggedIn.value) await syncAccountSnapshot(null, true)
     window.location.reload()
   } catch { alert('Choose a valid Kuroto JSON backup.') }
   event.target.value = ''
@@ -304,19 +345,19 @@ watch(activeTab, async () => {
           <div class="stat-item c-19uecn3">
             <span class="stat-label c-19uecn3">User ID</span>
             <span class="stat-value stat-value-small c-19uecn3">
-              {{ aniListConnected ? aniListUser.id : 'AniList not synced' }}
+              {{ aniListConnected ? aniListUser.id : (localLoggedIn ? localUser.username : 'Not signed in') }}
             </span>
           </div>
           <div class="stat-item c-19uecn3">
             <span class="stat-label c-19uecn3">Account Name</span>
             <span class="stat-value c-19uecn3">
-              {{ aniListConnected ? aniListUser.name : 'Guest Mode' }}
+              {{ loggedIn && user ? user.name : 'Guest Mode' }}
             </span>
           </div>
           <div class="stat-item c-19uecn3">
-            <span class="stat-label c-19uecn3">Status <span :style="{ backgroundColor: aniListConnected ? '#ef4444' : '#71717a' }" class="status-dot c-19uecn3"></span></span>
+            <span class="stat-label c-19uecn3">Status <span :style="{ backgroundColor: loggedIn ? '#ef4444' : '#71717a' }" class="status-dot c-19uecn3"></span></span>
             <span class="stat-value c-19uecn3">
-              {{ aniListConnected ? 'Connected' : 'Local Only' }}
+              {{ aniListConnected ? 'AniList Synced' : (localLoggedIn ? 'Vercel Cloud Saved' : 'Browser Only') }}
             </span>
           </div>
         </div>
@@ -356,7 +397,7 @@ watch(activeTab, async () => {
               <div class="pref-item c-19uecn3">
                 <div class="pref-desc c-19uecn3">
                   <h3 class="c-19uecn3">Default to Dubbed</h3>
-                  <p class="c-19uecn3">When available, prefer dubbed audio over subbed.</p>
+                  <p class="c-19uecn3">When available, prefer dubbed audio over subbed across all anime.</p>
                 </div>
                 <div class="pref-control c-19uecn3">
                   <button type="button" @click="preferences.preferDub = !preferences.preferDub" :class="['toggle-switch c-19uecn3', { active: preferences.preferDub }]" aria-label="Toggle Default to Dub">
@@ -412,7 +453,7 @@ watch(activeTab, async () => {
               <div class="pref-item c-19uecn3">
                 <div class="pref-desc c-19uecn3">
                   <h3 class="c-19uecn3">Auto play</h3>
-                  <p class="c-19uecn3">Automatically start playing when you navigate to a watch page.</p>
+                  <p class="c-19uecn3">Automatically start playing when you navigate to any episode or anime.</p>
                 </div>
                 <div class="pref-control c-19uecn3">
                   <button type="button" @click="preferences.autoPlay = !preferences.autoPlay" :class="['toggle-switch c-19uecn3', { active: preferences.autoPlay }]" aria-label="Toggle Auto play">
@@ -455,7 +496,34 @@ watch(activeTab, async () => {
             <h2 class="section-heading c-19uecn3">Sync</h2>
             
             <div class="sync-grid animate-fade-in-up c-19uecn3" style="animation-delay: 150ms;">
-              
+              <!-- Kuroto Account (Username & Password in Vercel Cache/Blob) -->
+              <div :class="['anilist-integrator c-19uecn3', { 'is-connected': localLoggedIn }]">
+                <div class="integrator-mesh c-19uecn3"></div>
+                <div class="integrator-header c-19uecn3">
+                  <div class="integrator-hero c-19uecn3">
+                    <div class="integrator-avatar-wrapper c-19uecn3">
+                      <img class="integrator-avatar c-19uecn3" src="/avatar-fallback.svg" :alt="localLoggedIn ? localUser.name : 'Kuroto Account'">
+                      <div v-if="localLoggedIn" class="integrator-pulse-ring c-19uecn3"></div>
+                      <div v-if="localLoggedIn" class="integrator-badge c-19uecn3">
+                        <svg viewBox="0 0 24 24" fill="currentColor" class="anilist-check c-19uecn3">
+                          <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"></path>
+                        </svg>
+                      </div>
+                    </div>
+                    <div class="integrator-title c-19uecn3">
+                      <h3 class="c-19uecn3">{{ localLoggedIn ? localUser.name : 'Kuroto Account' }}</h3>
+                      <p class="anilist-stats-text c-19uecn3">
+                        {{ localLoggedIn ? 'Signed in · Saved in Vercel cloud storage & cache' : 'Sign in or create an account with username & password' }}
+                      </p>
+                    </div>
+                  </div>
+                  <div class="integrator-actions c-19uecn3">
+                    <button v-if="localLoggedIn" @click="logout" class="btn-ghost-danger c-19uecn3">Sign Out</button>
+                    <button v-else @click="openLoginModal()" class="btn-primary c-19uecn3">Sign In / Register</button>
+                  </div>
+                </div>
+              </div>
+
               <!-- AniList Sync Integration Panel -->
               <div :class="['anilist-integrator c-19uecn3', { 'is-connected': aniListConnected }]">
                 <div class="integrator-mesh c-19uecn3"></div>
@@ -520,15 +588,15 @@ watch(activeTab, async () => {
               <!-- Core Explanatory Panel Details -->
               <div class="sync-info-card c-19uecn3">
                 <h4 class="c-19uecn3">About Sync</h4>
-                <p class="c-19uecn3">Your watch and reading progress are stored locally out of the box, with built-in zero-config anime & manga APIs. Optionally connect AniList to sync progress across devices.</p>
+                <p class="c-19uecn3">Your watch and reading progress, watchlist, and player preferences save in your browser automatically, sync cleanly with a Kuroto username &amp; password account on Vercel, or optionally connect with AniList.</p>
                 <div class="sync-features c-19uecn3">
                   <div class="sync-feature c-19uecn3">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px;" class="lucide-icon lucide lucide-refresh-cw"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
-                    <span class="c-19uecn3">Automatic local progress tracking</span>
+                    <span class="c-19uecn3">Cross-episode &amp; cross-anime preference persistence</span>
                   </div>
                   <div class="sync-feature c-19uecn3">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px;" class="lucide-icon lucide lucide-refresh-cw"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
-                    <span class="c-19uecn3">Optional AniList backup anytime</span>
+                    <span class="c-19uecn3">Vercel Blob &amp; Cache account backup + optional AniList</span>
                   </div>
                 </div>
               </div>

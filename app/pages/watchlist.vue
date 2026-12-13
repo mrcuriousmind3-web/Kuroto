@@ -129,13 +129,13 @@
                   <Transition name="zoom-top">
                     <div v-if="activeDropdown === 'format'" class="dropdown-menu absolute left-0 top-full z-[9999] mt-2 w-full overflow-hidden rounded-xl border border-white/[0.08] bg-[#0a0a0a]/98 p-2 shadow-2xl backdrop-blur-3xl">
                       <div class="absolute top-0 right-0 left-0 z-10 h-1 w-full bg-gradient-to-r from-primary/60 via-primary to-primary/60"></div>
-                      <button v-for="fmt in formatOptions" :key="fmt" type="button" @click="selectFormat(fmt)" :class="['w-full rounded-md px-2 py-1 text-left text-xs font-medium transition-colors hover:bg-white/10 hover:text-white', selectedFormat === fmt ? 'bg-primary/10 text-primary' : 'text-gray-400']">{{ fmt }}</button>
+                      <button v-for="format in formatOptions" :key="format" type="button" @click="selectFormat(format)" :class="['w-full rounded-md px-2 py-1 text-left text-xs font-medium transition-colors hover:bg-white/10 hover:text-white', selectedFormat === format ? 'bg-primary/10 text-primary' : 'text-gray-400']">{{ format }}</button>
                     </div>
                   </Transition>
                 </div>
 
                 <div class="relative w-full" ref="sortRef">
-                  <div class="mb-1.5 pl-1 text-[13px] font-bold tracking-wide text-white">Sort by</div>
+                  <div class="mb-1.5 pl-1 text-[13px] font-bold tracking-wide text-white">Sort By</div>
                   <button type="button" @click="toggleDropdown('sort')" class="dropdown-button flex w-full items-center justify-between rounded-lg border border-white/5 bg-[#141414] px-3 py-2.5 text-sm font-medium text-gray-300 transition-colors focus:outline-none hover:bg-[#1a1a1a]">
                     <span class="line-clamp-1">{{ selectedSort }}</span>
                     <div class="flex items-center gap-1.5 text-white/50"><svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 1024 1024" :class="['transition-transform duration-300', { 'rotate-180': activeDropdown === 'sort' }]"><path fill="currentColor" d="M104.704 338.752a64 64 0 0 1 90.496 0l316.8 316.8l316.8-316.8a64 64 0 0 1 90.496 90.496L557.248 791.296a64 64 0 0 1-90.496 0L104.704 429.248a64 64 0 0 1 0-90.496"></path></svg></div>
@@ -147,15 +147,16 @@
                     </div>
                   </Transition>
                 </div>
+
+                <div class="hidden h-full w-full flex-col justify-end xl:flex">
+                  <div class="grid grid-cols-2 px-1 pb-1.5 text-center text-[10px] font-bold tracking-widest text-gray-500 uppercase"><span>Apply</span><span>Reset</span></div>
+                  <div class="flex h-[42px] w-full items-center divide-x divide-white/10 overflow-hidden rounded-md border border-white/10 bg-[#141414]/80 shadow-sm backdrop-blur-md">
+                    <button @click="activeDropdown = null" class="flex h-full flex-1 items-center justify-center text-white/70 transition-colors hover:bg-white/5 hover:text-white active:scale-95" aria-label="Apply"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide-icon size-4"><path d="M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z"></path></svg></button>
+                    <button @click="resetFilters" class="flex h-full flex-1 items-center justify-center text-white/70 transition-colors hover:bg-white/5 hover:text-white active:scale-95" aria-label="Reset"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide-icon size-4"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path></svg></button>
+                  </div>
+                </div>
               </div>
             </div>
-          </div>
-        </div>
-
-        <div class="px-4 pt-6 pb-8">
-          <div class="animate-fade-in-up mb-4 flex items-center justify-between text-sm font-medium text-gray-400" style="animation-delay: 300ms;">
-            <div><span class="font-bold text-white tabular-nums shadow-sm">{{ filteredAnimeList.length }}</span> anime in watchlist</div>
-            <span v-if="!loggedIn" class="text-xs text-zinc-500">Saved locally in browser</span>
           </div>
 
           <div v-if="loadingData" class="flex items-center justify-center py-24">
@@ -177,11 +178,11 @@
               </div>
               <h3 class="mb-2 text-xl font-black tracking-tight text-white">No Anime Found</h3>
               <p class="mb-6 max-w-[300px] text-sm leading-relaxed font-medium text-gray-400">
-                Your watchlist is empty. Add anime from any show page or connect AniList to sync!
+                Your watchlist is empty. Add anime from any show page or sign in to sync across devices!
               </p>
               <div class="flex flex-wrap justify-center gap-3">
                 <NuxtLink to="/home" class="rounded-lg bg-primary px-6 py-2.5 text-sm font-bold text-white transition-all hover:bg-primary/90 shadow-lg shadow-primary/25">Explore Anime</NuxtLink>
-                <button v-if="!loggedIn" @click="login()" class="rounded-lg border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-semibold text-zinc-200 transition-all hover:bg-white/10">Sync with AniList</button>
+                <button v-if="!loggedIn" @click="openLoginModal()" class="rounded-lg border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-semibold text-zinc-200 transition-all hover:bg-white/10">Sign In to Sync</button>
               </div>
             </div>
           </div>
@@ -213,7 +214,7 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useAuth } from '~/composables/useAuth'
 import { useWatchlist } from '~/composables/useWatchlist'
 
-const { loggedIn, login, init: initAuth } = useAuth()
+const { loggedIn, openLoginModal, init: initAuth } = useAuth()
 const { removeFromWatchlist: apiRemoveFromWatchlist, hydrateRemote, entries } = useWatchlist()
 const loadingData = ref(true)
 const searchQuery = ref('')

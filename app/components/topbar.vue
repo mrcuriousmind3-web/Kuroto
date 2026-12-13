@@ -5,7 +5,7 @@ import { useAuth } from '~/composables/useAuth'
 import { useWatchlist } from '~/composables/useWatchlist'
 import { useAniListClient } from '~/composables/useAniListClient'
 
-const { user, loggedIn, openLoginModal, logout, init } = useAuth()
+const { user, loggedIn, anilistConnected, openLoginModal, logout, init } = useAuth()
 const { fetchNotifications } = useAniListClient()
 const restatusUrl = useRuntimeConfig().public.restatusUrl || 'https://github.com/mrcuriousmind3-web/Kuroto'
 
@@ -52,7 +52,7 @@ const notifications = ref([])
 const loadingNotifications = ref(false)
 
 const loadNotifications = async () => {
-  if (!loggedIn.value || loadingNotifications.value) return
+  if (!anilistConnected.value || loadingNotifications.value) return
   loadingNotifications.value = true
   try {
     notifications.value = await fetchNotifications()
@@ -63,9 +63,9 @@ const loadNotifications = async () => {
   }
 }
 
-watch(loggedIn, (isLoggedIn) => {
+watch(anilistConnected, (isConnected) => {
   hydrateRemote()
-  if (isLoggedIn) loadNotifications()
+  if (isConnected) loadNotifications()
 }, { immediate: true })
 
 const timeAgo = (timestamp) => {
@@ -258,7 +258,7 @@ onUnmounted(() => {
         </button>
 
         <template v-if="loggedIn && user">
-          <div ref="notificationMenuRef" class="relative mr-2 flex items-center c-ow202j">
+          <div v-if="anilistConnected" ref="notificationMenuRef" class="relative mr-2 flex items-center c-ow202j">
             <button
               @click="isNotificationOpen = !isNotificationOpen"
               class="group relative p-2 text-gray-400 transition-all duration-300 outline-none hover:text-primary c-ow202j"
@@ -313,11 +313,12 @@ onUnmounted(() => {
           <div ref="profileMenuRef" class="relative c-ow202j">
             <button
               @click="isProfileOpen = !isProfileOpen"
-              class="flex items-center gap-2 px-1 py-1 transition-all duration-200 hover:opacity-80 c-ow202j"
+              class="flex items-center gap-2 rounded-full border border-white/10 bg-black/50 px-2 py-1 transition-all duration-200 hover:border-primary/40 c-ow202j"
               aria-label="User Menu"
               :aria-expanded="isProfileOpen"
             >
               <img class="size-7 rounded-full object-cover ring-1 ring-primary/40 c-ow202j" :src="user.avatar?.large || '/avatar-fallback.svg'" :alt="user.name">
+              <span class="hidden max-w-[100px] truncate pr-1 text-xs font-semibold text-white sm:inline">{{ user.name }}</span>
             </button>
 
             <Transition
@@ -341,7 +342,7 @@ onUnmounted(() => {
                       <div class="flex min-w-0 flex-col c-ow202j">
                         <span class="truncate text-sm font-semibold text-white drop-shadow-sm c-ow202j">{{ user.name }}</span>
                         <span class="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-primary/80 c-ow202j">
-                          Joined {{ user.createdAt ? new Date(user.createdAt * 1000).toLocaleDateString() : 'Unknown' }}
+                          {{ user.provider === 'local' ? 'Vercel Account Sync' : (user.createdAt ? `Joined ${new Date(user.createdAt * 1000).toLocaleDateString()}` : 'Synced') }}
                         </span>
                       </div>
                     </div>
