@@ -123,6 +123,13 @@ export const useAuth = () => {
   const loggedIn = computed(() => localLoggedIn.value || anilistConnected.value)
   const user = computed(() => anilistUser.value || localUser.value || null)
 
+  const userRole = computed(() => {
+    const r = String(localUser.value?.role || 'member').toLowerCase()
+    return r === 'creator' || r === 'dev' ? r : 'member'
+  })
+  const isCreator = computed(() => userRole.value === 'creator')
+  const hasDevPerks = computed(() => userRole.value === 'creator' || userRole.value === 'dev')
+
   const loading = useState('auth_loading', () => true)
   const showAuthModal = useState('auth_modal_visible', () => false)
 
@@ -182,11 +189,15 @@ export const useAuth = () => {
     const runSync = async () => {
       try {
         const body = partial ? { ...readClientSnapshot(), ...partial } : readClientSnapshot()
-        await $fetch('/api/auth/local/sync', {
+        const res = await $fetch('/api/auth/local/sync', {
           method: 'POST',
           credentials: 'include',
           body
         })
+        if (res?.user) localUser.value = res.user
+        if (res?.data?.profile && import.meta.client) {
+          window.localStorage.setItem('kuroto:profile', JSON.stringify(res.data.profile))
+        }
       } catch (err) {
         console.warn('[auth] account sync failed:', err?.message || err)
       }
@@ -236,6 +247,31 @@ export const useAuth = () => {
     return res
   }
 
+  const claimCreatorPerks = async (creatorKey, devTitle = 'Website Creator') => {
+    const res = await $fetch('/api/auth/local/claim-creator', {
+      method: 'POST',
+      credentials: 'include',
+      body: { creatorKey, devTitle }
+    })
+    if (res?.user) {
+      localUser.value = res.user
+      if (res.data) applyAccountSnapshot(res.data)
+    }
+    return res
+  }
+
+  const grantDevPerk = async ({ targetUsername, role = 'dev', devTitle = '' }) => {
+    const res = await $fetch('/api/auth/local/grant-perk', {
+      method: 'POST',
+      credentials: 'include',
+      body: { targetUsername, role, devTitle }
+    })
+    if (res?.user) {
+      localUser.value = res.user
+    }
+    return res
+  }
+
   const openLoginModal = () => {
     showAuthModal.value = true
   }
@@ -278,11 +314,16 @@ export const useAuth = () => {
     loggedIn,
     localLoggedIn,
     anilistConnected,
+    userRole,
+    isCreator,
+    hasDevPerks,
     loading,
     showAuthModal,
     openLoginModal,
     loginLocal,
     registerLocal,
+    claimCreatorPerks,
+    grantDevPerk,
     syncAccountSnapshot,
     signOutLocal,
     signOutAnilist,

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, reactive, onMounted, watch } from 'vue'
+import { ref, reactive, computed, onMounted, watch } from 'vue'
 import DiscordProfileCard from '~/components/DiscordProfileCard.vue'
 import AvatarWithDecoration from '~/components/AvatarWithDecoration.vue'
 import {
@@ -13,6 +13,8 @@ import {
   PRESET_BANNERS,
   PRESET_AVATARS,
   PROFILE_BADGES,
+  CONTACT_PERKS_URL,
+  canUsePerk,
   resizeImageFileToDataUrl
 } from '~/composables/useProfile'
 import { useAuth } from '~/composables/useAuth'
@@ -20,19 +22,43 @@ import { useAuth } from '~/composables/useAuth'
 useHead({ title: 'Profile Customizer — Kuroto' })
 
 const { profile, updateProfile, resetProfile } = useProfile()
-const { localLoggedIn, openLoginModal, init } = useAuth()
+const {
+  localUser,
+  localLoggedIn,
+  userRole,
+  isCreator,
+  hasDevPerks,
+  claimCreatorPerks,
+  grantDevPerk,
+  openLoginModal,
+  init
+} = useAuth()
 
 const activeSection = ref('identity')
 const saving = ref(false)
 const saveBannerMsg = ref('')
 const uploadError = ref('')
 
+const creatorKeyInput = ref('')
+const creatorTitleInput = ref('Website Creator')
+const claimingCreator = ref(false)
+
+const devTargetUsername = ref('')
+const devGrantRole = ref('dev')
+const devGrantTitle = ref('Fellow Developer')
+const grantingDev = ref(false)
+const perkActionMsg = ref('')
+const perkActionErr = ref('')
+
 const sections = [
   { id: 'identity', label: 'Identity & Status' },
   { id: 'avatar', label: 'Avatar & Frames' },
   { id: 'banner', label: 'Banner & Effects' },
-  { id: 'theme', label: 'Theme & Badges' }
+  { id: 'theme', label: 'Theme & Badges' },
+  { id: 'perks', label: 'Creator & Dev Perks' }
 ]
+
+const issuedGrants = computed(() => localUser.value?.issuedGrants || [])
 
 const STATUS_EMOJIS = ['🍿', '🐰', '🔥', '✨', '🌙', '🎧', '📖', '⚔️', '💜', '😴']
 const GENRE_OPTIONS = [
@@ -75,6 +101,47 @@ watch(profile, () => {
   syncDraftFromProfile()
 })
 
+function selectDecoration(dec) {
+  if (!canUsePerk(dec.tier, userRole.value)) {
+    activeSection.value = 'perks'
+    perkActionErr.value = `"${dec.name}" requires ${dec.tier === 'creator' ? 'Creator' : 'Fellow Developer'} perks. Contact for Perks or unlock below.`
+    return
+  }
+  draft.avatarDecoration = dec.id
+}
+
+function selectEffect(ef) {
+  if (!canUsePerk(ef.tier, userRole.value)) {
+    activeSection.value = 'perks'
+    perkActionErr.value = `"${ef.name}" requires ${ef.tier === 'creator' ? 'Creator' : 'Fellow Developer'} perks. Contact for Perks or unlock below.`
+    return
+  }
+  draft.profileEffect = ef.id
+}
+
+function selectNameplate(np) {
+  if (!canUsePerk(np.tier, userRole.value)) {
+    activeSection.value = 'perks'
+    perkActionErr.value = `"${np.name}" requires ${np.tier === 'creator' ? 'Creator' : 'Fellow Developer'} perks.`
+    return
+  }
+  draft.nameplateStyle = np.id
+}
+
+function toggleBadge(b) {
+  if (!canUsePerk(b.tier, userRole.value)) {
+    activeSection.value = 'perks'
+    perkActionErr.value = `"${b.label}" badge requires ${b.tier === 'creator' ? 'Creator' : 'Fellow Developer'} perks.`
+    return
+  }
+  const idx = draft.badges.indexOf(b.id)
+  if (idx !== -1) {
+    draft.badges.splice(idx, 1)
+  } else {
+    draft.badges.push(b.id)
+  }
+}
+
 async function handleSave() {
   saving.value = true
   saveBannerMsg.value = ''
@@ -114,6 +181,63 @@ async function handleReset() {
   setTimeout(() => { saveBannerMsg.value = '' }, 2500)
 }
 
+async function handleClaimCreator() {
+  perkActionErr.value = ''
+  perkActionMsg.value = ''
+  if (!localLoggedIn.value) {
+    openLoginModal()
+    return
+  }
+  if (!creatorKeyInput.value.trim()) {
+    perkActionErr.value = 'Enter your Creator Key first.'
+    return
+  }
+  claimingCreator.value = true
+  try {
+    await claimCreatorPerks(creatorKeyInput.value.trim(), creatorTitleInput.value.trim() || 'Website Creator')
+    creatorKeyInput.value = ''
+    perkActionMsg.value = 'Creator Crown unlocked! You now have all Creator & Fellow Dev perks plus permission to grant perks to fellow devs.'
+  } catch (err) {
+    perkActionErr.value = err?.data?.statusMessage || err?.statusMessage || err?.message || 'Invalid Creator Key.'
+  } finally {
+    claimingCreator.value = false
+  }
+}
+
+async function handleGrantDev() {
+  perkActionErr.value = ''
+  perkActionMsg.value = ''
+  if (!devTargetUsername.value.trim()) {
+    perkActionErr.value = 'Enter a developer username.'
+    return
+  }
+  grantingDev.value = true
+  try {
+    const res = await grantDevPerk({
+      targetUsername: devTargetUsername.value.trim(),
+      role: devGrantRole.value,
+      devTitle: devGrantTitle.value.trim()
+    })
+    perkActionMsg.value = `Granted ${devGrantRole.value.toUpperCase()} perks to @${res.grant.username}${res.targetExists ? '' : ' (will auto-activate as soon as they register)'}!`
+    devTargetUsername.value = ''
+  } catch (err) {
+    perkActionErr.value = err?.data?.statusMessage || err?.statusMessage || err?.message || 'Could not update perks.'
+  } finally {
+    grantingDev.value = false
+  }
+}
+
+async function revokeGrant(username) {
+  perkActionErr.value = ''
+  perkActionMsg.value = ''
+  try {
+    await grantDevPerk({ targetUsername: username, role: 'member', devTitle: '' })
+    perkActionMsg.value = `Revoked extra perks from @${username}.`
+  } catch (err) {
+    perkActionErr.value = err?.data?.statusMessage || err?.statusMessage || err?.message || 'Could not revoke perks.'
+  }
+}
+
 async function onAvatarUpload(e) {
   const file = e.target.files?.[0]
   e.target.value = ''
@@ -138,15 +262,6 @@ async function onBannerUpload(e) {
   }
 }
 
-function toggleBadge(id) {
-  const idx = draft.badges.indexOf(id)
-  if (idx !== -1) {
-    draft.badges.splice(idx, 1)
-  } else {
-    draft.badges.push(id)
-  }
-}
-
 function toggleGenre(genre) {
   const idx = draft.favoriteGenres.indexOf(genre)
   if (idx !== -1) {
@@ -167,9 +282,21 @@ function applyThemePreset(preset) {
       <!-- Top Studio Header -->
       <div class="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-[#0a0a0a]/90 px-5 py-4">
         <div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <span class="rounded-full bg-primary/20 px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-primary uppercase">
               Discord Nitro Perks — 100% Free
+            </span>
+            <span
+              v-if="isCreator"
+              class="rounded-full border border-amber-400/50 bg-amber-500/15 px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-amber-300 uppercase"
+            >
+              👑 Creator Unlocked
+            </span>
+            <span
+              v-else-if="hasDevPerks"
+              class="rounded-full border border-cyan-400/50 bg-cyan-500/15 px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-cyan-300 uppercase"
+            >
+              💻 Fellow Dev Unlocked
             </span>
           </div>
           <h1 class="mt-1.5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Profile Customizer Studio</h1>
@@ -179,6 +306,14 @@ function applyThemePreset(preset) {
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
+          <a
+            :href="CONTACT_PERKS_URL"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-xl border border-cyan-400/40 bg-cyan-500/10 px-4 py-2 text-xs font-bold text-cyan-300 transition-colors hover:bg-cyan-500/20"
+          >
+            Contact for Perks ↗
+          </a>
           <button
             v-if="!localLoggedIn"
             type="button"
@@ -224,13 +359,13 @@ function applyThemePreset(preset) {
         <!-- Right Studio Controls -->
         <div class="lg:col-span-7">
           <!-- Section Tabs -->
-          <div class="mb-5 flex flex-wrap gap-2 rounded-xl border border-white/10 bg-[#0a0a0a] p-1.5">
+          <div class="mb-5 flex flex-wrap gap-1.5 rounded-xl border border-white/10 bg-[#0a0a0a] p-1.5">
             <button
               v-for="tab in sections"
               :key="tab.id"
               type="button"
               @click="activeSection = tab.id"
-              class="flex-1 rounded-lg px-3 py-2 text-xs font-bold whitespace-nowrap transition-all"
+              class="flex-1 rounded-lg px-2.5 py-2 text-xs font-bold whitespace-nowrap transition-all"
               :class="activeSection === tab.id ? 'bg-primary text-white shadow-md' : 'text-zinc-400 hover:bg-white/5 hover:text-white'"
             >
               {{ tab.label }}
@@ -346,16 +481,26 @@ function applyThemePreset(preset) {
               </div>
 
               <div>
-                <label class="mb-2 block text-xs font-bold text-zinc-300 uppercase">Avatar Decorations (Free Nitro Frames)</label>
+                <label class="mb-2 block text-xs font-bold text-zinc-300 uppercase">Avatar Decorations (Free + Creator / Dev Perks)</label>
                 <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
                   <button
                     v-for="dec in AVATAR_DECORATIONS"
                     :key="dec.id"
                     type="button"
-                    @click="draft.avatarDecoration = dec.id"
-                    class="flex flex-col items-center gap-2 rounded-xl border p-3.5 text-center transition-all"
-                    :class="draft.avatarDecoration === dec.id ? 'border-primary bg-primary/15' : 'border-white/10 bg-black/50 hover:border-white/25'"
+                    @click="selectDecoration(dec)"
+                    class="relative flex flex-col items-center gap-2 rounded-xl border p-3.5 text-center transition-all"
+                    :class="[
+                      draft.avatarDecoration === dec.id ? 'border-primary bg-primary/15' : 'border-white/10 bg-black/50 hover:border-white/25',
+                      !canUsePerk(dec.tier, userRole) ? 'opacity-70' : ''
+                    ]"
                   >
+                    <span
+                      v-if="dec.tier !== 'free'"
+                      class="absolute top-2 right-2 rounded px-1.5 py-0.5 text-[9px] font-extrabold uppercase"
+                      :class="dec.tier === 'creator' ? 'bg-amber-500/20 text-amber-300' : 'bg-cyan-500/20 text-cyan-300'"
+                    >
+                      {{ canUsePerk(dec.tier, userRole) ? dec.tier : `🔒 ${dec.tier}` }}
+                    </span>
                     <AvatarWithDecoration
                       :src="draft.avatar"
                       :decoration="dec.id"
@@ -405,17 +550,29 @@ function applyThemePreset(preset) {
               </div>
 
               <div>
-                <label class="mb-2 block text-xs font-bold text-zinc-300 uppercase">Animated Profile Effects (Free)</label>
+                <label class="mb-2 block text-xs font-bold text-zinc-300 uppercase">Animated Profile Effects</label>
                 <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   <button
                     v-for="ef in PROFILE_EFFECTS"
                     :key="ef.id"
                     type="button"
-                    @click="draft.profileEffect = ef.id"
+                    @click="selectEffect(ef)"
                     class="rounded-xl border px-3.5 py-2.5 text-left transition-all"
-                    :class="draft.profileEffect === ef.id ? 'border-primary bg-primary/15' : 'border-white/10 bg-black/50 hover:border-white/25'"
+                    :class="[
+                      draft.profileEffect === ef.id ? 'border-primary bg-primary/15' : 'border-white/10 bg-black/50 hover:border-white/25',
+                      !canUsePerk(ef.tier, userRole) ? 'opacity-70' : ''
+                    ]"
                   >
-                    <div class="text-xs font-bold text-white">{{ ef.name }}</div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-bold text-white">{{ ef.name }}</span>
+                      <span
+                        v-if="ef.tier !== 'free'"
+                        class="rounded px-1.5 py-0.5 text-[9px] font-extrabold uppercase"
+                        :class="ef.tier === 'creator' ? 'bg-amber-500/20 text-amber-300' : 'bg-cyan-500/20 text-cyan-300'"
+                      >
+                        {{ canUsePerk(ef.tier, userRole) ? ef.tier : `🔒 ${ef.tier}` }}
+                      </span>
+                    </div>
                     <div class="text-[11px] text-zinc-400">{{ ef.desc }}</div>
                   </button>
                 </div>
@@ -423,16 +580,22 @@ function applyThemePreset(preset) {
 
               <div>
                 <label class="mb-2 block text-xs font-bold text-zinc-300 uppercase">Nameplate Style</label>
-                <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                   <button
                     v-for="np in NAMEPLATE_STYLES"
                     :key="np.id"
                     type="button"
-                    @click="draft.nameplateStyle = np.id"
+                    @click="selectNameplate(np)"
                     class="rounded-xl border px-3 py-2 text-xs font-bold transition-all"
-                    :class="draft.nameplateStyle === np.id ? 'border-primary bg-primary/15 text-white' : 'border-white/10 bg-black/50 text-zinc-300 hover:border-white/25'"
+                    :class="[
+                      draft.nameplateStyle === np.id ? 'border-primary bg-primary/15 text-white' : 'border-white/10 bg-black/50 text-zinc-300 hover:border-white/25',
+                      !canUsePerk(np.tier, userRole) ? 'opacity-70' : ''
+                    ]"
                   >
-                    {{ np.name }}
+                    <span>{{ np.name }}</span>
+                    <span v-if="np.tier !== 'free'" class="ml-1 text-[10px]" :class="np.tier === 'creator' ? 'text-amber-300' : 'text-cyan-300'">
+                      ({{ canUsePerk(np.tier, userRole) ? np.tier : `🔒 ${np.tier}` }})
+                    </span>
                   </button>
                 </div>
               </div>
@@ -475,24 +638,141 @@ function applyThemePreset(preset) {
               </div>
 
               <div>
-                <label class="mb-2 block text-xs font-bold text-zinc-300 uppercase">Profile Badges (Select Free Badges)</label>
+                <label class="mb-2 block text-xs font-bold text-zinc-300 uppercase">Profile Badges (Free + Creator / Dev Perks)</label>
                 <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <button
                     v-for="b in PROFILE_BADGES"
                     :key="b.id"
                     type="button"
-                    @click="toggleBadge(b.id)"
+                    @click="toggleBadge(b)"
                     class="flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition-all"
-                    :class="draft.badges.includes(b.id) ? 'border-primary bg-primary/15' : 'border-white/10 bg-black/50 hover:border-white/25'"
+                    :class="[
+                      draft.badges.includes(b.id) ? 'border-primary bg-primary/15' : 'border-white/10 bg-black/50 hover:border-white/25',
+                      !canUsePerk(b.tier, userRole) ? 'opacity-70' : ''
+                    ]"
                   >
                     <div class="flex items-center gap-2.5">
                       <span class="inline-flex size-6 items-center justify-center rounded-md text-xs" :style="{ backgroundColor: `${b.color}25`, color: b.color }">{{ b.icon }}</span>
-                      <span class="text-xs font-bold text-white">{{ b.label }}</span>
+                      <div>
+                        <div class="text-xs font-bold text-white">{{ b.label }}</div>
+                        <div v-if="b.tier !== 'free'" class="text-[10px] font-semibold uppercase" :class="b.tier === 'creator' ? 'text-amber-300' : 'text-cyan-300'">
+                          {{ b.tier }} exclusive
+                        </div>
+                      </div>
                     </div>
                     <span class="text-[11px] font-semibold" :class="draft.badges.includes(b.id) ? 'text-primary' : 'text-zinc-500'">
-                      {{ draft.badges.includes(b.id) ? 'Equipped' : 'Equip' }}
+                      {{ !canUsePerk(b.tier, userRole) ? '🔒 Locked' : (draft.badges.includes(b.id) ? 'Equipped' : 'Equip') }}
                     </span>
                   </button>
+                </div>
+              </div>
+            </template>
+
+            <!-- TAB 5: CREATOR & FELLOW DEV PERKS -->
+            <template v-else-if="activeSection === 'perks'">
+              <div class="rounded-xl border border-cyan-400/30 bg-cyan-500/10 p-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 class="text-sm font-extrabold text-white">Want Fellow Developer Perks?</h3>
+                    <p class="mt-0.5 text-xs text-zinc-300">
+                      Fellow developers &amp; contributors can contact the Kuroto creator directly to receive Dev frames, Matrix Cascade effects, custom dev titles, and badges.
+                    </p>
+                  </div>
+                  <a
+                    :href="CONTACT_PERKS_URL"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 rounded-xl bg-cyan-500 px-4 py-2 text-xs font-extrabold text-black shadow-lg transition-colors hover:bg-cyan-400"
+                  >
+                    Contact for Perks ↗
+                  </a>
+                </div>
+                <p class="mt-2 font-mono text-[11px] text-cyan-200/80">{{ CONTACT_PERKS_URL }}</p>
+              </div>
+
+              <div v-if="perkActionMsg" class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-medium text-emerald-300">
+                {{ perkActionMsg }}
+              </div>
+              <div v-if="perkActionErr" class="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-xs font-medium text-red-300">
+                {{ perkActionErr }}
+              </div>
+
+              <!-- Claim Creator Key Box (for website creator before unlocking) -->
+              <div v-if="!isCreator" class="rounded-xl border border-amber-400/30 bg-amber-500/5 p-4 space-y-3">
+                <div>
+                  <h3 class="text-sm font-extrabold text-amber-300">👑 Website Creator Verification</h3>
+                  <p class="mt-0.5 text-xs text-zinc-400">
+                    If you are the creator of Kuroto, sign in with your account and enter your Creator Key to permanently unlock all Creator Perks and the ability to grant Fellow Dev perks to other usernames.
+                  </p>
+                </div>
+                <div v-if="!localLoggedIn">
+                  <button type="button" @click="openLoginModal()" class="rounded-xl bg-primary px-4 py-2 text-xs font-bold text-white">
+                    Sign In with Kuroto Account First
+                  </button>
+                </div>
+                <div v-else class="space-y-2.5">
+                  <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                    <input v-model="creatorKeyInput" type="password" placeholder="Enter Creator Key" class="rounded-xl border border-white/15 bg-black/70 px-3.5 py-2 text-sm text-white focus:border-amber-400 focus:outline-none">
+                    <input v-model="creatorTitleInput" maxlength="40" placeholder="Custom Title (e.g. Website Creator)" class="rounded-xl border border-white/15 bg-black/70 px-3.5 py-2 text-sm text-white focus:border-amber-400 focus:outline-none">
+                  </div>
+                  <button
+                    type="button"
+                    @click="handleClaimCreator"
+                    :disabled="claimingCreator"
+                    class="rounded-xl bg-amber-500 px-4 py-2 text-xs font-extrabold text-black transition-colors hover:bg-amber-400 disabled:opacity-50"
+                  >
+                    {{ claimingCreator ? 'Verifying...' : 'Unlock Creator Perks' }}
+                  </button>
+                </div>
+              </div>
+
+              <!-- Creator Control Panel: Grant / Revoke Perks to Fellow Devs -->
+              <div v-else class="rounded-xl border border-amber-400/30 bg-black/60 p-4 space-y-4">
+                <div>
+                  <h3 class="text-sm font-extrabold text-amber-300">👑 Grant Perks to Fellow Developers</h3>
+                  <p class="mt-0.5 text-xs text-zinc-400">
+                    Enter any fellow developer's Kuroto username to grant or update their exclusive Dev/Co-Creator profile frames, effects, badges, and custom title. Works even before they register!
+                  </p>
+                </div>
+
+                <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                  <input v-model="devTargetUsername" placeholder="Dev username (e.g. yuki_dev)" class="rounded-xl border border-white/15 bg-black/80 px-3.5 py-2 text-sm text-white focus:border-primary focus:outline-none">
+                  <select v-model="devGrantRole" class="rounded-xl border border-white/15 bg-black/80 px-3 py-2 text-sm text-white focus:border-primary focus:outline-none">
+                    <option value="dev">Fellow Dev Perks</option>
+                    <option value="creator">Co-Creator Perks</option>
+                  </select>
+                  <input v-model="devGrantTitle" maxlength="40" placeholder="Dev Title (e.g. Core Dev)" class="rounded-xl border border-white/15 bg-black/80 px-3.5 py-2 text-sm text-white focus:border-primary focus:outline-none">
+                </div>
+
+                <button
+                  type="button"
+                  @click="handleGrantDev"
+                  :disabled="grantingDev"
+                  class="rounded-xl bg-primary px-5 py-2 text-xs font-extrabold text-white shadow-lg shadow-primary/30 hover:bg-primary/90 disabled:opacity-50"
+                >
+                  {{ grantingDev ? 'Updating...' : 'Grant Perks' }}
+                </button>
+
+                <div v-if="issuedGrants.length" class="border-t border-white/10 pt-3">
+                  <div class="mb-2 text-[11px] font-bold tracking-wider text-zinc-400 uppercase">Granted Developers ({{ issuedGrants.length }})</div>
+                  <div class="space-y-2">
+                    <div
+                      v-for="item in issuedGrants"
+                      :key="item.username"
+                      class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2"
+                    >
+                      <div class="flex items-center gap-2">
+                        <span class="rounded px-1.5 py-0.5 text-[10px] font-bold uppercase" :class="item.role === 'creator' ? 'bg-amber-500/20 text-amber-300' : 'bg-cyan-500/20 text-cyan-300'">
+                          {{ item.role }}
+                        </span>
+                        <span class="text-xs font-bold text-white">@{{ item.username }}</span>
+                        <span v-if="item.devTitle" class="text-xs text-zinc-400">· {{ item.devTitle }}</span>
+                      </div>
+                      <button type="button" @click="revokeGrant(item.username)" class="rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1 text-[11px] font-semibold text-red-300 hover:bg-red-500/20">
+                        Revoke
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </template>

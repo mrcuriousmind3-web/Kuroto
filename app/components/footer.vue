@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import { CONTACT_PERKS_URL } from '~/composables/useProfile'
 
 const config = useRuntimeConfig()
 const currentYear = new Date().getFullYear()
@@ -10,6 +11,8 @@ let copyTimer = null
 const footerLinks = ref([
   { label: 'Source Code', action: config.public.restatusUrl || 'https://github.com/mrcuriousmind3-web/Kuroto' },
   { label: 'Cloudflare Mirror', action: cloudflareMirrorUrl },
+  { label: 'Profile Studio', action: '/profile' },
+  { label: 'Contact for Perks', action: CONTACT_PERKS_URL },
   { label: 'Terms', action: '/terms' },
   { label: 'Privacy', action: '/privacy' },
   { label: 'Lander', action: '/' },

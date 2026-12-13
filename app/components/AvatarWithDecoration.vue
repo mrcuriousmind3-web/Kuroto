@@ -44,6 +44,58 @@ const badgeSizeClass = computed(() => (isLarge.value ? 'size-5 border-[3px]' : '
       style="background: conic-gradient(from 0deg, #ef4444, transparent 45%, #dc2626, transparent 90%); padding: 2px; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;"
     />
 
+    <div
+      v-else-if="decoration === 'dev-binary-ring'"
+      aria-hidden="true"
+      class="k-spin-slow pointer-events-none absolute -inset-[6px] rounded-full border-2 border-dashed border-cyan-400/90 shadow-[0_0_18px_rgba(34,211,238,0.85)]"
+      style="border-left-color: #ef4444; border-bottom-color: #22d3ee;"
+    />
+
+    <svg
+      v-else-if="decoration === 'dev-neon-oni'"
+      aria-hidden="true"
+      viewBox="0 0 100 50"
+      class="pointer-events-none absolute -top-[34%] left-1/2 z-20 w-[94%] -translate-x-1/2 drop-shadow-[0_2px_10px_rgba(34,211,238,0.8)]"
+    >
+      <path d="M18 44 Q12 18 32 6 Q26 24 34 40 Z" fill="#09090b" stroke="#22d3ee" stroke-width="3" />
+      <path d="M82 44 Q88 18 68 6 Q74 24 66 40 Z" fill="#09090b" stroke="#ef4444" stroke-width="3" />
+      <circle cx="50" cy="36" r="4" fill="#22d3ee" />
+    </svg>
+
+    <template v-else-if="decoration === 'creator-mythic-aura'">
+      <div
+        aria-hidden="true"
+        class="k-spin-slow pointer-events-none absolute -inset-[6px] rounded-full"
+        style="background: conic-gradient(from 0deg, #fbbf24, #ef4444, transparent 35%, #fbbf24, #dc2626, transparent 85%); padding: 3px; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;"
+      />
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 100 46"
+        class="pointer-events-none absolute -top-[34%] left-1/2 z-20 w-[82%] -translate-x-1/2 drop-shadow-[0_2px_12px_rgba(251,191,36,0.95)]"
+      >
+        <path d="M10 42 L22 10 L40 28 L50 4 L60 28 L78 10 L90 42 Z" fill="#fbbf24" stroke="#ef4444" stroke-width="3" stroke-linejoin="round" />
+        <circle cx="50" cy="28" r="5" fill="#dc2626" />
+      </svg>
+    </template>
+
+    <template v-else-if="decoration === 'creator-bunny-empress'">
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute -inset-[5px] rounded-full border-2 border-amber-400/90 shadow-[0_0_20px_rgba(251,191,36,0.75)] animate-pulse"
+      />
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 100 54"
+        class="pointer-events-none absolute -top-[40%] left-1/2 z-20 w-[96%] -translate-x-1/2 drop-shadow-[0_2px_10px_rgba(251,191,36,0.85)]"
+      >
+        <ellipse cx="32" cy="26" rx="9" ry="23" transform="rotate(-14 32 26)" fill="#09090b" stroke="#fbbf24" stroke-width="3.5" />
+        <ellipse cx="32" cy="26" rx="4.5" ry="15" transform="rotate(-14 32 26)" fill="#ef4444" />
+        <ellipse cx="68" cy="26" rx="9" ry="23" transform="rotate(14 68 26)" fill="#09090b" stroke="#fbbf24" stroke-width="3.5" />
+        <ellipse cx="68" cy="26" rx="4.5" ry="15" transform="rotate(14 68 26)" fill="#ef4444" />
+        <polygon points="50,16 53,23 60,24 55,29 56,36 50,32 44,36 45,29 40,24 47,23" fill="#fbbf24" />
+      </svg>
+    </template>
+
     <svg
       v-else-if="decoration === 'bunny-ears'"
       aria-hidden="true"

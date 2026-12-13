@@ -5,7 +5,8 @@ import {
   useProfile,
   PRESET_BANNERS,
   PROFILE_BADGES,
-  STATUS_OPTIONS
+  STATUS_OPTIONS,
+  CONTACT_PERKS_URL
 } from '~/composables/useProfile'
 import { useAuth } from '~/composables/useAuth'
 import { useWatchlist } from '~/composables/useWatchlist'
@@ -19,7 +20,7 @@ const props = defineProps({
 })
 
 const { profile: storedProfile, effectiveName, effectiveHandle, effectiveAvatar } = useProfile()
-const { user, localLoggedIn, anilistConnected } = useAuth()
+const { user, localUser, localLoggedIn, anilistConnected, userRole } = useAuth()
 const { entries } = useWatchlist()
 const { getLocalData } = useProgressSync()
 
@@ -50,6 +51,22 @@ const activeBadges = computed(() => {
   return ids.map(id => PROFILE_BADGES.find(b => b.id === id)).filter(Boolean)
 })
 
+const rolePill = computed(() => {
+  if (userRole.value === 'creator') {
+    return {
+      label: `👑 ${localUser.value?.devTitle || 'Website Creator'}`,
+      cls: 'border-amber-400/60 bg-amber-500/20 text-amber-300'
+    }
+  }
+  if (userRole.value === 'dev') {
+    return {
+      label: `💻 ${localUser.value?.devTitle || 'Fellow Developer'}`,
+      cls: 'border-cyan-400/60 bg-cyan-500/20 text-cyan-300'
+    }
+  }
+  return null
+})
+
 const stats = computed(() => {
   if (!props.showStats) return { tracked: 0, inProgress: 0, badgesCount: 0 }
   const wlCount = Object.keys(entries.value || {}).length
@@ -71,14 +88,46 @@ const memberSinceLabel = computed(() => {
   if (!ts) return 'Free Nitro Edition'
   return new Date(ts * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 })
+
+const outerGradient = computed(() => {
+  if (userRole.value === 'creator') {
+    return `linear-gradient(145deg, #fbbf24, ${primaryColor.value}, #ef4444, ${accentColor.value})`
+  }
+  if (userRole.value === 'dev') {
+    return `linear-gradient(145deg, #22d3ee, ${primaryColor.value}, ${accentColor.value})`
+  }
+  return `linear-gradient(155deg, ${primaryColor.value}, ${accentColor.value}, #09090b)`
+})
+
+const nameplateClass = computed(() => {
+  if (p.value.nameplateStyle === 'cyber-tag') return 'font-mono uppercase tracking-wider text-white'
+  if (p.value.nameplateStyle === 'gradient-shift' || p.value.nameplateStyle === 'creator-royal' || p.value.nameplateStyle === 'dev-hologram') {
+    return 'bg-clip-text text-transparent'
+  }
+  return 'text-white'
+})
+
+const nameplateStyle = computed(() => {
+  if (p.value.nameplateStyle === 'crimson-glow') {
+    return { textShadow: `0 0 14px ${primaryColor.value}` }
+  }
+  if (p.value.nameplateStyle === 'gradient-shift') {
+    return { backgroundImage: `linear-gradient(90deg, #ffffff, ${primaryColor.value}, #f472b6)` }
+  }
+  if (p.value.nameplateStyle === 'dev-hologram') {
+    return { backgroundImage: 'linear-gradient(90deg, #67e8f9, #ffffff, #f87171)' }
+  }
+  if (p.value.nameplateStyle === 'creator-royal') {
+    return { backgroundImage: 'linear-gradient(90deg, #fde68a, #fbbf24, #ef4444)', textShadow: '0 0 18px rgba(251,191,36,0.35)' }
+  }
+  return {}
+})
 </script>
 
 <template>
   <div
     class="relative overflow-hidden rounded-2xl p-[3px] shadow-2xl transition-all duration-300"
-    :style="{
-      background: `linear-gradient(155deg, ${primaryColor}, ${accentColor}, #09090b)`
-    }"
+    :style="{ background: outerGradient }"
   >
     <div
       class="relative overflow-hidden rounded-[13px] bg-[#09090b]/95 text-white"
@@ -87,17 +136,31 @@ const memberSinceLabel = computed(() => {
       }"
     >
       <!-- Profile Effect Overlays -->
-      <div v-if="p.profileEffect === 'crimson-embers'" aria-hidden="true" class="pointer-events-none absolute inset-0 z-20 overflow-hidden">
-        <span v-for="i in 12" :key="`ember-${i}`" class="k-ember" :style="{ left: `${(i * 8.3) % 96}%`, animationDelay: `${(i * 0.45) % 4}s`, animationDuration: `${3.2 + (i % 3)}s` }" />
+      <div v-if="p.profileEffect === 'crimson-embers' || p.profileEffect === 'creator-domain-expansion'" aria-hidden="true" class="pointer-events-none absolute inset-0 z-20 overflow-hidden">
+        <span v-for="i in (p.profileEffect === 'creator-domain-expansion' ? 18 : 12)" :key="`ember-${i}`" class="k-ember" :style="{ left: `${(i * 5.7) % 96}%`, animationDelay: `${(i * 0.35) % 3.5}s`, animationDuration: `${2.4 + (i % 3)}s` }" />
+        <div v-if="p.profileEffect === 'creator-domain-expansion'" class="k-domain-slash" />
       </div>
 
       <div v-else-if="p.profileEffect === 'sakura-petals'" aria-hidden="true" class="pointer-events-none absolute inset-0 z-20 overflow-hidden">
         <span v-for="i in 10" :key="`petal-${i}`" class="k-petal" :style="{ left: `${(i * 9.7) % 94}%`, animationDelay: `${(i * 0.55) % 4.5}s`, animationDuration: `${4 + (i % 3)}s` }" />
       </div>
 
-      <div v-else-if="p.profileEffect === 'starfall'" aria-hidden="true" class="pointer-events-none absolute inset-0 z-20 overflow-hidden">
-        <span v-for="i in 14" :key="`star-${i}`" class="k-star" :style="{ left: `${(i * 7.1) % 95}%`, top: `${(i * 11) % 85}%`, animationDelay: `${(i * 0.35) % 3}s` }" />
+      <div v-else-if="p.profileEffect === 'starfall' || p.profileEffect === 'creator-nebula-prism'" aria-hidden="true" class="pointer-events-none absolute inset-0 z-20 overflow-hidden">
+        <span v-for="i in 16" :key="`star-${i}`" class="k-star" :style="{ left: `${(i * 6.4) % 95}%`, top: `${(i * 9.3) % 85}%`, animationDelay: `${(i * 0.3) % 3}s`, background: p.profileEffect === 'creator-nebula-prism' && i % 2 === 0 ? '#fbbf24' : '#ffffff' }" />
       </div>
+
+      <div v-else-if="p.profileEffect === 'dev-code-rain'" aria-hidden="true" class="pointer-events-none absolute inset-0 z-20 overflow-hidden font-mono text-[10px] font-bold">
+        <span
+          v-for="i in 10"
+          :key="`code-${i}`"
+          class="k-coderain"
+          :style="{ left: `${(i * 9.5) % 92}%`, animationDelay: `${(i * 0.4) % 3}s` }"
+        >
+          {{ i % 2 === 0 ? '01' : '</>' }}
+        </span>
+      </div>
+
+      <div v-else-if="p.profileEffect === 'dev-overclock'" aria-hidden="true" class="k-overclock pointer-events-none absolute inset-0 z-20" />
 
       <div v-else-if="p.profileEffect === 'cyber-scanlines'" aria-hidden="true" class="k-scanlines pointer-events-none absolute inset-0 z-20" />
 
@@ -109,7 +172,10 @@ const memberSinceLabel = computed(() => {
       >
         <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
         <div v-if="!compact" class="absolute top-2.5 right-3 z-10 flex items-center gap-1.5">
-          <span class="rounded-full border border-white/15 bg-black/60 px-2.5 py-0.5 text-[10px] font-bold tracking-wider uppercase backdrop-blur-md">
+          <span v-if="rolePill" class="rounded-full border px-2.5 py-0.5 text-[10px] font-bold tracking-wider uppercase backdrop-blur-md" :class="rolePill.cls">
+            {{ rolePill.label }}
+          </span>
+          <span v-else class="rounded-full border border-white/15 bg-black/60 px-2.5 py-0.5 text-[10px] font-bold tracking-wider uppercase backdrop-blur-md">
             Nitro Perks • Free
           </span>
           <NuxtLink
@@ -148,18 +214,7 @@ const memberSinceLabel = computed(() => {
         <div class="mt-2.5 flex flex-wrap items-start justify-between gap-2">
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-              <h3
-                class="truncate font-extrabold tracking-tight"
-                :class="[
-                  compact ? 'text-base' : 'text-xl',
-                  p.nameplateStyle === 'cyber-tag' ? 'font-mono uppercase tracking-wider' : '',
-                  p.nameplateStyle === 'gradient-shift' ? 'bg-clip-text text-transparent' : 'text-white'
-                ]"
-                :style="{
-                  textShadow: p.nameplateStyle === 'crimson-glow' ? `0 0 14px ${primaryColor}` : undefined,
-                  backgroundImage: p.nameplateStyle === 'gradient-shift' ? `linear-gradient(90deg, #ffffff, ${primaryColor}, #f472b6)` : undefined
-                }"
-              >
+              <h3 class="truncate font-extrabold tracking-tight" :class="[compact ? 'text-base' : 'text-xl', nameplateClass]" :style="nameplateStyle">
                 {{ displayName }}
               </h3>
               <span
@@ -169,11 +224,14 @@ const memberSinceLabel = computed(() => {
                 {{ p.pronouns }}
               </span>
             </div>
-            <div class="flex items-center gap-2 text-xs text-zinc-400">
+            <div class="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
               <span>@{{ handle }}</span>
               <span>•</span>
               <span class="inline-flex items-center gap-1 font-medium" :style="{ color: statusMeta.color }">
                 {{ statusMeta.label }}
+              </span>
+              <span v-if="compact && rolePill" class="rounded px-1.5 py-0.5 text-[9px] font-bold" :class="rolePill.cls">
+                {{ rolePill.label }}
               </span>
             </div>
           </div>
@@ -235,8 +293,11 @@ const memberSinceLabel = computed(() => {
             </div>
           </div>
 
-          <div class="flex items-center justify-between border-t border-white/10 pt-2 text-[10px] text-zinc-400">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2 text-[10px] text-zinc-400">
             <span>{{ localLoggedIn ? 'Synced to Kuroto Cloud' : (anilistConnected ? 'AniList Linked' : 'Browser Profile') }}</span>
+            <a :href="CONTACT_PERKS_URL" target="_blank" rel="noopener noreferrer" class="font-semibold text-primary hover:underline">
+              Contact for Dev Perks ↗
+            </a>
             <span>{{ memberSinceLabel }}</span>
           </div>
         </div>
@@ -257,9 +318,41 @@ const memberSinceLabel = computed(() => {
   width: 5px;
   height: 5px;
   border-radius: 9999px;
-  background: radial-gradient(circle, #fca5a5, #ef4444);
+  background: radial-gradient(circle, #fde68a, #ef4444);
   box-shadow: 0 0 8px #ef4444;
   animation: kEmberRise 3.5s linear infinite;
+}
+
+@keyframes kDomainSlash {
+  0%, 100% { opacity: 0.12; }
+  50% { opacity: 0.35; }
+}
+.k-domain-slash {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, transparent 46%, rgba(251, 191, 36, 0.25) 49%, rgba(239, 68, 68, 0.3) 51%, transparent 54%);
+  animation: kDomainSlash 3s ease-in-out infinite;
+}
+
+@keyframes kCodeFall {
+  0% { transform: translateY(-10%); opacity: 0; }
+  25% { opacity: 0.65; }
+  100% { transform: translateY(420px); opacity: 0; }
+}
+.k-coderain {
+  position: absolute;
+  top: 0;
+  color: #22d3ee;
+  text-shadow: 0 0 8px rgba(34, 211, 238, 0.75);
+  animation: kCodeFall 3.8s linear infinite;
+}
+
+@keyframes kOverclock {
+  0%, 100% { box-shadow: inset 0 0 18px rgba(34, 211, 238, 0.25); }
+  50% { box-shadow: inset 0 0 34px rgba(239, 68, 68, 0.4); }
+}
+.k-overclock {
+  animation: kOverclock 2.4s ease-in-out infinite;
 }
 
 @keyframes kPetalFall {

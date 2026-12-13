@@ -2,6 +2,13 @@ import { computed } from 'vue'
 import { useAuth } from '~/composables/useAuth'
 
 export const PROFILE_STORAGE_KEY = 'kuroto:profile'
+export const CONTACT_PERKS_URL = 'https://yapin.gg/invite/Da4EFGVRhb'
+
+export function canUsePerk(tier = 'free', userRole = 'member') {
+  if (tier === 'creator') return userRole === 'creator'
+  if (tier === 'dev') return userRole === 'creator' || userRole === 'dev'
+  return true
+}
 
 export const DEFAULT_PROFILE = () => ({
   displayName: '',
@@ -35,28 +42,38 @@ export const STATUS_OPTIONS = [
 ]
 
 export const AVATAR_DECORATIONS = [
-  { id: 'none', name: 'None', desc: 'Clean circular avatar' },
-  { id: 'bunny-ears', name: 'Kuroto Bunny Ears', desc: 'Free signature crimson bunny ears' },
-  { id: 'crimson-halo', name: 'Crimson Halo', desc: 'Pulsing red neon energy ring' },
-  { id: 'sakura-spin', name: 'Sakura Orbit', desc: 'Rotating cherry-blossom petals' },
-  { id: 'cyber-glitch', name: 'Cyber Frame', desc: 'Animated sci-fi HUD reticle' },
-  { id: 'golden-crown', name: 'Royal Crown', desc: 'Floating gold anime crown & stars' },
-  { id: 'void-eclipse', name: 'Void Eclipse', desc: 'Swirling crimson solar eclipse' }
+  { id: 'none', name: 'None', desc: 'Clean circular avatar', tier: 'free' },
+  { id: 'bunny-ears', name: 'Kuroto Bunny Ears', desc: 'Signature crimson bunny ears', tier: 'free' },
+  { id: 'crimson-halo', name: 'Crimson Halo', desc: 'Pulsing red neon energy ring', tier: 'free' },
+  { id: 'sakura-spin', name: 'Sakura Orbit', desc: 'Rotating cherry-blossom petals', tier: 'free' },
+  { id: 'cyber-glitch', name: 'Cyber Frame', desc: 'Animated sci-fi HUD reticle', tier: 'free' },
+  { id: 'golden-crown', name: 'Royal Crown', desc: 'Floating gold anime crown & stars', tier: 'free' },
+  { id: 'void-eclipse', name: 'Void Eclipse', desc: 'Swirling crimson solar eclipse', tier: 'free' },
+  { id: 'dev-binary-ring', name: 'Dev Overdrive Circuit', desc: 'Cyan & crimson developer orbital HUD', tier: 'dev' },
+  { id: 'dev-neon-oni', name: 'Cyber Oni Horns', desc: 'Exclusive fellow dev neon horns', tier: 'dev' },
+  { id: 'creator-mythic-aura', name: 'Mythic Sovereign', desc: 'Creator gold-crimson double rune halo', tier: 'creator' },
+  { id: 'creator-bunny-empress', name: 'Imperial Bunny Crown', desc: 'Creator-exclusive gilded bunny ears', tier: 'creator' }
 ]
 
 export const PROFILE_EFFECTS = [
-  { id: 'none', name: 'None', desc: 'No overlay effect' },
-  { id: 'crimson-embers', name: 'Crimson Embers', desc: 'Rising glowing sparks across card' },
-  { id: 'sakura-petals', name: 'Sakura Petals', desc: 'Drifting pink blossom petals' },
-  { id: 'starfall', name: 'Midnight Starfall', desc: 'Twinkling astral constellation' },
-  { id: 'cyber-scanlines', name: 'Cyber Scanlines', desc: 'Animated hologram grid & pulse' }
+  { id: 'none', name: 'None', desc: 'No overlay effect', tier: 'free' },
+  { id: 'crimson-embers', name: 'Crimson Embers', desc: 'Rising glowing sparks across card', tier: 'free' },
+  { id: 'sakura-petals', name: 'Sakura Petals', desc: 'Drifting pink blossom petals', tier: 'free' },
+  { id: 'starfall', name: 'Midnight Starfall', desc: 'Twinkling astral constellation', tier: 'free' },
+  { id: 'cyber-scanlines', name: 'Cyber Scanlines', desc: 'Animated hologram grid & pulse', tier: 'free' },
+  { id: 'dev-code-rain', name: 'Matrix Crimson Cascade', desc: 'Fellow Dev terminal code streaks', tier: 'dev' },
+  { id: 'dev-overclock', name: 'Reactor Overclock', desc: 'Fellow Dev electric perimeter pulse', tier: 'dev' },
+  { id: 'creator-domain-expansion', name: 'Domain Expansion', desc: 'Creator swirling crimson katana aura', tier: 'creator' },
+  { id: 'creator-nebula-prism', name: 'Astral Sovereign', desc: 'Creator prismatic starlight aurora', tier: 'creator' }
 ]
 
 export const NAMEPLATE_STYLES = [
-  { id: 'default', name: 'Classic Crisp' },
-  { id: 'crimson-glow', name: 'Crimson Glow' },
-  { id: 'gradient-shift', name: 'Aurora Gradient' },
-  { id: 'cyber-tag', name: 'HUD Monospace' }
+  { id: 'default', name: 'Classic Crisp', tier: 'free' },
+  { id: 'crimson-glow', name: 'Crimson Glow', tier: 'free' },
+  { id: 'gradient-shift', name: 'Aurora Gradient', tier: 'free' },
+  { id: 'cyber-tag', name: 'HUD Monospace', tier: 'free' },
+  { id: 'dev-hologram', name: 'Dev Hologram', tier: 'dev' },
+  { id: 'creator-royal', name: 'Creator Sovereign Gold', tier: 'creator' }
 ]
 
 export const PROFILE_THEMES = [
@@ -128,14 +145,18 @@ export const PRESET_AVATARS = [
 ]
 
 export const PROFILE_BADGES = [
-  { id: 'nitro-free', label: 'Kuroto Nitro Free', icon: '✦', color: '#ec4899' },
-  { id: 'kuroto-bunny', label: 'Bunny Squad', icon: '🐰', color: '#ef4444' },
-  { id: 'otaku-elite', label: 'Anime Connoisseur', icon: '🎬', color: '#f59e0b' },
-  { id: 'manga-reader', label: 'Manga Archivist', icon: '📖', color: '#38bdf8' },
-  { id: 'binge-master', label: 'Binge Master', icon: '⚡', color: '#a855f7' },
-  { id: 'night-owl', label: 'Late Night Watcher', icon: '🌙', color: '#6366f1' },
-  { id: 'cloud-synced', label: 'Cloud Verified', icon: '☁', color: '#10b981' },
-  { id: 'zero-ads', label: 'Ad-Free Purist', icon: '🛡', color: '#dc2626' }
+  { id: 'nitro-free', label: 'Kuroto Nitro Free', icon: '✦', color: '#ec4899', tier: 'free' },
+  { id: 'kuroto-bunny', label: 'Bunny Squad', icon: '🐰', color: '#ef4444', tier: 'free' },
+  { id: 'otaku-elite', label: 'Anime Connoisseur', icon: '🎬', color: '#f59e0b', tier: 'free' },
+  { id: 'manga-reader', label: 'Manga Archivist', icon: '📖', color: '#38bdf8', tier: 'free' },
+  { id: 'binge-master', label: 'Binge Master', icon: '⚡', color: '#a855f7', tier: 'free' },
+  { id: 'night-owl', label: 'Late Night Watcher', icon: '🌙', color: '#6366f1', tier: 'free' },
+  { id: 'cloud-synced', label: 'Cloud Verified', icon: '☁', color: '#10b981', tier: 'free' },
+  { id: 'zero-ads', label: 'Ad-Free Purist', icon: '🛡', color: '#dc2626', tier: 'free' },
+  { id: 'kuroto-dev', label: 'Fellow Developer', icon: '💻', color: '#22d3ee', tier: 'dev' },
+  { id: 'early-architect', label: 'Core Contributor', icon: '🔧', color: '#f97316', tier: 'dev' },
+  { id: 'kuroto-creator', label: 'Kuroto Creator', icon: '👑', color: '#fbbf24', tier: 'creator' },
+  { id: 'perk-granter', label: 'Perks Architect', icon: '🔱', color: '#ef4444', tier: 'creator' }
 ]
 
 let listenerBound = false
@@ -195,7 +216,7 @@ export function resizeImageFileToDataUrl(file, maxWidth = 320, maxHeight = 320, 
 }
 
 export const useProfile = () => {
-  const { user, localUser, localLoggedIn, syncAccountSnapshot } = useAuth()
+  const { user, localUser, localLoggedIn, userRole, syncAccountSnapshot } = useAuth()
   const profile = useState('kuroto_profile', () => DEFAULT_PROFILE())
 
   const refreshFromStorage = () => {
@@ -279,6 +300,7 @@ export const useProfile = () => {
 
   return {
     profile,
+    userRole,
     effectiveName,
     effectiveHandle,
     effectiveAvatar,
