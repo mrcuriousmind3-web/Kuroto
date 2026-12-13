@@ -6,6 +6,7 @@
 
   <p>
     <a href="https://kuroto.vercel.app"><b>Live App (kuroto.vercel.app)</b></a> •
+    <a href="https://github.com/mrcuriousmind3-web/Kuroto/releases/latest"><b>Android APK (v1.0.0)</b></a> •
     <a href="#built-in-apis"><b>Built-In APIs</b></a> •
     <a href="#genres--discovery"><b>Genres &amp; Discovery</b></a> •
     <a href="#quick-start"><b>Quick Start</b></a>
@@ -14,6 +15,7 @@
   <p>
     <img src="https://img.shields.io/badge/Nuxt-4-dc2626?style=flat-square&logo=nuxt&logoColor=white" alt="Nuxt 4" />
     <img src="https://img.shields.io/badge/Vue-3-ef4444?style=flat-square&logo=vuedotjs&logoColor=white" alt="Vue 3" />
+    <img src="https://img.shields.io/badge/Android-APK_v1.0.0-dc2626?style=flat-square&logo=android&logoColor=white" alt="Android APK" />
     <img src="https://img.shields.io/badge/Anime-Streaming-dc2626?style=flat-square" alt="Anime Streaming" />
     <img src="https://img.shields.io/badge/Manga-Reader-ef4444?style=flat-square" alt="Manga Reader" />
     <img src="https://img.shields.io/badge/Anime_API-Built--In-dc2626?style=flat-square" alt="Anime API Built-In" />
@@ -31,6 +33,7 @@
   - **Built-In HLS & Image Proxy (`/api/proxy`)**: Rewrites playlists, decrypts obfuscated manifests, unwraps wrapped segments, and proxies manga panels cleanly without CORS failures.
   - **Built-In Manga API (`/api/manga/atsu/*`)**: Integrated catalog browse, instant search, chapter metadata, and live CDN image delivery (`/api/manga/atsu/home`, `/search`, `/manga/details`, `/manga/images`) powered by open upstreams (`atsu.moe` + MangaDex fallback).
 - **Local-First Library & Optional AniList Sync**: Watchlist, Continue Watching, Continue Reading, Episode Ratings, and Playback Preferences persist locally in the browser even without signing in; optionally set `ANILIST_CLIENT_ID` / `ANILIST_CLIENT_SECRET` to sync with AniList OAuth.
+- **Android App (`Kuroto-v1.0.0.apk`)**: Native Kotlin Android WebView wrapper under `android/` with Crimson & Black theming, adaptive bunny-girl launcher icon, fullscreen landscape video support, swipe-to-refresh, and offline retry overlay. Download from [Releases](https://github.com/mrcuriousmind3-web/Kuroto/releases/latest).
 
 ## Built-In APIs
 
