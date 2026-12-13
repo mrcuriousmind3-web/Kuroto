@@ -4,6 +4,9 @@ import { useAuth } from '~/composables/useAuth'
 const route = useRoute()
 onMounted(() => {
   useAuth().init()
+  try {
+    window.open = () => null
+  } catch {}
 })
 
 const { progress, isLoading } = useLoadingIndicator()
