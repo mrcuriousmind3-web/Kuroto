@@ -1,5 +1,11 @@
 import tailwindcss from '@tailwindcss/vite'
 
+const isCloudflareTarget = Boolean(
+  process.env.NITRO_PRESET === 'cloudflare_module' ||
+  process.env.CLOUDFLARE_WORKERS ||
+  process.env.CF_PAGES
+)
+
 export default defineNuxtConfig({
   css: [
     '@/assets/css/styles.css'
@@ -11,6 +17,18 @@ export default defineNuxtConfig({
 
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
+
+  ...(isCloudflareTarget
+    ? {
+        nitro: {
+          preset: 'cloudflare_module',
+          cloudflare: {
+            deployConfig: true,
+            nodeCompat: true
+          }
+        }
+      }
+    : {}),
 
   app: {
     head: {
@@ -43,6 +61,7 @@ export default defineNuxtConfig({
       mangaVaultApiBase: process.env.MANGA_VAULT_API_BASE || '/api/manga',
       proxyApiBase: process.env.PROXY_API_BASE || '/api',
       restatusUrl: process.env.RESTATUS_URL || 'https://github.com/mrcuriousmind3-web/Kuroto',
+      cloudflareUrl: process.env.CLOUDFLARE_MIRROR_URL || 'https://kuroto.mrcuriousmind3.workers.dev',
       flixCloudMapUrl: process.env.FLIXCLOUDMAP_URL || '',
     }
   }

@@ -17,7 +17,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: check.error })
   }
 
-  const existing = await readAccount(check.username)
+  const existing = await readAccount(check.username, event)
   if (existing) {
     throw createError({
       statusCode: 409,
@@ -38,7 +38,7 @@ export default defineEventHandler(async (event) => {
     ratings: cleanSnapshot.ratings || {}
   }
 
-  await writeAccount(account)
+  await writeAccount(account, event)
   setSessionCookie(event, account.username)
 
   return {

@@ -1,10 +1,7 @@
 import crypto from 'node:crypto'
-import { promises as fs } from 'node:fs'
-import path from 'node:path'
 
 const CACHE_TTL_SEC = 60 * 60 * 24 * 30 // 30 days
 const COOKIE_NAME = 'kuroto_session'
-const TMP_CACHE_DIR = path.join('/tmp', 'kuroto-accounts-cache')
 
 export function normalizeUsername(raw) {
   return String(raw || '').trim().toLowerCase()
@@ -107,6 +104,10 @@ function accountKey(username) {
   return crypto.createHash('sha256').update(normalizeUsername(username)).digest('hex').slice(0, 32)
 }
 
+function getCloudflareKv(event) {
+  return event?.context?.cloudflare?.env?.KUROTO_ACCOUNTS || null
+}
+
 async function getVercelRuntimeCache() {
   try {
     const { getCache } = await import('@vercel/functions')
@@ -127,7 +128,11 @@ async function getVercelBlobClient() {
 
 async function readTmpCache(key) {
   try {
-    const file = path.join(TMP_CACHE_DIR, `${key}.json`)
+    const [{ promises: fs }, pathMod] = await Promise.all([
+      import('node:fs'),
+      import('node:path')
+    ])
+    const file = pathMod.default.join('/tmp', 'kuroto-accounts-cache', `${key}.json`)
     const raw = await fs.readFile(file, 'utf8')
     return JSON.parse(raw)
   } catch {
@@ -137,14 +142,29 @@ async function readTmpCache(key) {
 
 async function writeTmpCache(key, data) {
   try {
-    await fs.mkdir(TMP_CACHE_DIR, { recursive: true })
-    const file = path.join(TMP_CACHE_DIR, `${key}.json`)
-    await fs.writeFile(file, JSON.stringify(data), 'utf8')
+    const [{ promises: fs }, pathMod] = await Promise.all([
+      import('node:fs'),
+      import('node:path')
+    ])
+    const dir = pathMod.default.join('/tmp', 'kuroto-accounts-cache')
+    await fs.mkdir(dir, { recursive: true })
+    await fs.writeFile(pathMod.default.join(dir, `${key}.json`), JSON.stringify(data), 'utf8')
   } catch {}
 }
 
-export async function readAccount(username) {
+export async function readAccount(username, event = null) {
   const key = accountKey(username)
+
+  const kv = getCloudflareKv(event)
+  if (kv) {
+    try {
+      const fromKv = await kv.get(`acct:${key}`, { type: 'json' })
+      if (fromKv && typeof fromKv === 'object' && fromKv.username) {
+        return fromKv
+      }
+    } catch {}
+  }
+
   const runtimeCache = await getVercelRuntimeCache()
   if (runtimeCache) {
     try {
@@ -182,7 +202,7 @@ export async function readAccount(username) {
   return await readTmpCache(key)
 }
 
-export async function writeAccount(account) {
+export async function writeAccount(account, event = null) {
   const key = accountKey(account.username)
   const payload = {
     ...account,
@@ -190,6 +210,17 @@ export async function writeAccount(account) {
   }
 
   await writeTmpCache(key, payload)
+
+  const kv = getCloudflareKv(event)
+  if (kv) {
+    try {
+      await kv.put(`acct:${key}`, JSON.stringify(payload), {
+        expirationTtl: CACHE_TTL_SEC
+      })
+    } catch (err) {
+      console.error('[accountStore] kv write failed:', err?.message || err)
+    }
+  }
 
   const runtimeCache = await getVercelRuntimeCache()
   if (runtimeCache) {

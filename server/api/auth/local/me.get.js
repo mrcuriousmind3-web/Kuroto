@@ -6,7 +6,7 @@ export default defineEventHandler(async (event) => {
     return { loggedIn: false, user: null }
   }
 
-  const account = await readAccount(username)
+  const account = await readAccount(username, event)
   if (!account) {
     return { loggedIn: false, user: null }
   }

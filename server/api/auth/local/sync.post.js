@@ -12,7 +12,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 401, statusMessage: 'Not signed in.' })
   }
 
-  const existing = await readAccount(username)
+  const existing = await readAccount(username, event)
   if (!existing) {
     throw createError({ statusCode: 401, statusMessage: 'Account not found.' })
   }
@@ -32,7 +32,7 @@ export default defineEventHandler(async (event) => {
   const updated = await writeAccount({
     ...existing,
     ...merged
-  })
+  }, event)
 
   return {
     success: true,

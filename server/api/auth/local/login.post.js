@@ -17,7 +17,7 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: check.error })
   }
 
-  let account = await readAccount(check.username)
+  let account = await readAccount(check.username, event)
   if (!account) {
     throw createError({ statusCode: 401, statusMessage: 'Invalid username or password.' })
   }
@@ -37,7 +37,7 @@ export default defineEventHandler(async (event) => {
       snapshot
     )
     account = { ...account, ...merged }
-    await writeAccount(account)
+    await writeAccount(account, event)
   }
 
   setSessionCookie(event, account.username)
