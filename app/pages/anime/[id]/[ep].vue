@@ -75,7 +75,7 @@ const anime = ref(null)
 const pending = ref(true)
 const error = ref(null)
 const { hydrateMedia, hydrateRemote } = useWatchlist()
-const { loggedIn, openLoginModal, user } = useAuth()
+const { loggedIn, anilistConnected, localLoggedIn, syncAccountSnapshot, openLoginModal, user } = useAuth()
 const { saveScore, fetchMediaListEntry } = useAniListClient()
 
 async function fetchAnime() {
@@ -195,11 +195,25 @@ async function fetchEpisodes() {
   }
 }
 
+function onPreferencesSyncEvent() {
+  loadPreferences()
+  applyStreamPreferences()
+  pushPrefsToPlayer()
+}
+
+function onAccountHydratedEvent() {
+  loadPreferences()
+  applyStreamPreferences()
+  pushPrefsToPlayer()
+  hydrateRemote()
+  loadUserRating()
+}
+
 onMounted(() => {
+  loadPreferences()
   fetchAnime()
   fetchEpisodes()
   fetchStream()
-  loadPreferences()
   loadUserRating()
   countdownInterval = setInterval(() => {
     nowTick.value = Date.now()
@@ -208,6 +222,8 @@ onMounted(() => {
   window.addEventListener('pageshow', syncEpisodeFromUrl)
   document.addEventListener('visibilitychange', handleVisibilityChange)
   window.addEventListener('message', onCommentTimestampClick)
+  window.addEventListener('kuroto:prefs-updated', onPreferencesSyncEvent)
+  window.addEventListener('kuroto:account-hydrated', onAccountHydratedEvent)
 })
 
 onUnmounted(() => {
@@ -217,6 +233,8 @@ onUnmounted(() => {
     window.removeEventListener('popstate', syncEpisodeFromUrl)
     window.removeEventListener('pageshow', syncEpisodeFromUrl)
     window.removeEventListener('message', onCommentTimestampClick)
+    window.removeEventListener('kuroto:prefs-updated', onPreferencesSyncEvent)
+    window.removeEventListener('kuroto:account-hydrated', onAccountHydratedEvent)
   }
   if (typeof document !== 'undefined') {
     document.removeEventListener('visibilitychange', handleVisibilityChange)
@@ -412,9 +430,16 @@ const autoSkipIntro = ref(false)
 const autoSkip = ref(false)
 const preferDub = ref(false)
 const showComments = ref(false)
+const preferredCategory = ref('')
+const preferredServerLabel = ref('')
+const preferredServersByCategory = ref({})
 
 function toggleTheater() { theaterMode.value = !theaterMode.value }
-function toggleAutoPlay() { autoPlay.value = !autoPlay.value; savePreferences() }
+function toggleAutoPlay() {
+  autoPlay.value = !autoPlay.value
+  sendMessage({ type: 'setAutoPlay', value: autoPlay.value })
+  savePreferences()
+}
 function toggleAutoNext() { autoNext.value = !autoNext.value; savePreferences() }
 function toggleAutoSkipIntro() {
   autoSkipIntro.value = !autoSkipIntro.value
@@ -424,6 +449,10 @@ function toggleAutoSkipIntro() {
 function toggleAutoSkip() {
   autoSkip.value = !autoSkip.value
   sendMessage({ type: 'setAutoSkipOutro', value: autoSkip.value })
+  savePreferences()
+}
+function enableComments() {
+  showComments.value = true
   savePreferences()
 }
 
@@ -566,6 +595,20 @@ function sendMessage(msg) {
   }
 }
 
+function pushPrefsToPlayer() {
+  sendMessage({ type: 'setAutoSkipIntro', value: autoSkipIntro.value })
+  sendMessage({ type: 'setAutoSkipOutro', value: autoSkip.value })
+  sendMessage({ type: 'setAutoPlay', value: autoPlay.value })
+  if (typeof window !== 'undefined') {
+    try {
+      const saved = JSON.parse(window.localStorage.getItem('kuroto:player-prefs') || '{}')
+      if (saved?.player && typeof saved.player === 'object') {
+        sendMessage({ type: 'applyPrefs', payload: saved.player })
+      }
+    } catch {}
+  }
+}
+
 let pendingFullscreenRestore = false
 let pendingAutoPlayStart = false
 
@@ -586,6 +629,7 @@ function requestPlayerFullscreen() {
 
 watch(autoSkip, (val) => sendMessage({ type: 'setAutoSkipOutro', value: val }))
 watch(autoSkipIntro, (val) => sendMessage({ type: 'setAutoSkipIntro', value: val }))
+watch(autoPlay, (val) => sendMessage({ type: 'setAutoPlay', value: val }))
 
 function seekBy(deltaSeconds) {
   const target = Math.max(0, watchTime.value + deltaSeconds)
@@ -656,8 +700,7 @@ const handlePlayerMessage = (e) => {
     syncCurrentProgress()
   } else if (type === 'ready') {
     if (duration) watchDuration.value = duration
-    sendMessage({ type: 'setAutoSkipIntro', value: autoSkipIntro.value })
-    sendMessage({ type: 'setAutoSkipOutro', value: autoSkip.value })
+    pushPrefsToPlayer()
 
     const localData = getLocalData()
     const saved = localData[String(id.value)]
@@ -675,16 +718,32 @@ const handlePlayerMessage = (e) => {
       pendingFullscreenRestore = false
       requestPlayerFullscreen()
     }
-    if (pendingAutoPlayStart) {
+    if (pendingAutoPlayStart || autoPlay.value) {
       pendingAutoPlayStart = false
       sendMessage({ type: 'play' })
     }
   } else if (type === 'status') {
     if (payload?.ok === true) {
-      sendMessage({ type: 'setAutoSkipIntro', value: autoSkipIntro.value })
-      sendMessage({ type: 'setAutoSkipOutro', value: autoSkip.value })
+      pushPrefsToPlayer()
     } else if (payload?.ok === false) {
       switchServer()
+    }
+  } else if (type === 'prefsChange' && payload && typeof payload === 'object') {
+    if (typeof payload.autoPlay === 'boolean') autoPlay.value = payload.autoPlay
+    if (typeof window !== 'undefined') {
+      try {
+        const existing = JSON.parse(window.localStorage.getItem('kuroto:player-prefs') || window.localStorage.getItem('anikage:player-prefs') || '{}')
+        const nextPrefs = {
+          ...existing,
+          autoPlay: autoPlay.value,
+          player: { ...(existing.player || {}), ...payload },
+          updatedAt: Date.now()
+        }
+        window.localStorage.setItem('kuroto:player-prefs', JSON.stringify(nextPrefs))
+        if (localLoggedIn.value) {
+          syncAccountSnapshot({ preferences: nextPrefs })
+        }
+      } catch {}
     }
   } else if (type === 'ended') {
     if (duration) watchDuration.value = duration
@@ -721,36 +780,71 @@ const activeCategory = ref('sub')
 const activeServerIndexByCategory = ref({})
 const activeServerLabelByCategory = ref({})
 
+function applyStreamPreferences() {
+  const cats = streamCategories.value
+  if (!cats.length) return
+
+  let targetCat = ''
+  if (
+    preferredCategory.value &&
+    cats.includes(preferredCategory.value) &&
+    String(preferredCategory.value).toLowerCase().includes('dub') === Boolean(preferDub.value)
+  ) {
+    targetCat = preferredCategory.value
+  } else if (preferDub.value) {
+    targetCat =
+      cats.find((c) => ['dub', 'h-dub', 'h_dub'].includes(c.toLowerCase())) ||
+      cats.find((c) => c.toLowerCase().includes('dub')) ||
+      cats[0]
+  } else {
+    targetCat =
+      cats.find((c) => ['sub', 'h-sub', 'h_sub'].includes(c.toLowerCase())) ||
+      cats.find((c) => !c.toLowerCase().includes('dub')) ||
+      cats[0]
+  }
+
+  activeCategory.value = targetCat
+
+  const nextIdxMap = { ...activeServerIndexByCategory.value }
+  const nextLabelMap = { ...activeServerLabelByCategory.value }
+  for (const category of cats) {
+    const labels = categoryServerLabels(category)
+    if (!labels.length) continue
+    const preferredLabel =
+      preferredServersByCategory.value[category] ||
+      activeServerLabelByCategory.value[category] ||
+      preferredServerLabel.value
+    let matchedIdx = preferredLabel ? labels.indexOf(preferredLabel) : -1
+    if (matchedIdx === -1 && preferredLabel) {
+      const targetLower = String(preferredLabel).toLowerCase()
+      matchedIdx = labels.findIndex((l) => String(l).toLowerCase() === targetLower)
+    }
+    const idx = matchedIdx !== -1 ? matchedIdx : 0
+    nextIdxMap[category] = idx
+    nextLabelMap[category] = labels[idx]
+  }
+  activeServerIndexByCategory.value = nextIdxMap
+  activeServerLabelByCategory.value = nextLabelMap
+}
+
 function selectServer(category, index) {
   activeCategory.value = category
   const labels = categoryServerLabels(category)
+  const chosenLabel = labels[index]
   activeServerIndexByCategory.value = { ...activeServerIndexByCategory.value, [category]: index }
-  activeServerLabelByCategory.value = { ...activeServerLabelByCategory.value, [category]: labels[index] }
+  activeServerLabelByCategory.value = { ...activeServerLabelByCategory.value, [category]: chosenLabel }
+  preferredCategory.value = category
+  if (chosenLabel) {
+    preferredServerLabel.value = chosenLabel
+    preferredServersByCategory.value = { ...preferredServersByCategory.value, [category]: chosenLabel }
+  }
+  preferDub.value = String(category).toLowerCase().includes('dub')
+  savePreferences()
 }
 
-watch(
-  streamCategories,
-  (cats) => {
-    if (cats.length && !cats.includes(activeCategory.value)) {
-      activeCategory.value = preferDub.value
-        ? (cats.find(category => category.toLowerCase().includes('dub')) || cats[0])
-        : cats[0]
-    }
-  },
-  { immediate: true }
-)
-
-watch(streamData, () => {
-  for (const category of streamCategories.value) {
-    const labels = categoryServerLabels(category)
-    if (!labels.length) continue
-    const preferredLabel = activeServerLabelByCategory.value[category]
-    const matchedIdx = preferredLabel ? labels.indexOf(preferredLabel) : -1
-    const idx = matchedIdx !== -1 ? matchedIdx : 0
-    activeServerIndexByCategory.value = { ...activeServerIndexByCategory.value, [category]: idx }
-    activeServerLabelByCategory.value = { ...activeServerLabelByCategory.value, [category]: labels[idx] }
-  }
-})
+watch(streamCategories, () => applyStreamPreferences(), { immediate: true })
+watch(streamData, () => applyStreamPreferences(), { immediate: true })
+watch(preferDub, () => applyStreamPreferences())
 
 const activeEmbedUrl = computed(() => {
   const map = streamData.value?.[activeCategory.value] || {}
@@ -881,9 +975,10 @@ function formatRatingLabel(value) {
 }
 
 async function rate(value) {
-  if (!loggedIn.value) {
+  if (!anilistConnected.value) {
     userRating.value = value
     if (typeof window !== 'undefined') window.localStorage.setItem(`kuroto:rating:${id.value}`, String(value))
+    if (localLoggedIn.value) syncAccountSnapshot(null, true)
     return
   }
   const previous = userRating.value
@@ -892,6 +987,7 @@ async function rate(value) {
     await saveScore(Number(id.value), toAniListScore(value), hasExistingListEntry.value ? undefined : 'CURRENT')
     hasExistingListEntry.value = true
     if (typeof window !== 'undefined') window.localStorage.setItem(`kuroto:rating:${id.value}`, String(value))
+    if (localLoggedIn.value) syncAccountSnapshot(null, true)
   } catch {
     userRating.value = previous
   }
@@ -902,7 +998,7 @@ async function loadUserRating() {
     const cached = window.localStorage.getItem(`kuroto:rating:${id.value}`) || window.localStorage.getItem(`anikage:rating:${id.value}`)
     if (cached) userRating.value = Number(cached)
   }
-  if (!loggedIn.value) return
+  if (!anilistConnected.value) return
   try {
     const entry = await fetchMediaListEntry(Number(id.value))
     if (entry) {
@@ -920,7 +1016,8 @@ async function clearRating() {
     window.localStorage.removeItem(`kuroto:rating:${id.value}`)
     window.localStorage.removeItem(`anikage:rating:${id.value}`)
   }
-  if (!loggedIn.value || !hasExistingListEntry.value) return
+  if (localLoggedIn.value) syncAccountSnapshot(null, true)
+  if (!anilistConnected.value || !hasExistingListEntry.value) return
   try {
     await saveScore(Number(id.value), 0)
   } catch {
@@ -929,26 +1026,33 @@ async function clearRating() {
   }
 }
 
-watch(loggedIn, (isLoggedIn) => { if (isLoggedIn) loadUserRating() })
+watch(anilistConnected, (isConnected) => { if (isConnected) loadUserRating() })
 
 function savePreferences() {
   if (typeof window === 'undefined') return
   try {
     const existing = JSON.parse(window.localStorage.getItem('kuroto:player-prefs') || window.localStorage.getItem('anikage:player-prefs') || '{}')
-    window.localStorage.setItem(
-      'kuroto:player-prefs',
-      JSON.stringify({
-        ...existing,
-        autoPlay: autoPlay.value,
-        autoNext: autoNext.value,
-        autoSkipIntro: autoSkipIntro.value,
-        autoSkip: autoSkip.value,
-        skipIntro: autoSkipIntro.value,
-        skipOutro: autoSkip.value,
-        episodeViewMode: episodeViewMode.value,
-        spoilerShield: spoilerShield.value
-      })
-    )
+    const nextPrefs = {
+      ...existing,
+      autoPlay: autoPlay.value,
+      autoNext: autoNext.value,
+      preferDub: preferDub.value,
+      showComments: showComments.value,
+      autoSkipIntro: autoSkipIntro.value,
+      autoSkip: autoSkip.value,
+      skipIntro: autoSkipIntro.value,
+      skipOutro: autoSkip.value,
+      episodeViewMode: episodeViewMode.value,
+      spoilerShield: spoilerShield.value,
+      preferredCategory: preferredCategory.value,
+      preferredServerLabel: preferredServerLabel.value,
+      preferredServersByCategory: preferredServersByCategory.value,
+      updatedAt: Date.now()
+    }
+    window.localStorage.setItem('kuroto:player-prefs', JSON.stringify(nextPrefs))
+    if (localLoggedIn.value) {
+      syncAccountSnapshot({ preferences: nextPrefs })
+    }
   } catch {}
 }
 
@@ -966,6 +1070,11 @@ function loadPreferences() {
     if (typeof skipOutroVal === 'boolean') autoSkip.value = skipOutroVal
     if (saved.episodeViewMode) episodeViewMode.value = saved.episodeViewMode
     if (typeof saved.spoilerShield === 'boolean') spoilerShield.value = saved.spoilerShield
+    if (typeof saved.preferredCategory === 'string') preferredCategory.value = saved.preferredCategory
+    if (typeof saved.preferredServerLabel === 'string') preferredServerLabel.value = saved.preferredServerLabel
+    if (saved.preferredServersByCategory && typeof saved.preferredServersByCategory === 'object') {
+      preferredServersByCategory.value = { ...saved.preferredServersByCategory }
+    }
   } catch {}
 }
 
@@ -1341,7 +1450,7 @@ const recommendations = computed(() => {
           :hidden-related-count="hiddenRelatedCount"
           :recommendations="recommendations"
           :relation-label="relationLabel"
-          @show-comments="showComments = true"
+          @show-comments="enableComments"
           @show-all-related="showAllRelated = true"
         />
       </template>
