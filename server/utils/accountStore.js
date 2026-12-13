@@ -3,8 +3,32 @@ import crypto from 'node:crypto'
 const CACHE_TTL_SEC = 60 * 60 * 24 * 30 // 30 days
 const COOKIE_NAME = 'kuroto_session'
 
+export const CREATOR_ONLY_DECORATIONS = new Set(['creator-mythic-aura', 'creator-bunny-empress'])
+export const DEV_DECORATIONS = new Set(['dev-binary-ring', 'dev-neon-oni'])
+
+export const CREATOR_ONLY_EFFECTS = new Set(['creator-domain-expansion', 'creator-nebula-prism'])
+export const DEV_EFFECTS = new Set(['dev-code-rain', 'dev-overclock'])
+
+export const CREATOR_ONLY_NAMEPLATES = new Set(['creator-royal'])
+export const DEV_NAMEPLATES = new Set(['dev-hologram'])
+
+export const CREATOR_ONLY_BADGES = new Set(['kuroto-creator', 'perk-granter'])
+export const DEV_BADGES = new Set(['kuroto-dev', 'early-architect'])
+
 export function normalizeUsername(raw) {
   return String(raw || '').trim().toLowerCase()
+}
+
+export function getEffectiveRole(account) {
+  const role = String(account?.role || 'member').toLowerCase()
+  if (role === 'creator' || role === 'dev') return role
+  return 'member'
+}
+
+export function hasRoleAccess(userRole, requiredRole = 'member') {
+  if (requiredRole === 'creator') return userRole === 'creator'
+  if (requiredRole === 'dev') return userRole === 'creator' || userRole === 'dev'
+  return true
 }
 
 export function validateCredentials(username, password, requirePassword = true) {
@@ -38,6 +62,19 @@ export function verifyPassword(password, storedHash) {
   const expected = Buffer.from(expectedHex, 'hex')
   if (derived.length !== expected.length) return false
   return crypto.timingSafeEqual(derived, expected)
+}
+
+export function isCreatorKeyConfigured() {
+  return Boolean(String(process.env.KUROTO_CREATOR_KEY || '').trim())
+}
+
+export function verifyCreatorKey(candidate) {
+  const expected = String(process.env.KUROTO_CREATOR_KEY || '').trim()
+  const provided = String(candidate || '').trim()
+  if (!expected || !provided) return false
+  const a = crypto.createHash('sha256').update(expected).digest()
+  const b = crypto.createHash('sha256').update(provided).digest()
+  return crypto.timingSafeEqual(a, b)
 }
 
 function getSessionSecret() {
@@ -100,7 +137,7 @@ export function getSessionUsername(event) {
   return verifySessionToken(token)
 }
 
-function accountKey(username) {
+function hashKey(username) {
   return crypto.createHash('sha256').update(normalizeUsername(username)).digest('hex').slice(0, 32)
 }
 
@@ -126,13 +163,13 @@ async function getVercelBlobClient() {
   }
 }
 
-async function readTmpCache(key) {
+async function readTmpRecord(folder, key) {
   try {
     const [{ promises: fs }, pathMod] = await Promise.all([
       import('node:fs'),
       import('node:path')
     ])
-    const file = pathMod.default.join('/tmp', 'kuroto-accounts-cache', `${key}.json`)
+    const file = pathMod.default.join('/tmp', folder, `${key}.json`)
     const raw = await fs.readFile(file, 'utf8')
     return JSON.parse(raw)
   } catch {
@@ -140,94 +177,89 @@ async function readTmpCache(key) {
   }
 }
 
-async function writeTmpCache(key, data) {
+async function writeTmpRecord(folder, key, data) {
   try {
     const [{ promises: fs }, pathMod] = await Promise.all([
       import('node:fs'),
       import('node:path')
     ])
-    const dir = pathMod.default.join('/tmp', 'kuroto-accounts-cache')
+    const dir = pathMod.default.join('/tmp', folder)
     await fs.mkdir(dir, { recursive: true })
     await fs.writeFile(pathMod.default.join(dir, `${key}.json`), JSON.stringify(data), 'utf8')
   } catch {}
 }
 
-export async function readAccount(username, event = null) {
-  const key = accountKey(username)
+async function readStoreRecord(prefix, tmpFolder, key, validateFn, event = null) {
+  const cacheKey = `${prefix}:${key}`
+  const blobPath = `${tmpFolder}/${key}.json`
 
   const kv = getCloudflareKv(event)
   if (kv) {
     try {
-      const fromKv = await kv.get(`acct:${key}`, { type: 'json' })
-      if (fromKv && typeof fromKv === 'object' && fromKv.username) {
-        return fromKv
-      }
+      const fromKv = await kv.get(cacheKey, { type: 'json' })
+      if (validateFn(fromKv)) return fromKv
     } catch {}
   }
 
   const runtimeCache = await getVercelRuntimeCache()
   if (runtimeCache) {
     try {
-      const cached = await runtimeCache.get(`acct:${key}`)
-      if (cached && typeof cached === 'object' && cached.username) {
-        return cached
-      }
+      const cached = await runtimeCache.get(cacheKey)
+      if (validateFn(cached)) return cached
     } catch {}
   }
 
   const blob = await getVercelBlobClient()
   if (blob) {
     try {
-      const res = await blob.get(`kuroto-accounts/${key}.json`, {
+      const res = await blob.get(blobPath, {
         access: 'private',
         useCache: false
       })
       if (res && res.statusCode === 200 && res.stream) {
         const text = await new Response(res.stream).text()
         const parsed = JSON.parse(text)
-        if (parsed && parsed.username) {
+        if (validateFn(parsed)) {
           if (runtimeCache) {
-            runtimeCache.set(`acct:${key}`, parsed, {
+            runtimeCache.set(cacheKey, parsed, {
               ttl: CACHE_TTL_SEC,
-              tags: ['kuroto-accounts', `acct:${key}`]
+              tags: ['kuroto-accounts', cacheKey]
             }).catch(() => {})
           }
-          await writeTmpCache(key, parsed)
+          await writeTmpRecord(tmpFolder, key, parsed)
           return parsed
         }
       }
     } catch {}
   }
 
-  return await readTmpCache(key)
+  const local = await readTmpRecord(tmpFolder, key)
+  return validateFn(local) ? local : null
 }
 
-export async function writeAccount(account, event = null) {
-  const key = accountKey(account.username)
-  const payload = {
-    ...account,
-    updatedAt: Date.now()
-  }
+async function writeStoreRecord(prefix, tmpFolder, key, payload, event = null) {
+  const cacheKey = `${prefix}:${key}`
+  const blobPath = `${tmpFolder}/${key}.json`
 
-  await writeTmpCache(key, payload)
+  await writeTmpRecord(tmpFolder, key, payload)
 
   const kv = getCloudflareKv(event)
   if (kv) {
     try {
-      await kv.put(`acct:${key}`, JSON.stringify(payload), {
+      await kv.put(cacheKey, JSON.stringify(payload), {
         expirationTtl: CACHE_TTL_SEC
       })
     } catch (err) {
-      console.error('[accountStore] kv write failed:', err?.message || err)
+      console.error(`[accountStore] kv write failed (${prefix}):`, err?.message || err)
     }
   }
 
   const runtimeCache = await getVercelRuntimeCache()
   if (runtimeCache) {
     try {
-      await runtimeCache.set(`acct:${key}`, payload, {
+      await runtimeCache.set(cacheKey, payload, {
         ttl: CACHE_TTL_SEC,
-        tags: ['kuroto-accounts', `acct:${key}`]
+        tags: ['kuroto-accounts', cacheKey]
       })
     } catch {}
   }
@@ -235,25 +267,87 @@ export async function writeAccount(account, event = null) {
   const blob = await getVercelBlobClient()
   if (blob) {
     try {
-      await blob.put(`kuroto-accounts/${key}.json`, JSON.stringify(payload), {
+      await blob.put(blobPath, JSON.stringify(payload), {
         access: 'private',
         addRandomSuffix: false,
         allowOverwrite: true,
         contentType: 'application/json'
       })
     } catch (err) {
-      console.error('[accountStore] blob write failed:', err?.message || err)
+      console.error(`[accountStore] blob write failed (${prefix}):`, err?.message || err)
     }
   }
 
   return payload
 }
 
+export async function readAccount(username, event = null) {
+  const key = hashKey(username)
+  return await readStoreRecord(
+    'acct',
+    'kuroto-accounts',
+    key,
+    (obj) => Boolean(obj && typeof obj === 'object' && obj.username),
+    event
+  )
+}
+
+export async function writeAccount(account, event = null) {
+  const key = hashKey(account.username)
+  const payload = {
+    ...account,
+    updatedAt: Date.now()
+  }
+  return await writeStoreRecord('acct', 'kuroto-accounts', key, payload, event)
+}
+
+export async function readPerkGrant(username, event = null) {
+  const key = hashKey(username)
+  return await readStoreRecord(
+    'grant',
+    'kuroto-grants',
+    key,
+    (obj) => Boolean(obj && typeof obj === 'object' && obj.username),
+    event
+  )
+}
+
+export async function writePerkGrant(grant, event = null) {
+  const key = hashKey(grant.username)
+  const payload = {
+    ...grant,
+    username: normalizeUsername(grant.username),
+    updatedAt: Date.now()
+  }
+  return await writeStoreRecord('grant', 'kuroto-grants', key, payload, event)
+}
+
+export async function applyPendingPerkGrant(account, event = null) {
+  if (!account?.username) return account
+  const grant = await readPerkGrant(account.username, event)
+  if (!grant) return account
+  const grantTs = Number(grant.updatedAt || 0)
+  const appliedTs = Number(account.perkSyncedAt || 0)
+  if (grantTs <= appliedTs) return account
+
+  const nextRole = grant.role === 'creator' ? 'creator' : grant.role === 'dev' ? 'dev' : 'member'
+  const updated = {
+    ...account,
+    role: nextRole,
+    devTitle: String(grant.devTitle || '').trim().slice(0, 40),
+    grantedBy: grant.grantedBy || account.grantedBy || '',
+    grantedAt: grantTs,
+    perkSyncedAt: grantTs,
+    profile: sanitizeProfile(account.profile || {}, nextRole)
+  }
+  await writeAccount(updated, event)
+  return updated
+}
+
 function cleanMediaRef(val, maxLen = 220000) {
   if (typeof val !== 'string') return ''
   const trimmed = val.trim()
-  if (!trimmed) return ''
-  if (trimmed.length > maxLen) return ''
+  if (!trimmed || trimmed.length > maxLen) return ''
   if (
     trimmed.startsWith('https://') ||
     trimmed.startsWith('http://') ||
@@ -270,7 +364,13 @@ function cleanHexColor(val, fallback) {
   return /^#[0-9a-fA-F]{6}$/.test(str) ? str.toLowerCase() : fallback
 }
 
-export function sanitizeProfile(profile = {}) {
+function allowItemByRole(id, creatorOnlySet, devSet, role) {
+  if (creatorOnlySet.has(id)) return hasRoleAccess(role, 'creator')
+  if (devSet.has(id)) return hasRoleAccess(role, 'dev')
+  return true
+}
+
+export function sanitizeProfile(profile = {}, role = 'member') {
   if (!profile || typeof profile !== 'object') return {}
   const safe = {}
   if (typeof profile.displayName === 'string') safe.displayName = profile.displayName.trim().slice(0, 40)
@@ -282,11 +382,23 @@ export function sanitizeProfile(profile = {}) {
   if (typeof profile.customStatusEmoji === 'string') safe.customStatusEmoji = profile.customStatusEmoji.trim().slice(0, 12)
   if (typeof profile.customStatusText === 'string') safe.customStatusText = profile.customStatusText.trim().slice(0, 80)
   if (typeof profile.avatar === 'string') safe.avatar = cleanMediaRef(profile.avatar)
-  if (typeof profile.avatarDecoration === 'string') safe.avatarDecoration = profile.avatarDecoration.trim().slice(0, 40)
+
+  if (typeof profile.avatarDecoration === 'string') {
+    const dec = profile.avatarDecoration.trim().slice(0, 40)
+    safe.avatarDecoration = allowItemByRole(dec, CREATOR_ONLY_DECORATIONS, DEV_DECORATIONS, role) ? dec : 'bunny-ears'
+  }
   if (typeof profile.bannerPreset === 'string') safe.bannerPreset = profile.bannerPreset.trim().slice(0, 40)
   if (typeof profile.bannerUrl === 'string') safe.bannerUrl = cleanMediaRef(profile.bannerUrl)
-  if (typeof profile.profileEffect === 'string') safe.profileEffect = profile.profileEffect.trim().slice(0, 40)
-  if (typeof profile.nameplateStyle === 'string') safe.nameplateStyle = profile.nameplateStyle.trim().slice(0, 40)
+
+  if (typeof profile.profileEffect === 'string') {
+    const eff = profile.profileEffect.trim().slice(0, 40)
+    safe.profileEffect = allowItemByRole(eff, CREATOR_ONLY_EFFECTS, DEV_EFFECTS, role) ? eff : 'crimson-embers'
+  }
+  if (typeof profile.nameplateStyle === 'string') {
+    const np = profile.nameplateStyle.trim().slice(0, 40)
+    safe.nameplateStyle = allowItemByRole(np, CREATOR_ONLY_NAMEPLATES, DEV_NAMEPLATES, role) ? np : 'crimson-glow'
+  }
+
   if (profile.themeColors && typeof profile.themeColors === 'object') {
     safe.themeColors = {
       primary: cleanHexColor(profile.themeColors.primary, '#dc2626'),
@@ -294,7 +406,10 @@ export function sanitizeProfile(profile = {}) {
     }
   }
   if (Array.isArray(profile.badges)) {
-    safe.badges = profile.badges.filter(b => typeof b === 'string').slice(0, 8)
+    safe.badges = profile.badges
+      .filter(b => typeof b === 'string')
+      .filter(b => allowItemByRole(b, CREATOR_ONLY_BADGES, DEV_BADGES, role))
+      .slice(0, 10)
   }
   if (Array.isArray(profile.favoriteGenres)) {
     safe.favoriteGenres = profile.favoriteGenres.filter(g => typeof g === 'string').map(g => g.trim().slice(0, 24)).filter(Boolean).slice(0, 6)
@@ -304,7 +419,7 @@ export function sanitizeProfile(profile = {}) {
   return safe
 }
 
-export function sanitizeSnapshot(snapshot = {}) {
+export function sanitizeSnapshot(snapshot = {}, role = 'member') {
   const safe = {}
   if (snapshot.preferences && typeof snapshot.preferences === 'object') {
     safe.preferences = snapshot.preferences
@@ -319,14 +434,14 @@ export function sanitizeSnapshot(snapshot = {}) {
     safe.ratings = snapshot.ratings
   }
   if (snapshot.profile && typeof snapshot.profile === 'object') {
-    safe.profile = sanitizeProfile(snapshot.profile)
+    safe.profile = sanitizeProfile(snapshot.profile, role)
   }
   return safe
 }
 
-export function mergeSnapshots(existing = {}, incoming = {}) {
-  const a = sanitizeSnapshot(existing)
-  const b = sanitizeSnapshot(incoming)
+export function mergeSnapshots(existing = {}, incoming = {}, role = 'member') {
+  const a = sanitizeSnapshot(existing, role)
+  const b = sanitizeSnapshot(incoming, role)
 
   const mergeByUpdatedAt = (mapA = {}, mapB = {}) => {
     const out = { ...mapA }
@@ -359,9 +474,10 @@ export function mergeSnapshots(existing = {}, incoming = {}) {
   const prevProfile = a.profile || {}
   const nextProfile = b.profile || {}
   const useNextProfile = Number(nextProfile.updatedAt || 0) >= Number(prevProfile.updatedAt || 0)
-  const mergedProfile = useNextProfile
-    ? { ...prevProfile, ...nextProfile }
-    : { ...nextProfile, ...prevProfile }
+  const mergedProfile = sanitizeProfile(
+    useNextProfile ? { ...prevProfile, ...nextProfile } : { ...nextProfile, ...prevProfile },
+    role
+  )
 
   return {
     preferences: mergedPrefs,
@@ -373,14 +489,22 @@ export function mergeSnapshots(existing = {}, incoming = {}) {
 }
 
 export function toPublicUser(account) {
-  const prof = account.profile || {}
-  return {
+  const role = getEffectiveRole(account)
+  const prof = sanitizeProfile(account.profile || {}, role)
+  const base = {
     id: account.username,
     username: account.username,
     name: prof.displayName || account.displayName || account.username,
     avatar: { large: prof.avatar || '/avatar-fallback.svg' },
     createdAt: Math.floor((account.createdAt || Date.now()) / 1000),
     provider: 'local',
+    role,
+    devTitle: account.devTitle || '',
+    grantedBy: account.grantedBy || '',
     profile: prof
   }
+  if (role === 'creator') {
+    base.issuedGrants = Array.isArray(account.issuedGrants) ? account.issuedGrants : []
+  }
+  return base
 }

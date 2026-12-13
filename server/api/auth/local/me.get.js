@@ -1,4 +1,9 @@
-import { getSessionUsername, readAccount, toPublicUser } from '../../../utils/accountStore'
+import {
+  getSessionUsername,
+  readAccount,
+  applyPendingPerkGrant,
+  toPublicUser
+} from '../../../utils/accountStore'
 
 export default defineEventHandler(async (event) => {
   const username = getSessionUsername(event)
@@ -6,10 +11,12 @@ export default defineEventHandler(async (event) => {
     return { loggedIn: false, user: null }
   }
 
-  const account = await readAccount(username, event)
+  let account = await readAccount(username, event)
   if (!account) {
     return { loggedIn: false, user: null }
   }
+
+  account = await applyPendingPerkGrant(account, event)
 
   return {
     loggedIn: true,

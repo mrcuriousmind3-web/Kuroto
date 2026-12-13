@@ -3,6 +3,7 @@ import {
   hashPassword,
   readAccount,
   writeAccount,
+  readPerkGrant,
   setSessionCookie,
   sanitizeSnapshot,
   toPublicUser
@@ -25,11 +26,19 @@ export default defineEventHandler(async (event) => {
     })
   }
 
-  const cleanSnapshot = sanitizeSnapshot(snapshot)
+  const pendingGrant = await readPerkGrant(check.username, event)
+  const initialRole = pendingGrant && ['creator', 'dev'].includes(pendingGrant.role) ? pendingGrant.role : 'member'
+  const cleanSnapshot = sanitizeSnapshot(snapshot, initialRole)
+
   const account = {
     username: check.username,
     displayName: String(displayName || cleanSnapshot.profile?.displayName || username || check.username).trim().slice(0, 40) || check.username,
     passwordHash: hashPassword(password),
+    role: initialRole,
+    devTitle: pendingGrant?.devTitle || '',
+    grantedBy: pendingGrant?.grantedBy || '',
+    grantedAt: pendingGrant?.updatedAt || 0,
+    perkSyncedAt: pendingGrant?.updatedAt || 0,
     createdAt: Date.now(),
     updatedAt: Date.now(),
     preferences: cleanSnapshot.preferences || {},

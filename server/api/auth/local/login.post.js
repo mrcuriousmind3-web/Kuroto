@@ -3,6 +3,8 @@ import {
   verifyPassword,
   readAccount,
   writeAccount,
+  applyPendingPerkGrant,
+  getEffectiveRole,
   setSessionCookie,
   mergeSnapshots,
   toPublicUser
@@ -26,6 +28,9 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 401, statusMessage: 'Invalid username or password.' })
   }
 
+  account = await applyPendingPerkGrant(account, event)
+  const role = getEffectiveRole(account)
+
   if (snapshot && typeof snapshot === 'object') {
     const merged = mergeSnapshots(
       {
@@ -35,7 +40,8 @@ export default defineEventHandler(async (event) => {
         ratings: account.ratings,
         profile: account.profile
       },
-      snapshot
+      snapshot,
+      role
     )
     account = { ...account, ...merged }
     await writeAccount(account, event)

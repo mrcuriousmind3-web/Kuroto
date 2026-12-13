@@ -2,8 +2,11 @@ import {
   getSessionUsername,
   readAccount,
   writeAccount,
+  applyPendingPerkGrant,
+  getEffectiveRole,
   mergeSnapshots,
-  sanitizeSnapshot
+  sanitizeSnapshot,
+  toPublicUser
 } from '../../../utils/accountStore'
 
 export default defineEventHandler(async (event) => {
@@ -12,13 +15,16 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 401, statusMessage: 'Not signed in.' })
   }
 
-  const existing = await readAccount(username, event)
+  let existing = await readAccount(username, event)
   if (!existing) {
     throw createError({ statusCode: 401, statusMessage: 'Account not found.' })
   }
 
+  existing = await applyPendingPerkGrant(existing, event)
+  const role = getEffectiveRole(existing)
+
   const body = await readBody(event)
-  const incoming = sanitizeSnapshot(body || {})
+  const incoming = sanitizeSnapshot(body || {}, role)
   const merged = mergeSnapshots(
     {
       preferences: existing.preferences,
@@ -27,7 +33,8 @@ export default defineEventHandler(async (event) => {
       ratings: existing.ratings,
       profile: existing.profile
     },
-    incoming
+    incoming,
+    role
   )
 
   const updated = await writeAccount({
@@ -37,6 +44,7 @@ export default defineEventHandler(async (event) => {
 
   return {
     success: true,
+    user: toPublicUser(updated),
     data: {
       preferences: updated.preferences,
       watchlist: updated.watchlist,
