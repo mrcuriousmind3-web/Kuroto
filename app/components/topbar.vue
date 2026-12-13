@@ -1,11 +1,15 @@
 <script setup>
 import { ref, onMounted, onUnmounted, watch } from 'vue'
 import QuickSearchModal from './quicksearch.vue'
+import AvatarWithDecoration from './AvatarWithDecoration.vue'
+import DiscordProfileCard from './DiscordProfileCard.vue'
 import { useAuth } from '~/composables/useAuth'
+import { useProfile } from '~/composables/useProfile'
 import { useWatchlist } from '~/composables/useWatchlist'
 import { useAniListClient } from '~/composables/useAniListClient'
 
 const { user, loggedIn, anilistConnected, openLoginModal, logout, init } = useAuth()
+const { profile, effectiveName, effectiveAvatar } = useProfile()
 const { fetchNotifications } = useAniListClient()
 const restatusUrl = useRuntimeConfig().public.restatusUrl || 'https://github.com/mrcuriousmind3-web/Kuroto'
 
@@ -178,6 +182,13 @@ onUnmounted(() => {
             </div>
 
             <nav class="hud-menu-group c-ow202j" @click="isMenuOpen = false">
+              <NuxtLink to="/profile" active-class="is-active" class="hud-menu-item c-ow202j">
+                <span class="hud-menu-icon c-ow202j">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-icon lucide lucide-sparkles size-4"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path></svg>
+                </span>
+                <span class="hud-menu-label c-ow202j">Profile Studio</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-icon lucide lucide-chevron-right hud-menu-chev size-3.5"><path d="m9 18 6-6-6-6"></path></svg>
+              </NuxtLink>
               <NuxtLink to="/watchlist" active-class="is-active" class="hud-menu-item c-ow202j">
                 <span class="hud-menu-icon c-ow202j">
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-icon lucide lucide-book-marked size-4"><path d="M10 2v8l3-3 3 3V2"></path><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"></path></svg>
@@ -248,7 +259,7 @@ onUnmounted(() => {
         </button>
       </div>
 
-      <div class="flex items-center gap-1 c-ow202j">
+      <div class="flex items-center gap-1.5 c-ow202j">
         <button
           @click="isSearchOpen = true"
           class="group p-2 text-gray-400 transition-colors duration-300 hover:text-primary sm:hidden c-ow202j"
@@ -313,12 +324,23 @@ onUnmounted(() => {
           <div ref="profileMenuRef" class="relative c-ow202j">
             <button
               @click="isProfileOpen = !isProfileOpen"
-              class="flex items-center gap-2 rounded-full border border-white/10 bg-black/50 px-2 py-1 transition-all duration-200 hover:border-primary/40 c-ow202j"
+              class="flex items-center gap-2.5 rounded-full border border-white/10 bg-black/60 px-2 py-1 transition-all duration-200 hover:border-primary/40 c-ow202j"
               aria-label="User Menu"
               :aria-expanded="isProfileOpen"
             >
-              <img class="size-7 rounded-full object-cover ring-1 ring-primary/40 c-ow202j" :src="user.avatar?.large || '/avatar-fallback.svg'" :alt="user.name">
-              <span class="hidden max-w-[100px] truncate pr-1 text-xs font-semibold text-white sm:inline">{{ user.name }}</span>
+              <AvatarWithDecoration
+                :src="effectiveAvatar"
+                :alt="effectiveName"
+                :decoration="profile.avatarDecoration"
+                :status="profile.status"
+                size-class="size-7"
+              />
+              <span
+                class="hidden max-w-[110px] truncate pr-1 text-xs font-bold sm:inline"
+                :style="{ textShadow: profile.nameplateStyle === 'crimson-glow' ? `0 0 10px ${profile.themeColors?.primary || '#dc2626'}` : undefined }"
+              >
+                {{ effectiveName }}
+              </span>
             </button>
 
             <Transition
@@ -331,51 +353,49 @@ onUnmounted(() => {
             >
               <div
                 v-if="isProfileOpen"
-                class="absolute top-[calc(100%+8px)] -right-4 z-50 w-60 origin-top-right overflow-hidden rounded-xl border border-white/[0.08] bg-[#0a0a0a]/95 shadow-2xl shadow-black/80 backdrop-blur-2xl outline-none c-ow202j"
+                class="absolute top-[calc(100%+10px)] -right-2 z-50 w-72 origin-top-right overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0a0a0a]/98 p-2 shadow-2xl shadow-black/90 backdrop-blur-2xl outline-none c-ow202j"
               >
-                <div class="h-1 w-full bg-gradient-to-r from-primary/60 via-primary to-primary/60 c-ow202j"></div>
-                <div class="p-1.5 c-ow202j">
-                  <div class="relative mb-1 overflow-hidden rounded-lg px-3 py-3 c-ow202j">
-                    <div class="pointer-events-none absolute -top-8 -right-8 h-24 w-24 rounded-full bg-primary/20 blur-2xl c-ow202j"></div>
-                    <div class="relative z-10 flex items-center gap-3 c-ow202j">
-                      <img class="size-10 shrink-0 rounded-full object-cover ring-2 ring-primary/40 c-ow202j" :src="user.avatar?.large || '/avatar-fallback.svg'" :alt="user.name">
-                      <div class="flex min-w-0 flex-col c-ow202j">
-                        <span class="truncate text-sm font-semibold text-white drop-shadow-sm c-ow202j">{{ user.name }}</span>
-                        <span class="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-primary/80 c-ow202j">
-                          {{ user.provider === 'local' ? 'Vercel Account Sync' : (user.createdAt ? `Joined ${new Date(user.createdAt * 1000).toLocaleDateString()}` : 'Synced') }}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="mx-2 my-1 h-[1px] bg-white/[0.06] c-ow202j"></div>
-                  <div class="mt-1 flex flex-col gap-0.5 c-ow202j" @click="isProfileOpen = false">
-                    <NuxtLink to="/settings" active-class="is-active" class="group flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm text-gray-300 transition-all duration-200 hover:bg-primary/10 hover:text-primary c-ow202j">
-                      Settings
-                    </NuxtLink>
-                    <NuxtLink to="/watchlist" active-class="is-active" class="group flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm text-gray-300 transition-all duration-200 hover:bg-primary/10 hover:text-primary c-ow202j">
-                      Watchlist
-                    </NuxtLink>
-                    <NuxtLink to="/continue-watching" active-class="is-active" class="group flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm text-gray-300 transition-all duration-200 hover:bg-primary/10 hover:text-primary c-ow202j">
-                      Continue Watching
-                    </NuxtLink>
-                    <NuxtLink to="/continue-reading" active-class="is-active" class="group flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm text-gray-300 transition-all duration-200 hover:bg-primary/10 hover:text-primary c-ow202j">
-                      Continue Reading
-                    </NuxtLink>
-                  </div>
-                  <div class="mx-2 my-1 h-[1px] bg-white/[0.06] c-ow202j"></div>
-                  <button
-                    @click="handleSignOut"
-                    class="group mt-1 flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm text-red-400/90 transition-all duration-200 hover:bg-red-500/10 hover:text-red-400 focus:outline-none c-ow202j"
-                  >
-                    Sign Out
-                  </button>
+                <DiscordProfileCard compact :show-stats="false" />
+                <div class="mt-2 flex flex-col gap-0.5 c-ow202j" @click="isProfileOpen = false">
+                  <NuxtLink to="/profile" active-class="is-active" class="group flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold text-primary transition-all duration-200 hover:bg-primary/15 c-ow202j">
+                    <span>Customize Profile</span>
+                    <span class="rounded bg-primary/20 px-1.5 py-0.5 text-[10px] font-bold uppercase">Free</span>
+                  </NuxtLink>
+                  <NuxtLink to="/settings" active-class="is-active" class="group flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-gray-300 transition-all duration-200 hover:bg-primary/10 hover:text-primary c-ow202j">
+                    Settings
+                  </NuxtLink>
+                  <NuxtLink to="/watchlist" active-class="is-active" class="group flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-gray-300 transition-all duration-200 hover:bg-primary/10 hover:text-primary c-ow202j">
+                    Watchlist
+                  </NuxtLink>
+                  <NuxtLink to="/continue-watching" active-class="is-active" class="group flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-gray-300 transition-all duration-200 hover:bg-primary/10 hover:text-primary c-ow202j">
+                    Continue Watching
+                  </NuxtLink>
+                  <NuxtLink to="/continue-reading" active-class="is-active" class="group flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-gray-300 transition-all duration-200 hover:bg-primary/10 hover:text-primary c-ow202j">
+                    Continue Reading
+                  </NuxtLink>
                 </div>
+                <div class="mx-2 my-1.5 h-[1px] bg-white/[0.06] c-ow202j"></div>
+                <button
+                  @click="handleSignOut"
+                  class="group flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-red-400/90 transition-all duration-200 hover:bg-red-500/10 hover:text-red-400 focus:outline-none c-ow202j"
+                >
+                  Sign Out
+                </button>
               </div>
             </Transition>
           </div>
         </template>
         <template v-else>
-          <button @click="openLoginModal()" class="header-cta c-ow202j ml-2 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white transition-all hover:bg-primary/90 shadow-md shadow-primary/25">Sign In</button>
+          <NuxtLink to="/profile" class="hidden items-center gap-2 rounded-full border border-white/10 bg-black/50 px-2.5 py-1 text-xs font-semibold text-zinc-200 transition-all hover:border-primary/40 hover:text-white sm:inline-flex" title="Customize Profile (Free)">
+            <AvatarWithDecoration
+              :src="effectiveAvatar"
+              :decoration="profile.avatarDecoration"
+              :status="profile.status"
+              size-class="size-6"
+            />
+            <span>Profile</span>
+          </NuxtLink>
+          <button @click="openLoginModal()" class="header-cta c-ow202j ml-1 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white transition-all hover:bg-primary/90 shadow-md shadow-primary/25">Sign In</button>
         </template>
       </div>
     </div>
