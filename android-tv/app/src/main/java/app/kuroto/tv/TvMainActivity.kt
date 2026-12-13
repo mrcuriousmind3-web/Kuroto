@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.Message
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
@@ -71,6 +72,8 @@ class TvMainActivity : AppCompatActivity() {
             isFocusableInTouchMode = true
             settings.apply {
                 javaScriptEnabled = true
+                javaScriptCanOpenWindowsAutomatically = false
+                setSupportMultipleWindows(true)
                 domStorageEnabled = true
                 databaseEnabled = true
                 mediaPlaybackRequiresUserGesture = false
@@ -127,12 +130,15 @@ class TvMainActivity : AppCompatActivity() {
 
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
-                val url = request?.url?.toString() ?: return false
-                val host = Uri.parse(url).host ?: ""
+                val url = request?.url?.toString() ?: return true
+                if (url == "about:blank" || url.startsWith("blob:") || url.startsWith("data:")) {
+                    return false
+                }
+                val host = Uri.parse(url).host?.lowercase() ?: ""
                 if (host.contains("kuroto.vercel.app") || host.contains("mrcuriousmind3.workers.dev") || host.contains("anilist.co")) {
                     return false
                 }
-                return false
+                return true
             }
 
             override fun onPageStarted(view: WebView?, url: String?, favicon: android.graphics.Bitmap?) {
@@ -154,6 +160,10 @@ class TvMainActivity : AppCompatActivity() {
         }
 
         webView.webChromeClient = object : WebChromeClient() {
+            override fun onCreateWindow(view: WebView?, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message?): Boolean {
+                return false
+            }
+
             override fun onShowCustomView(view: View?, callback: CustomViewCallback?) {
                 if (customView != null) {
                     callback?.onCustomViewHidden()
@@ -269,6 +279,7 @@ class TvMainActivity : AppCompatActivity() {
     private fun injectTvFocusCss() {
         val js = """
             (function() {
+              try { window.open = function() { return null; }; } catch(e) {}
               if (document.getElementById('kuroto-tv-css')) return;
               var style = document.createElement('style');
               style.id = 'kuroto-tv-css';
