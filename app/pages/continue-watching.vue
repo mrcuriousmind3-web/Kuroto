@@ -320,7 +320,7 @@
               @click="openLoginModal()"
               class="rounded-md border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold text-gray-300 transition-colors hover:border-primary/40 hover:text-white"
             >
-              Sync with AniList
+              Sign In to Sync
             </button>
           </div>
 
@@ -346,14 +346,14 @@
               </div>
               <h3 class="mb-2 text-xl font-black tracking-tight text-white">No Anime Found</h3>
               <p class="mb-6 max-w-[300px] text-sm leading-relaxed font-medium text-gray-400">
-                Your continue watching history is empty. Start an episode and Kuroto will track it locally or sync with AniList!
+                Your continue watching history is empty. Start an episode and Kuroto will track it automatically!
               </p>
               <div class="flex flex-wrap items-center justify-center gap-3">
                 <NuxtLink to="/home" class="rounded-lg bg-primary px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-primary/20 transition-all hover:bg-primary/90">
                   Explore Anime
                 </NuxtLink>
                 <button v-if="!loggedIn" @click="openLoginModal()" class="rounded-lg border border-white/10 bg-white/5 px-5 py-2.5 text-sm font-bold text-gray-200 transition-colors hover:bg-white/10">
-                  Sign in with AniList
+                  Sign In
                 </button>
               </div>
             </div>
@@ -459,7 +459,7 @@ import { useAniListClient } from '~/composables/useAniListClient'
 
 useHead({ title: 'Continue Watching — Kuroto' })
 
-const { loggedIn, openLoginModal, init: initAuth } = useAuth()
+const { loggedIn, anilistConnected, openLoginModal, init: initAuth } = useAuth()
 const loadingData = ref(true)
 
 const heroBanner = ref('https://s4.anilist.co/file/anilistcdn/media/anime/banner/21-wf37VakJmZqs.jpg')
@@ -498,7 +498,7 @@ onMounted(async () => {
   const localData = getLocalData()
   let anilistEntries = []
 
-  if (loggedIn.value) {
+  if (anilistConnected.value) {
     try {
       const resp = await useAniListClient().fetchWatchlist()
       anilistEntries = (Array.isArray(resp) ? resp : []).filter(e => e.listStatus === 'CURRENT')

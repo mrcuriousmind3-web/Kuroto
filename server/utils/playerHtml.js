@@ -44,6 +44,27 @@ export const PLAYER_HTML = `<!DOCTYPE html>
   </div>
   <script>
     (function () {
+      const ART_PREFS_KEY = 'kuroto:artplayer-prefs';
+      const HOST_PREFS_KEY = 'kuroto:player-prefs';
+
+      function readJsonStorage(key) {
+        try {
+          const raw = window.localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : {};
+        } catch {
+          return {};
+        }
+      }
+
+      function saveArtPrefs(patch) {
+        try {
+          const current = readJsonStorage(ART_PREFS_KEY);
+          const next = Object.assign({}, current, patch, { updatedAt: Date.now() });
+          window.localStorage.setItem(ART_PREFS_KEY, JSON.stringify(next));
+          post('prefsChange', { payload: next });
+        } catch {}
+      }
+
       function decodePayload() {
         const params = new URLSearchParams(location.search);
         let raw = params.get('d') || params.get('data') || '';
@@ -80,29 +101,40 @@ export const PLAYER_HTML = `<!DOCTYPE html>
         return;
       }
 
-      let autoSkipIntro = false;
-      let autoSkipOutro = false;
+      const hostPrefs = readJsonStorage(HOST_PREFS_KEY);
+      const savedArt = Object.assign({}, hostPrefs.player || {}, readJsonStorage(ART_PREFS_KEY));
+
+      let autoPlay = !!(hostPrefs.autoPlay || cfg.autoplay);
+      let autoSkipIntro = !!(hostPrefs.autoSkipIntro ?? hostPrefs.skipIntro);
+      let autoSkipOutro = !!(hostPrefs.autoSkip ?? hostPrefs.skipOutro);
       let skippedIntro = false;
       let skippedOutro = false;
       let hlsInstance = null;
 
       const subs = Array.isArray(cfg.subs) ? cfg.subs : [];
-      const defaultSub = subs.find((s) => s.default) || subs[0];
+      const savedSubLabel = savedArt.subtitleLabel || '';
+      const wantsSub = savedArt.subtitleEnabled !== false;
+      let defaultSub = subs.find((s) => savedSubLabel && s.label === savedSubLabel)
+        || subs.find((s) => s.default)
+        || subs[0];
 
       const highlight = [];
       if (cfg.intro && typeof cfg.intro.start === 'number') highlight.push({ time: cfg.intro.start, text: cfg.intro.title || 'Intro Start' });
       if (cfg.intro && typeof cfg.intro.end === 'number') highlight.push({ time: cfg.intro.end, text: 'Intro End' });
       if (cfg.outro && typeof cfg.outro.start === 'number') highlight.push({ time: cfg.outro.start, text: cfg.outro.title || 'Outro Start' });
 
+      const initialVolume = typeof savedArt.volume === 'number' ? Math.max(0, Math.min(1, savedArt.volume)) : 0.85;
+      const initialMuted = typeof savedArt.muted === 'boolean' ? savedArt.muted : false;
+
       const art = new Artplayer({
         container: '#app',
         url: cfg.stream,
         type: 'm3u8',
         theme: '#ef4444',
-        volume: 0.85,
+        volume: initialVolume,
         isLive: false,
-        muted: false,
-        autoplay: false,
+        muted: initialMuted,
+        autoplay: autoPlay,
         pip: true,
         autoSize: false,
         autoMini: true,
@@ -136,17 +168,22 @@ export const PLAYER_HTML = `<!DOCTYPE html>
             textShadow: '0 2px 6px rgba(0,0,0,0.95)',
           },
         } : undefined,
-        settings: subs.length > 1 ? [{
+        settings: subs.length > 0 ? [{
           html: 'Subtitles',
-          tooltip: defaultSub?.label || 'Off',
+          tooltip: wantsSub ? (defaultSub?.label || 'On') : 'Off',
           selector: [
-            { html: 'Off', url: '' },
-            ...subs.map((s, idx) => ({ default: s === defaultSub, html: s.label || ('Track ' + (idx + 1)), url: s.url }))
+            { default: !wantsSub, html: 'Off', url: '' },
+            ...subs.map((s, idx) => ({ default: wantsSub && s === defaultSub, html: s.label || ('Track ' + (idx + 1)), url: s.url }))
           ],
           onSelect: function (item) {
-            if (!item.url) { art.subtitle.show = false; return 'Off'; }
+            if (!item.url) {
+              art.subtitle.show = false;
+              saveArtPrefs({ subtitleEnabled: false });
+              return 'Off';
+            }
             art.subtitle.switch(item.url, { name: item.html });
             art.subtitle.show = true;
+            saveArtPrefs({ subtitleEnabled: true, subtitleLabel: item.html });
             return item.html;
           }
         }] : [],
@@ -183,14 +220,53 @@ export const PLAYER_HTML = `<!DOCTYPE html>
 
       let lastSentTime = 0;
       let activeSkipTarget = null;
+      let applyingInitialPrefs = true;
+
+      function applySavedArtSettings() {
+        applyingInitialPrefs = true;
+        try {
+          if (typeof savedArt.volume === 'number') art.volume = Math.max(0, Math.min(1, savedArt.volume));
+          if (typeof savedArt.muted === 'boolean') art.muted = savedArt.muted;
+          if (typeof savedArt.playbackRate === 'number' && savedArt.playbackRate > 0) {
+            art.playbackRate = savedArt.playbackRate;
+          }
+          if (savedArt.aspectRatio && savedArt.aspectRatio !== 'default') {
+            art.aspectRatio = savedArt.aspectRatio;
+          }
+          if (defaultSub && art.subtitle) {
+            art.subtitle.show = wantsSub;
+          }
+        } catch {}
+        setTimeout(() => { applyingInitialPrefs = false; }, 250);
+      }
 
       art.on('ready', () => {
+        applySavedArtSettings();
         post('ready', { duration: art.duration || 0 });
         post('status', { payload: { ok: true } });
+        if (autoPlay) {
+          art.play().catch(() => {});
+        }
       });
 
       art.on('video:loadedmetadata', () => {
         post('ready', { duration: art.duration || 0 });
+      });
+
+      art.on('video:volumechange', () => {
+        if (applyingInitialPrefs) return;
+        saveArtPrefs({ volume: Number((art.volume ?? 0.85).toFixed(2)), muted: !!art.muted });
+      });
+
+      art.on('video:ratechange', () => {
+        if (applyingInitialPrefs) return;
+        const rate = Number(art.playbackRate || 1);
+        if (Number.isFinite(rate) && rate > 0) saveArtPrefs({ playbackRate: rate });
+      });
+
+      art.on('aspectRatio', (val) => {
+        if (applyingInitialPrefs) return;
+        if (val) saveArtPrefs({ aspectRatio: val });
       });
 
       art.on('video:timeupdate', () => {
@@ -246,12 +322,25 @@ export const PLAYER_HTML = `<!DOCTYPE html>
 
       window.addEventListener('message', (e) => {
         if (e.data?.source !== 'anikage-player-host') return;
-        const { type, time, value } = e.data;
+        const { type, time, value, prefs } = e.data;
         if (type === 'seek' && typeof time === 'number') art.seek = time;
         else if (type === 'play') art.play().catch(() => {});
         else if (type === 'pause') art.pause();
+        else if (type === 'togglePlay') {
+          if (art.playing) art.pause();
+          else art.play().catch(() => {});
+        }
+        else if (type === 'setAutoPlay') {
+          autoPlay = !!value;
+          if (autoPlay && !art.playing) art.play().catch(() => {});
+        }
         else if (type === 'setAutoSkipIntro') autoSkipIntro = !!value;
         else if (type === 'setAutoSkipOutro') autoSkipOutro = !!value;
+        else if (type === 'applyPrefs' && prefs && typeof prefs === 'object') {
+          if (typeof prefs.volume === 'number') art.volume = Math.max(0, Math.min(1, prefs.volume));
+          if (typeof prefs.muted === 'boolean') art.muted = prefs.muted;
+          if (typeof prefs.playbackRate === 'number' && prefs.playbackRate > 0) art.playbackRate = prefs.playbackRate;
+        }
       });
     })();
   <\/script>
