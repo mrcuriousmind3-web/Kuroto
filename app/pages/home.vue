@@ -217,6 +217,9 @@
         </div>
       </section>
 
+      <!-- ================= Home Quick Search Bar ================= -->
+      <HomeSearchBar />
+
       <!-- ================= Main content + sidebar ================= -->
       <div class="grid grid-cols-1 gap-6 px-4 sm:px-6 lg:grid-cols-12">
         <div class="space-y-8 lg:col-span-8 xl:col-span-9">
@@ -619,6 +622,7 @@
 </template>
 
 <script setup>
+import HomeSearchBar from '~/components/HomeSearchBar.vue'
 import { useAuth } from '~/composables/useAuth'
 
 useHead({ title: 'Home — Kuroto' })
