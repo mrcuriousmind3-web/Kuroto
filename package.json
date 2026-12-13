@@ -11,6 +11,8 @@
     "deploy": "npx nuxt build && wrangler deploy"
   },
   "dependencies": {
+    "@vercel/blob": "^2.9.0",
+    "@vercel/functions": "^4.0.0",
     "embla-carousel-vue": "^8.6.0",
     "highlight.js": "^11.11.1",
     "jszip": "^3.10.1",

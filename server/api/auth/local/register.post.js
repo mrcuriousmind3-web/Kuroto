@@ -1,0 +1,54 @@
+import {
+  validateCredentials,
+  hashPassword,
+  readAccount,
+  writeAccount,
+  setSessionCookie,
+  sanitizeSnapshot,
+  toPublicUser
+} from '../../../utils/accountStore'
+
+export default defineEventHandler(async (event) => {
+  const body = await readBody(event)
+  const { username, password, displayName, snapshot } = body || {}
+
+  const check = validateCredentials(username, password, true)
+  if (!check.ok) {
+    throw createError({ statusCode: 400, statusMessage: check.error })
+  }
+
+  const existing = await readAccount(check.username)
+  if (existing) {
+    throw createError({
+      statusCode: 409,
+      statusMessage: 'That username is already taken. Switch to Sign In or choose another username.'
+    })
+  }
+
+  const cleanSnapshot = sanitizeSnapshot(snapshot)
+  const account = {
+    username: check.username,
+    displayName: String(displayName || username || check.username).trim().slice(0, 32) || check.username,
+    passwordHash: hashPassword(password),
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+    preferences: cleanSnapshot.preferences || {},
+    watchlist: cleanSnapshot.watchlist || {},
+    progress: cleanSnapshot.progress || {},
+    ratings: cleanSnapshot.ratings || {}
+  }
+
+  await writeAccount(account)
+  setSessionCookie(event, account.username)
+
+  return {
+    success: true,
+    user: toPublicUser(account),
+    data: {
+      preferences: account.preferences,
+      watchlist: account.watchlist,
+      progress: account.progress,
+      ratings: account.ratings
+    }
+  }
+})
