@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Kuroto" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/kuroto_black</item>
+        <item name="android:statusBarColor">@color/kuroto_black</item>
+        <item name="android:navigationBarColor">@color/kuroto_black</item>
+        <item name="colorPrimary">@color/kuroto_crimson</item>
+        <item name="colorPrimaryDark">@color/kuroto_crimson_dark</item>
+        <item name="colorAccent">@color/kuroto_crimson</item>
+    </style>
+</resources>
