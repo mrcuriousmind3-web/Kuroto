@@ -25,6 +25,13 @@ const badgeSizeClass = computed(() => (isLarge.value ? 'size-5 border-[3px]' : '
     />
 
     <div
+      v-else-if="decoration === 'win98-bevel'"
+      aria-hidden="true"
+      class="pointer-events-none absolute -inset-[4px] bg-[#c0c0c0]"
+      style="border-top: 2px solid #ffffff; border-left: 2px solid #ffffff; border-right: 2px solid #404040; border-bottom: 2px solid #404040;"
+    />
+
+    <div
       v-else-if="decoration === 'sakura-spin'"
       aria-hidden="true"
       class="k-spin-slow pointer-events-none absolute -inset-[5px] rounded-full border-2 border-dashed border-pink-400/90 shadow-[0_0_14px_rgba(244,114,182,0.7)]"
@@ -121,7 +128,8 @@ const badgeSizeClass = computed(() => (isLarge.value ? 'size-5 border-[3px]' : '
     <img
       :src="src || '/avatar-fallback.svg'"
       :alt="alt"
-      class="relative z-10 h-full w-full rounded-full bg-zinc-900 object-cover ring-2 ring-black"
+      class="relative z-10 h-full w-full bg-zinc-900 object-cover"
+      :class="decoration === 'win98-bevel' ? 'rounded-none' : 'rounded-full ring-2 ring-black'"
     />
 
     <span

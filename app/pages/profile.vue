@@ -106,6 +106,20 @@ watch(profile, () => {
   syncDraftFromProfile()
 })
 
+function applyWin98Mode() {
+  draft.avatarDecoration = 'win98-bevel'
+  draft.bannerPreset = 'win98-desktop'
+  draft.bannerUrl = ''
+  draft.profileEffect = 'win98-crt'
+  draft.nameplateStyle = 'win98-pixel'
+  draft.themeColors = { primary: '#008080', accent: '#000080' }
+  if (!draft.badges.includes('win98-retro')) {
+    draft.badges.unshift('win98-retro')
+  }
+  saveBannerMsg.value = 'Applied Retro Windows 98 theme! Click Save Profile to persist.'
+  setTimeout(() => { saveBannerMsg.value = '' }, 2800)
+}
+
 function selectDecoration(dec) {
   if (!canUsePerk(dec.tier, userRole.value)) {
     activeSection.value = 'perks'
@@ -329,11 +343,18 @@ function applyThemePreset(preset) {
           </div>
           <h1 class="mt-1.5 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">Profile Customizer Studio</h1>
           <p class="mt-1 text-xs text-zinc-400 sm:text-sm">
-            Customize your avatar frames, animated effects, dual gradient themes, banner, custom status, and badges completely free.
+            Customize your avatar frames, animated effects, Retro Windows 98 theme, dual gradient themes, banner, custom status, and badges completely free.
           </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            @click="applyWin98Mode"
+            class="rounded-xl border border-teal-400/40 bg-teal-500/15 px-3.5 py-2 text-xs font-bold text-teal-300 transition-colors hover:bg-teal-500/25"
+          >
+            💾 Retro Windows 98
+          </button>
           <a
             :href="CONTACT_PERKS_URL"
             target="_blank"

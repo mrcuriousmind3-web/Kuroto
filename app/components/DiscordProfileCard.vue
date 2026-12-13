@@ -26,6 +26,10 @@ const { getLocalData } = useProgressSync()
 
 const p = computed(() => props.overrideProfile || storedProfile.value)
 
+const isWin98Mode = computed(
+  () => p.value.bannerPreset === 'win98-desktop' || p.value.nameplateStyle === 'win98-pixel' || p.value.avatarDecoration === 'win98-bevel'
+)
+
 const displayName = computed(() => p.value.displayName?.trim() || effectiveName.value)
 const handle = computed(() => effectiveHandle.value)
 const avatarSrc = computed(() => {
@@ -90,6 +94,7 @@ const memberSinceLabel = computed(() => {
 })
 
 const outerGradient = computed(() => {
+  if (isWin98Mode.value) return '#c0c0c0'
   if (userRole.value === 'creator') {
     return `linear-gradient(145deg, #fbbf24, ${primaryColor.value}, #ef4444, ${accentColor.value})`
   }
@@ -100,6 +105,7 @@ const outerGradient = computed(() => {
 })
 
 const nameplateClass = computed(() => {
+  if (p.value.nameplateStyle === 'win98-pixel') return 'font-mono tracking-normal text-white'
   if (p.value.nameplateStyle === 'cyber-tag') return 'font-mono uppercase tracking-wider text-white'
   if (p.value.nameplateStyle === 'gradient-shift' || p.value.nameplateStyle === 'creator-royal' || p.value.nameplateStyle === 'dev-hologram') {
     return 'bg-clip-text text-transparent'
@@ -126,11 +132,36 @@ const nameplateStyle = computed(() => {
 
 <template>
   <div
-    class="relative overflow-hidden rounded-2xl p-[3px] shadow-2xl transition-all duration-300"
-    :style="{ background: outerGradient }"
+    class="relative overflow-hidden shadow-2xl transition-all duration-300"
+    :class="isWin98Mode ? 'rounded-none p-[3px]' : 'rounded-2xl p-[3px]'"
+    :style="{
+      background: outerGradient,
+      borderTop: isWin98Mode ? '2px solid #ffffff' : undefined,
+      borderLeft: isWin98Mode ? '2px solid #ffffff' : undefined,
+      borderRight: isWin98Mode ? '2px solid #404040' : undefined,
+      borderBottom: isWin98Mode ? '2px solid #404040' : undefined
+    }"
   >
+    <!-- Windows 98 Titlebar -->
     <div
-      class="relative overflow-hidden rounded-[13px] bg-[#09090b]/95 text-white"
+      v-if="isWin98Mode"
+      class="flex items-center justify-between px-2 py-1 text-[11px] font-bold text-white select-none"
+      style="background: linear-gradient(90deg, #000080, #1084d0);"
+    >
+      <div class="flex items-center gap-1.5 truncate">
+        <span>💾</span>
+        <span class="font-mono truncate">{{ displayName }} — Kuroto98.exe</span>
+      </div>
+      <div class="flex items-center gap-1 shrink-0 text-[10px] font-bold text-black">
+        <span class="inline-flex h-4 w-4 items-center justify-center bg-[#c0c0c0]" style="border-top:1px solid #fff;border-left:1px solid #fff;border-right:1px solid #404040;border-bottom:1px solid #404040;">_</span>
+        <span class="inline-flex h-4 w-4 items-center justify-center bg-[#c0c0c0]" style="border-top:1px solid #fff;border-left:1px solid #fff;border-right:1px solid #404040;border-bottom:1px solid #404040;">□</span>
+        <span class="inline-flex h-4 w-4 items-center justify-center bg-[#c0c0c0]" style="border-top:1px solid #fff;border-left:1px solid #fff;border-right:1px solid #404040;border-bottom:1px solid #404040;">×</span>
+      </div>
+    </div>
+
+    <div
+      class="relative overflow-hidden bg-[#09090b]/95 text-white"
+      :class="isWin98Mode ? 'rounded-none' : 'rounded-[13px]'"
       :style="{
         backgroundImage: `linear-gradient(180deg, ${primaryColor}22 0%, ${accentColor}30 45%, rgba(9,9,11,0.96) 100%)`
       }"
@@ -162,7 +193,7 @@ const nameplateStyle = computed(() => {
 
       <div v-else-if="p.profileEffect === 'dev-overclock'" aria-hidden="true" class="k-overclock pointer-events-none absolute inset-0 z-20" />
 
-      <div v-else-if="p.profileEffect === 'cyber-scanlines'" aria-hidden="true" class="k-scanlines pointer-events-none absolute inset-0 z-20" />
+      <div v-else-if="p.profileEffect === 'cyber-scanlines' || p.profileEffect === 'win98-crt'" aria-hidden="true" class="k-scanlines pointer-events-none absolute inset-0 z-20" />
 
       <!-- Banner -->
       <div

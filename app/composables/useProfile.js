@@ -44,6 +44,7 @@ export const STATUS_OPTIONS = [
 export const AVATAR_DECORATIONS = [
   { id: 'none', name: 'None', desc: 'Clean circular avatar', tier: 'free' },
   { id: 'bunny-ears', name: 'Kuroto Bunny Ears', desc: 'Signature crimson bunny ears', tier: 'free' },
+  { id: 'win98-bevel', name: 'Windows 98 Bevel', desc: 'Classic 3D raised pixel frame', tier: 'free' },
   { id: 'crimson-halo', name: 'Crimson Halo', desc: 'Pulsing red neon energy ring', tier: 'free' },
   { id: 'sakura-spin', name: 'Sakura Orbit', desc: 'Rotating cherry-blossom petals', tier: 'free' },
   { id: 'cyber-glitch', name: 'Cyber Frame', desc: 'Animated sci-fi HUD reticle', tier: 'free' },
@@ -58,6 +59,7 @@ export const AVATAR_DECORATIONS = [
 export const PROFILE_EFFECTS = [
   { id: 'none', name: 'None', desc: 'No overlay effect', tier: 'free' },
   { id: 'crimson-embers', name: 'Crimson Embers', desc: 'Rising glowing sparks across card', tier: 'free' },
+  { id: 'win98-crt', name: 'Win98 CRT Monitor', desc: 'Retro 1998 scanlines & phosphor glow', tier: 'free' },
   { id: 'sakura-petals', name: 'Sakura Petals', desc: 'Drifting pink blossom petals', tier: 'free' },
   { id: 'starfall', name: 'Midnight Starfall', desc: 'Twinkling astral constellation', tier: 'free' },
   { id: 'cyber-scanlines', name: 'Cyber Scanlines', desc: 'Animated hologram grid & pulse', tier: 'free' },
@@ -70,6 +72,7 @@ export const PROFILE_EFFECTS = [
 export const NAMEPLATE_STYLES = [
   { id: 'default', name: 'Classic Crisp', tier: 'free' },
   { id: 'crimson-glow', name: 'Crimson Glow', tier: 'free' },
+  { id: 'win98-pixel', name: 'Win98 System', tier: 'free' },
   { id: 'gradient-shift', name: 'Aurora Gradient', tier: 'free' },
   { id: 'cyber-tag', name: 'HUD Monospace', tier: 'free' },
   { id: 'dev-hologram', name: 'Dev Hologram', tier: 'dev' },
@@ -78,6 +81,7 @@ export const NAMEPLATE_STYLES = [
 
 export const PROFILE_THEMES = [
   { id: 'crimson-void', name: 'Crimson Void', primary: '#dc2626', accent: '#18181b' },
+  { id: 'win98-classic', name: 'Windows 98', primary: '#008080', accent: '#000080' },
   { id: 'sakura-dusk', name: 'Sakura Dusk', primary: '#ec4899', accent: '#3b0764' },
   { id: 'cyber-pulse', name: 'Cyber Pulse', primary: '#06b6d4', accent: '#0f172a' },
   { id: 'midnight-gold', name: 'Midnight Gold', primary: '#f59e0b', accent: '#1c1917' },
@@ -90,6 +94,11 @@ export const PRESET_BANNERS = [
     id: 'crimson-eclipse',
     name: 'Crimson Eclipse',
     style: 'radial-gradient(circle at 80% 20%, rgba(239,68,68,0.65), transparent 55%), linear-gradient(135deg, #09090b 0%, #450a0a 50%, #dc2626 100%)'
+  },
+  {
+    id: 'win98-desktop',
+    name: 'Win98 Teal Desktop',
+    style: 'repeating-linear-gradient(0deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 1px, transparent 1px, transparent 4px), linear-gradient(135deg, #008080 0%, #005f5f 60%, #000080 100%)'
   },
   {
     id: 'sakura-night',
@@ -147,6 +156,7 @@ export const PRESET_AVATARS = [
 export const PROFILE_BADGES = [
   { id: 'nitro-free', label: 'Kuroto Nitro Free', icon: '✦', color: '#ec4899', tier: 'free' },
   { id: 'kuroto-bunny', label: 'Bunny Squad', icon: '🐰', color: '#ef4444', tier: 'free' },
+  { id: 'win98-retro', label: 'Win98 Retro', icon: '💾', color: '#2dd4bf', tier: 'free' },
   { id: 'otaku-elite', label: 'Anime Connoisseur', icon: '🎬', color: '#f59e0b', tier: 'free' },
   { id: 'manga-reader', label: 'Manga Archivist', icon: '📖', color: '#38bdf8', tier: 'free' },
   { id: 'binge-master', label: 'Binge Master', icon: '⚡', color: '#a855f7', tier: 'free' },
