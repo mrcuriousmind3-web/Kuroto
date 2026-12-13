@@ -33,7 +33,7 @@ export function useProgressSync() {
   const saveProgress = async ({ type, id, progress, currentEpisode, time, duration, status, extraData = {} }) => {
     if (!id) return
 
-    const { loggedIn } = useAuth()
+    const { anilistConnected, localLoggedIn, syncAccountSnapshot } = useAuth()
     const stringId = type === 'manga' ? `manga:${id}` : String(id)
 
     const currentData = getLocalData()
@@ -59,7 +59,11 @@ export function useProgressSync() {
     }
     setLocalData(currentData)
 
-    if (type === 'anime' && loggedIn.value) {
+    if (localLoggedIn.value) {
+      syncAccountSnapshot({ progress: currentData })
+    }
+
+    if (type === 'anime' && anilistConnected.value) {
       const threshold = getSyncThreshold()
       let shouldSync = !!status
       const anilistProgress = currentEpisode ?? finalProgress
@@ -94,7 +98,7 @@ export function useProgressSync() {
   const pauseProgress = async ({ type, id }) => {
     if (!id) return
 
-    const { loggedIn } = useAuth()
+    const { anilistConnected, localLoggedIn, syncAccountSnapshot } = useAuth()
     const stringId = type === 'manga' ? `manga:${id}` : String(id)
 
     const currentData = getLocalData()
@@ -102,9 +106,10 @@ export function useProgressSync() {
       currentData[stringId].status = 'Paused'
       currentData[stringId].updatedAt = Date.now()
       setLocalData(currentData)
+      if (localLoggedIn.value) syncAccountSnapshot({ progress: currentData }, true)
     }
 
-    if (type === 'anime' && loggedIn.value && id && !isNaN(Number(id))) {
+    if (type === 'anime' && anilistConnected.value && id && !isNaN(Number(id))) {
       try {
         await useAniListClient().setStatus({ mediaId: Number(id), status: 'Paused' })
       } catch (err) {
@@ -116,16 +121,17 @@ export function useProgressSync() {
   const removeProgress = async ({ type, id }) => {
     if (!id) return
 
-    const { loggedIn } = useAuth()
+    const { anilistConnected, localLoggedIn, syncAccountSnapshot } = useAuth()
     const stringId = type === 'manga' ? `manga:${id}` : String(id)
 
     const currentData = getLocalData()
     if (currentData[stringId]) {
       delete currentData[stringId]
       setLocalData(currentData)
+      if (localLoggedIn.value) syncAccountSnapshot({ progress: currentData }, true)
     }
 
-    if (type === 'anime' && loggedIn.value && id && !isNaN(Number(id))) {
+    if (type === 'anime' && anilistConnected.value && id && !isNaN(Number(id))) {
       try {
         await useAniListClient().deleteProgress({ mediaId: Number(id) })
       } catch (err) {

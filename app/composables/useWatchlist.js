@@ -49,10 +49,10 @@ const saveGuestWatchlist = (map) => {
 
 /**
  * Centralised watchlist store.
- * Syncs with AniList when signed in, and persists cleanly to browser localStorage when guest.
+ * Syncs with AniList when AniList-connected, and persists to localStorage + Kuroto Vercel account when signed in locally.
  */
 export const useWatchlist = () => {
-  const { loggedIn, showAuthModal } = useAuth()
+  const { anilistConnected, localLoggedIn, syncAccountSnapshot, showAuthModal } = useAuth()
   const entries = useState('watchlist_entries', () => ({}))
   const isUpdating = ref(false)
   const error = ref(null)
@@ -62,7 +62,7 @@ export const useWatchlist = () => {
   }
 
   const hydrateRemote = async () => {
-    if (!loggedIn.value) {
+    if (!anilistConnected.value) {
       entries.value = loadGuestWatchlist()
       return entries.value
     }
@@ -92,7 +92,7 @@ export const useWatchlist = () => {
 
   const statusFor = (mediaOrId) => {
     const id = typeof mediaOrId === 'object' ? mediaOrId.id : mediaOrId
-    if (!Object.keys(entries.value).length && import.meta.client && !loggedIn.value) {
+    if (!Object.keys(entries.value).length && import.meta.client && !anilistConnected.value) {
       const guest = loadGuestWatchlist()
       if (Object.keys(guest).length) entries.value = guest
     }
@@ -121,8 +121,11 @@ export const useWatchlist = () => {
       entries.value = rest
     }
 
-    if (!loggedIn.value) {
+    if (!anilistConnected.value) {
       saveGuestWatchlist(entries.value)
+      if (localLoggedIn.value) {
+        syncAccountSnapshot({ watchlist: entries.value }, true)
+      }
       return
     }
 
