@@ -6,6 +6,22 @@ useHead({ title: 'Settings — Kuroto' })
 import { ref, reactive, computed, watch, nextTick, onMounted, onUnmounted } from 'vue'
 import { useAuth } from '~/composables/useAuth'
 
+const config = useRuntimeConfig()
+const primarySiteUrl = 'https://kuroto.vercel.app'
+const cloudflareMirrorUrl = config.public.cloudflareUrl || 'https://kuroto.mrcuriousmind3.workers.dev'
+const copiedTarget = ref('')
+let copyResetTimer = null
+
+async function copyMirrorUrl(url, key) {
+  if (typeof navigator === 'undefined' || !navigator.clipboard) return
+  try {
+    await navigator.clipboard.writeText(url)
+    copiedTarget.value = key
+    if (copyResetTimer) clearTimeout(copyResetTimer)
+    copyResetTimer = setTimeout(() => { copiedTarget.value = '' }, 2200)
+  } catch {}
+}
+
 const activeTab = ref('preferences')
 
 const tabs = [
@@ -357,7 +373,7 @@ watch(activeTab, async () => {
           <div class="stat-item c-19uecn3">
             <span class="stat-label c-19uecn3">Status <span :style="{ backgroundColor: loggedIn ? '#ef4444' : '#71717a' }" class="status-dot c-19uecn3"></span></span>
             <span class="stat-value c-19uecn3">
-              {{ aniListConnected ? 'AniList Synced' : (localLoggedIn ? 'Vercel Cloud Saved' : 'Browser Only') }}
+              {{ aniListConnected ? 'AniList Synced' : (localLoggedIn ? 'Cloud Saved' : 'Browser Only') }}
             </span>
           </div>
         </div>
@@ -584,6 +600,34 @@ watch(activeTab, async () => {
                   </div>
                 </div>
               </div>
+
+              <!-- Alternate Mirrors (Vercel & Cloudflare Workers) -->
+              <div class="sync-info-card c-19uecn3">
+                <h4 class="c-19uecn3">Website Mirrors &amp; Alternate Link</h4>
+                <p class="c-19uecn3" style="margin-bottom: 14px;">Access Kuroto on either Vercel or the Cloudflare Workers alternate link. Your Kuroto account and settings stay synced across both.</p>
+                <div class="flex flex-col gap-3 c-19uecn3">
+                  <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-black/50 px-3.5 py-2.5 c-19uecn3">
+                    <div class="min-w-0 c-19uecn3">
+                      <div class="text-xs font-bold uppercase tracking-wider text-zinc-400 c-19uecn3">Primary (Vercel)</div>
+                      <a :href="primarySiteUrl" target="_blank" rel="noopener noreferrer" class="truncate text-sm font-medium text-white hover:text-primary c-19uecn3">{{ primarySiteUrl }}</a>
+                    </div>
+                    <button type="button" @click="copyMirrorUrl(primarySiteUrl, 'vercel')" class="btn-primary c-19uecn3">
+                      {{ copiedTarget === 'vercel' ? 'Copied!' : 'Copy Link' }}
+                    </button>
+                  </div>
+                  <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3.5 py-2.5 c-19uecn3">
+                    <div class="min-w-0 c-19uecn3">
+                      <div class="text-xs font-bold uppercase tracking-wider text-primary c-19uecn3">Alternate Mirror (Cloudflare)</div>
+                      <a :href="cloudflareMirrorUrl" target="_blank" rel="noopener noreferrer" class="truncate text-sm font-medium text-white hover:text-primary c-19uecn3">{{ cloudflareMirrorUrl }}</a>
+                    </div>
+                    <div class="flex items-center gap-2 c-19uecn3">
+                      <button type="button" @click="copyMirrorUrl(cloudflareMirrorUrl, 'cf')" class="btn-primary c-19uecn3">
+                        {{ copiedTarget === 'cf' ? 'Copied!' : 'Copy Cloudflare Link' }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
               
               <!-- Core Explanatory Panel Details -->
               <div class="sync-info-card c-19uecn3">
@@ -596,7 +640,7 @@ watch(activeTab, async () => {
                   </div>
                   <div class="sync-feature c-19uecn3">
                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px;" class="lucide-icon lucide lucide-refresh-cw"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
-                    <span class="c-19uecn3">Vercel Blob &amp; Cache account backup + optional AniList</span>
+                    <span class="c-19uecn3">Vercel Blob &amp; Cache account backup + Cloudflare Mirror</span>
                   </div>
                 </div>
               </div>

@@ -3,14 +3,28 @@ import { ref } from 'vue'
 
 const config = useRuntimeConfig()
 const currentYear = new Date().getFullYear()
+const cloudflareMirrorUrl = config.public.cloudflareUrl || 'https://kuroto.mrcuriousmind3.workers.dev'
+const copiedMirror = ref(false)
+let copyTimer = null
 
 const footerLinks = ref([
   { label: 'Source Code', action: config.public.restatusUrl || 'https://github.com/mrcuriousmind3-web/Kuroto' },
+  { label: 'Cloudflare Mirror', action: cloudflareMirrorUrl },
   { label: 'Terms', action: '/terms' },
   { label: 'Privacy', action: '/privacy' },
   { label: 'Lander', action: '/' },
   { label: 'API Health', action: '/api/health' }
 ])
+
+async function copyCloudflareLink() {
+  if (typeof navigator === 'undefined' || !navigator.clipboard) return
+  try {
+    await navigator.clipboard.writeText(cloudflareMirrorUrl)
+    copiedMirror.value = true
+    if (copyTimer) clearTimeout(copyTimer)
+    copyTimer = setTimeout(() => { copiedMirror.value = false }, 2200)
+  } catch {}
+}
 </script>
 
 <template>
@@ -46,7 +60,7 @@ const footerLinks = ref([
             Kuroto does not store any media files on our server; we index and stream media links provided by 3rd party services.
           </p>
 
-          <div class="flex flex-wrap gap-3 sm:gap-6">
+          <div class="flex flex-wrap items-center gap-3 sm:gap-6">
             <template v-for="link in footerLinks" :key="link.action">
               <a
                 v-if="link.action.startsWith('http') || link.action.startsWith('/api/')"
@@ -65,6 +79,15 @@ const footerLinks = ref([
                 {{ link.label }}
               </NuxtLink>
             </template>
+
+            <button
+              type="button"
+              @click="copyCloudflareLink"
+              class="inline-flex items-center gap-1.5 rounded-md border border-primary/40 bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/20"
+              :title="`Copy ${cloudflareMirrorUrl}`"
+            >
+              <span>{{ copiedMirror ? 'Copied Cloudflare Link!' : 'Copy Cloudflare Link' }}</span>
+            </button>
           </div>
         </div>
       </div>
