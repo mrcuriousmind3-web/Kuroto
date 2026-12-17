@@ -305,27 +305,27 @@ watch(localLoggedIn, (val) => {
 </script>
 
 <template>
-  <div class="min-h-screen px-2 pt-20 pb-20 sm:px-4 lg:pb-6">
-    <div class="mx-auto flex h-[calc(100vh-10rem)] max-w-[1440px] overflow-hidden rounded-3xl border border-white/[0.12] bg-[#09090d]/65 shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_25px_70px_rgba(0,0,0,0.85)] backdrop-blur-2xl lg:h-[calc(100vh-6.5rem)]">
+  <div class="min-h-screen px-2 pt-20 pb-20 sm:px-4 lg:pb-6 text-[var(--foreground)]">
+    <div class="apple-sheet mx-auto flex h-[calc(100vh-10rem)] max-w-[1440px] overflow-hidden rounded-[28px] lg:h-[calc(100vh-6.5rem)]">
       <!-- Mobile Drawer Backdrop -->
       <div
         v-if="mobileSidebarOpen"
-        class="fixed inset-0 z-30 bg-black/70 backdrop-blur-sm md:hidden"
+        class="fixed inset-0 z-30 bg-black/45 backdrop-blur-sm md:hidden"
         @click="mobileSidebarOpen = false"
       />
 
-      <!-- LEFT RAIL: Discord Channels + Friends + Direct Messages -->
+      <!-- LEFT RAIL: Apple Messages Sidebar -->
       <aside
-        class="fixed inset-y-20 left-2 z-40 flex w-72 flex-col rounded-2xl border border-white/10 bg-[#0b0b10]/95 backdrop-blur-2xl transition-transform duration-300 md:static md:inset-auto md:flex md:w-64 md:rounded-none md:border-y-0 md:border-l-0 md:border-r md:border-white/[0.08] md:bg-black/25 lg:w-72"
+        class="fixed inset-y-20 left-2 z-40 flex w-72 flex-col rounded-2xl border border-[var(--border)] bg-[var(--apple-surface-strong)] backdrop-blur-2xl transition-transform duration-300 md:static md:inset-auto md:flex md:w-64 md:rounded-none md:border-y-0 md:border-l-0 md:border-r md:border-[var(--border)] md:bg-[var(--apple-surface-subtle)] lg:w-72"
         :class="mobileSidebarOpen ? 'translate-x-0' : '-translate-x-[120%] md:translate-x-0'"
       >
-        <div class="border-b border-white/[0.08] p-3.5">
+        <div class="border-b border-[var(--border)] p-3.5">
           <button
             type="button"
-            class="flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-bold transition-all"
+            class="flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all"
             :class="isFriendsView
-              ? 'bg-gradient-to-r from-red-600/30 to-red-500/10 text-white border border-red-500/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]'
-              : 'text-zinc-300 hover:bg-white/[0.06] hover:text-white border border-transparent'"
+              ? 'bg-primary text-white shadow-sm shadow-primary/25'
+              : 'text-[var(--foreground)] hover:bg-[var(--apple-fill)]'"
             @click="selectView('friends')"
           >
             <span class="flex items-center gap-2.5">
@@ -334,7 +334,8 @@ watch(localLoggedIn, (val) => {
             </span>
             <span
               v-if="incoming.length"
-              class="rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-black text-white shadow-sm shadow-red-600/50"
+              class="rounded-full bg-white text-primary px-2 py-0.5 text-[10px] font-bold"
+              :class="!isFriendsView && '!bg-primary !text-white'"
             >
               {{ incoming.length }}
             </span>
@@ -342,9 +343,9 @@ watch(localLoggedIn, (val) => {
         </div>
 
         <div class="flex-1 overflow-y-auto px-2.5 py-3 space-y-5">
-          <!-- Community Text Channels -->
+          <!-- Community Channels -->
           <div>
-            <p class="mb-1.5 px-2.5 text-[10px] font-extrabold tracking-widest text-zinc-400 uppercase">
+            <p class="mb-1.5 px-2.5 text-[10px] font-bold tracking-widest text-[var(--muted-foreground)] uppercase">
               Kuroto Channels
             </p>
             <div class="space-y-0.5">
@@ -354,25 +355,25 @@ watch(localLoggedIn, (val) => {
                 type="button"
                 class="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left text-sm font-medium transition-all"
                 :class="activeView === ch.id
-                  ? 'bg-white/[0.1] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.15)] border border-white/15'
-                  : 'text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-100 border border-transparent'"
+                  ? 'bg-primary/15 text-primary font-semibold'
+                  : 'text-[var(--muted-foreground)] hover:bg-[var(--apple-fill)] hover:text-[var(--foreground)]'"
                 @click="selectView(ch.id)"
               >
-                <span class="text-base font-bold text-red-400">#</span>
+                <span class="text-base font-bold text-primary">#</span>
                 <span class="truncate">{{ ch.slug }}</span>
               </button>
             </div>
           </div>
 
-          <!-- Direct Messages (Friends) -->
+          <!-- Direct Messages -->
           <div>
             <div class="mb-1.5 flex items-center justify-between px-2.5">
-              <p class="text-[10px] font-extrabold tracking-widest text-zinc-400 uppercase">
+              <p class="text-[10px] font-bold tracking-widest text-[var(--muted-foreground)] uppercase">
                 Direct Messages
               </p>
               <button
                 type="button"
-                class="text-xs font-bold text-red-400 hover:text-red-300"
+                class="text-xs font-semibold text-primary hover:underline"
                 title="Add Friend"
                 @click="selectView('friends'); friendSubTab = 'discover'"
               >
@@ -380,8 +381,8 @@ watch(localLoggedIn, (val) => {
               </button>
             </div>
 
-            <div v-if="!friends.length" class="rounded-xl border border-dashed border-white/10 bg-white/[0.02] p-3 text-center text-xs text-zinc-500">
-              No friends added yet. Open <button type="button" class="text-red-400 underline" @click="selectView('friends'); friendSubTab = 'discover'">Friends Hub</button> to connect!
+            <div v-if="!friends.length" class="apple-inset rounded-xl p-3 text-center text-xs text-[var(--muted-foreground)]">
+              No friends yet. Open <button type="button" class="text-primary font-semibold underline" @click="selectView('friends'); friendSubTab = 'discover'">Friends Hub</button> to connect!
             </div>
 
             <div v-else class="space-y-1">
@@ -391,8 +392,8 @@ watch(localLoggedIn, (val) => {
                 type="button"
                 class="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-all"
                 :class="activeView === `dm:${f.username}` || (isDmView && peerCard?.username === f.username)
-                  ? 'bg-white/[0.1] text-white border border-white/15'
-                  : 'text-zinc-300 hover:bg-white/[0.05] border border-transparent'"
+                  ? 'bg-primary/15 text-primary font-semibold'
+                  : 'text-[var(--foreground)] hover:bg-[var(--apple-fill)]'"
                 @click="openDmWith(f.username)"
               >
                 <AvatarWithDecoration
@@ -403,7 +404,7 @@ watch(localLoggedIn, (val) => {
                 />
                 <div class="min-w-0 flex-1">
                   <p class="truncate text-xs font-bold">{{ f.name || f.username }}</p>
-                  <p class="truncate text-[10px] text-zinc-400">
+                  <p class="truncate text-[10px] text-[var(--muted-foreground)]">
                     {{ f.profile?.customStatusEmoji }} {{ f.profile?.customStatusText || statusLabel(f.profile?.status) }}
                   </p>
                 </div>
@@ -412,8 +413,8 @@ watch(localLoggedIn, (val) => {
           </div>
         </div>
 
-        <!-- Discord-style Bottom Self User Bar -->
-        <div class="border-t border-white/[0.08] bg-black/45 p-3 backdrop-blur-xl">
+        <!-- Bottom Self Bar -->
+        <div class="border-t border-[var(--border)] bg-[var(--apple-surface)] p-3 backdrop-blur-xl">
           <div class="flex items-center gap-2.5">
             <AvatarWithDecoration
               :src="effectiveAvatar"
@@ -422,15 +423,15 @@ watch(localLoggedIn, (val) => {
               size-class="size-9"
             />
             <div class="min-w-0 flex-1">
-              <p class="truncate text-xs font-bold text-white">{{ effectiveName }}</p>
-              <p class="truncate text-[10px] text-zinc-400">
+              <p class="truncate text-xs font-bold text-[var(--foreground)]">{{ effectiveName }}</p>
+              <p class="truncate text-[10px] text-[var(--muted-foreground)]">
                 {{ localLoggedIn ? `@${myUsername} • ${currentStatusMeta.label}` : 'Guest • Sign in to chat' }}
               </p>
             </div>
             <NuxtLink
               to="/profile"
-              class="rounded-lg border border-white/10 bg-white/[0.06] px-2.5 py-1.5 text-[11px] font-bold text-zinc-200 hover:border-red-500/40 hover:text-white"
-              title="Customize Discord Profile"
+              class="apple-pill flex size-8 items-center justify-center !p-0 text-xs"
+              title="Customize Profile"
             >
               🎨
             </NuxtLink>
@@ -439,13 +440,13 @@ watch(localLoggedIn, (val) => {
       </aside>
 
       <!-- CENTER PANE -->
-      <main class="flex min-w-0 flex-1 flex-col bg-black/15">
+      <main class="flex min-w-0 flex-1 flex-col">
         <!-- HEADER -->
-        <header class="flex items-center justify-between gap-3 border-b border-white/[0.08] bg-white/[0.02] px-4 py-3 backdrop-blur-xl">
+        <header class="flex items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--apple-surface)] px-4 py-3 backdrop-blur-xl">
           <div class="flex min-w-0 items-center gap-3">
             <button
               type="button"
-              class="rounded-xl border border-white/15 bg-white/[0.06] px-2.5 py-1.5 text-xs font-bold text-white md:hidden"
+              class="apple-pill px-2.5 py-1.5 text-xs font-bold md:hidden"
               @click="mobileSidebarOpen = !mobileSidebarOpen"
             >
               ☰
@@ -454,8 +455,8 @@ watch(localLoggedIn, (val) => {
             <template v-if="isFriendsView">
               <span class="text-xl">👥</span>
               <div>
-                <h1 class="text-sm font-extrabold text-white sm:text-base">Friends & Community</h1>
-                <p class="text-[11px] text-zinc-400">Add friends by username, accept requests, and jump into DMs</p>
+                <h1 class="text-sm font-bold text-[var(--foreground)] sm:text-base">Friends &amp; Community</h1>
+                <p class="text-[11px] text-[var(--muted-foreground)]">Add friends by username, accept requests, and jump into DMs</p>
               </div>
             </template>
 
@@ -467,18 +468,18 @@ watch(localLoggedIn, (val) => {
                 size-class="size-8"
               />
               <div class="min-w-0 cursor-pointer" @click="inspectUser = peerCard">
-                <h1 class="truncate text-sm font-extrabold text-white sm:text-base">{{ peerCard.name || peerCard.username }}</h1>
-                <p class="truncate text-[11px] text-zinc-400">
+                <h1 class="truncate text-sm font-bold text-[var(--foreground)] sm:text-base">{{ peerCard.name || peerCard.username }}</h1>
+                <p class="truncate text-[11px] text-[var(--muted-foreground)]">
                   @{{ peerCard.username }} • {{ peerCard.profile?.customStatusEmoji }} {{ peerCard.profile?.customStatusText || statusLabel(peerCard.profile?.status) }}
                 </p>
               </div>
             </template>
 
             <template v-else>
-              <span class="text-xl font-black text-red-500">#</span>
+              <span class="text-xl font-bold text-primary">#</span>
               <div class="min-w-0">
-                <h1 class="truncate text-sm font-extrabold text-white sm:text-base">{{ activeChannelMeta.slug }}</h1>
-                <p class="truncate text-[11px] text-zinc-400">{{ activeChannelMeta.topic }}</p>
+                <h1 class="truncate text-sm font-bold text-[var(--foreground)] sm:text-base">{{ activeChannelMeta.slug }}</h1>
+                <p class="truncate text-[11px] text-[var(--muted-foreground)]">{{ activeChannelMeta.topic }}</p>
               </div>
             </template>
           </div>
@@ -487,14 +488,14 @@ watch(localLoggedIn, (val) => {
             <button
               v-if="!localLoggedIn"
               type="button"
-              class="rounded-xl bg-gradient-to-r from-red-600 to-rose-600 px-3.5 py-1.5 text-xs font-bold text-white shadow-lg shadow-red-600/30 hover:brightness-110"
+              class="apple-btn-primary rounded-full px-4 py-1.5 text-xs font-semibold"
               @click="openLoginModal('register')"
             >
               Sign In / Join Free
             </button>
             <NuxtLink
               to="/profile"
-              class="hidden rounded-xl border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-bold text-zinc-200 hover:border-red-500/40 hover:text-white sm:inline-flex"
+              class="apple-btn-secondary hidden rounded-full px-3.5 py-1.5 text-xs font-semibold sm:inline-flex"
             >
               Edit Profile Card
             </NuxtLink>
@@ -503,65 +504,45 @@ watch(localLoggedIn, (val) => {
 
         <!-- VIEW A: FRIENDS HUB -->
         <div v-if="isFriendsView" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
-          <!-- Add Friend Box -->
-          <div class="rounded-2xl border border-white/[0.12] bg-white/[0.04] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl sm:p-5">
-            <h2 class="text-sm font-extrabold uppercase tracking-wider text-white">Add Friend on Kuroto</h2>
-            <p class="mt-1 text-xs text-zinc-400">Enter your friend's exact Kuroto username to send a friend request.</p>
+          <div class="apple-inset rounded-2xl p-4 sm:p-5">
+            <h2 class="text-sm font-bold text-[var(--foreground)]">Add Friend on Kuroto</h2>
+            <p class="mt-1 text-xs text-[var(--muted-foreground)]">Enter your friend's exact Kuroto username to send a friend request.</p>
             <form class="mt-3 flex flex-col gap-2 sm:flex-row" @submit.prevent="sendFriendByInput">
               <input
                 v-model="friendInput"
                 type="text"
                 placeholder="Enter Kuroto username (e.g. uriyu_fan)"
-                class="flex-1 rounded-xl border border-white/15 bg-black/50 px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-red-500"
+                class="apple-input flex-1 rounded-xl px-4 py-2.5 text-sm"
               />
-              <button
-                type="submit"
-                class="rounded-xl bg-gradient-to-r from-red-600 to-rose-600 px-5 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-red-600/30 hover:brightness-110"
-              >
+              <button type="submit" class="apple-btn-primary rounded-xl px-5 py-2.5 text-xs font-semibold">
                 Send Friend Request
               </button>
             </form>
-            <p v-if="friendFeedback" class="mt-2 text-xs font-semibold text-emerald-400">{{ friendFeedback }}</p>
-            <p v-if="friendError" class="mt-2 text-xs font-semibold text-red-400">{{ friendError }}</p>
+            <p v-if="friendFeedback" class="mt-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">{{ friendFeedback }}</p>
+            <p v-if="friendError" class="mt-2 text-xs font-semibold text-red-500">{{ friendError }}</p>
           </div>
 
-          <!-- Friends Sub-tabs -->
-          <div class="flex flex-wrap gap-2">
-            <button
-              type="button"
-              class="rounded-xl px-3.5 py-2 text-xs font-bold transition-all"
-              :class="friendSubTab === 'all' ? 'bg-red-600 text-white shadow-md shadow-red-600/30' : 'border border-white/10 bg-white/[0.04] text-zinc-300 hover:bg-white/[0.08]'"
-              @click="friendSubTab = 'all'"
-            >
+          <div class="apple-segmented inline-flex">
+            <button type="button" class="apple-segment" :class="{ 'is-active': friendSubTab === 'all' }" @click="friendSubTab = 'all'">
               All Friends ({{ friends.length }})
             </button>
-            <button
-              type="button"
-              class="rounded-xl px-3.5 py-2 text-xs font-bold transition-all"
-              :class="friendSubTab === 'pending' ? 'bg-red-600 text-white shadow-md shadow-red-600/30' : 'border border-white/10 bg-white/[0.04] text-zinc-300 hover:bg-white/[0.08]'"
-              @click="friendSubTab = 'pending'"
-            >
+            <button type="button" class="apple-segment" :class="{ 'is-active': friendSubTab === 'pending' }" @click="friendSubTab = 'pending'">
               Pending ({{ totalPending }})
             </button>
-            <button
-              type="button"
-              class="rounded-xl px-3.5 py-2 text-xs font-bold transition-all"
-              :class="friendSubTab === 'discover' ? 'bg-red-600 text-white shadow-md shadow-red-600/30' : 'border border-white/10 bg-white/[0.04] text-zinc-300 hover:bg-white/[0.08]'"
-              @click="friendSubTab = 'discover'"
-            >
-              Discover Watchers ({{ directory.length }})
+            <button type="button" class="apple-segment" :class="{ 'is-active': friendSubTab === 'discover' }" @click="friendSubTab = 'discover'">
+              Discover ({{ directory.length }})
             </button>
           </div>
 
           <!-- ALL FRIENDS -->
           <div v-if="friendSubTab === 'all'" class="space-y-2.5">
-            <div v-if="!friends.length" class="rounded-2xl border border-white/10 bg-white/[0.02] p-8 text-center text-sm text-zinc-400">
-              No friends yet! Check <button type="button" class="text-red-400 font-bold underline" @click="friendSubTab = 'discover'">Discover Watchers</button> or enter a username above.
+            <div v-if="!friends.length" class="apple-inset rounded-2xl p-8 text-center text-sm text-[var(--muted-foreground)]">
+              No friends yet! Check <button type="button" class="text-primary font-semibold underline" @click="friendSubTab = 'discover'">Discover Watchers</button> or enter a username above.
             </div>
             <div
               v-for="f in friends"
               :key="f.username"
-              class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3.5 backdrop-blur-xl transition-all hover:border-red-500/40"
+              class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--apple-surface-subtle)] p-3.5 transition-all hover:border-primary/40"
             >
               <div class="flex min-w-0 items-center gap-3 cursor-pointer" @click="inspectUser = f">
                 <AvatarWithDecoration
@@ -571,25 +552,25 @@ watch(localLoggedIn, (val) => {
                   size-class="size-11"
                 />
                 <div class="min-w-0">
-                  <p class="truncate text-sm font-extrabold text-white">{{ f.name || f.username }}</p>
-                  <p class="truncate text-xs text-zinc-400">@{{ f.username }} • {{ f.profile?.customStatusEmoji }} {{ f.profile?.customStatusText || statusLabel(f.profile?.status) }}</p>
+                  <p class="truncate text-sm font-bold text-[var(--foreground)]">{{ f.name || f.username }}</p>
+                  <p class="truncate text-xs text-[var(--muted-foreground)]">@{{ f.username }} • {{ f.profile?.customStatusEmoji }} {{ f.profile?.customStatusText || statusLabel(f.profile?.status) }}</p>
                 </div>
               </div>
               <div class="flex items-center gap-2">
-                <button type="button" class="rounded-xl bg-white/[0.08] px-3 py-1.5 text-xs font-bold text-white hover:bg-red-600 transition-all" @click="openDmWith(f.username)">💬 Message</button>
-                <button type="button" class="rounded-xl border border-white/10 px-3 py-1.5 text-xs font-bold text-zinc-300 hover:bg-white/10" @click="inspectUser = f">Profile</button>
-                <button type="button" class="rounded-xl border border-red-500/30 px-2.5 py-1.5 text-xs font-bold text-red-400 hover:bg-red-500/20" @click="doFriendAction('remove', f.username)">✕</button>
+                <button type="button" class="apple-btn-primary rounded-full px-3.5 py-1.5 text-xs font-semibold" @click="openDmWith(f.username)">💬 Message</button>
+                <button type="button" class="apple-btn-secondary rounded-full px-3 py-1.5 text-xs font-semibold" @click="inspectUser = f">Profile</button>
+                <button type="button" class="rounded-full border border-red-500/30 px-2.5 py-1.5 text-xs font-semibold text-red-500 hover:bg-red-500/10" @click="doFriendAction('remove', f.username)">✕</button>
               </div>
             </div>
           </div>
 
           <!-- PENDING REQUESTS -->
           <div v-if="friendSubTab === 'pending'" class="space-y-4">
-            <div v-if="!totalPending" class="rounded-2xl border border-white/10 bg-white/[0.02] p-8 text-center text-sm text-zinc-400">
+            <div v-if="!totalPending" class="apple-inset rounded-2xl p-8 text-center text-sm text-[var(--muted-foreground)]">
               No pending friend requests right now.
             </div>
             <div v-if="incoming.length" class="space-y-2">
-              <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-400">Incoming Requests</p>
+              <p class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Incoming Requests</p>
               <div
                 v-for="req in incoming"
                 :key="req.username"
@@ -598,44 +579,44 @@ watch(localLoggedIn, (val) => {
                 <div class="flex items-center gap-3 cursor-pointer" @click="inspectUser = req">
                   <AvatarWithDecoration :src="req.avatar" :decoration="req.profile?.avatarDecoration" :status="req.profile?.status" size-class="size-10" />
                   <div>
-                    <p class="text-sm font-bold text-white">{{ req.name || req.username }}</p>
-                    <p class="text-xs text-zinc-300">@{{ req.username }} wants to be friends</p>
+                    <p class="text-sm font-bold text-[var(--foreground)]">{{ req.name || req.username }}</p>
+                    <p class="text-xs text-[var(--muted-foreground)]">@{{ req.username }} wants to be friends</p>
                   </div>
                 </div>
                 <div class="flex gap-2">
-                  <button type="button" class="rounded-xl bg-emerald-600 px-3.5 py-1.5 text-xs font-bold text-white hover:bg-emerald-500" @click="doFriendAction('accept', req.username)">Accept</button>
-                  <button type="button" class="rounded-xl border border-white/15 bg-black/40 px-3.5 py-1.5 text-xs font-bold text-zinc-300 hover:bg-white/10" @click="doFriendAction('decline', req.username)">Decline</button>
+                  <button type="button" class="rounded-full bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-500" @click="doFriendAction('accept', req.username)">Accept</button>
+                  <button type="button" class="apple-btn-secondary rounded-full px-3.5 py-1.5 text-xs font-semibold" @click="doFriendAction('decline', req.username)">Decline</button>
                 </div>
               </div>
             </div>
             <div v-if="outgoing.length" class="space-y-2">
-              <p class="text-xs font-extrabold uppercase tracking-wider text-zinc-400">Sent Requests</p>
+              <p class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Sent Requests</p>
               <div
                 v-for="req in outgoing"
                 :key="req.username"
-                class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.04] p-3.5"
+                class="apple-inset flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3.5"
               >
                 <div class="flex items-center gap-3">
                   <AvatarWithDecoration :src="req.avatar" :decoration="req.profile?.avatarDecoration" :status="req.profile?.status" size-class="size-10" />
                   <div>
-                    <p class="text-sm font-bold text-white">{{ req.name || req.username }}</p>
-                    <p class="text-xs text-zinc-400">@{{ req.username }} • Waiting for acceptance</p>
+                    <p class="text-sm font-bold text-[var(--foreground)]">{{ req.name || req.username }}</p>
+                    <p class="text-xs text-[var(--muted-foreground)]">@{{ req.username }} • Waiting for acceptance</p>
                   </div>
                 </div>
-                <button type="button" class="rounded-xl border border-white/15 bg-black/40 px-3.5 py-1.5 text-xs font-bold text-zinc-300 hover:bg-red-600/20 hover:text-red-300" @click="doFriendAction('cancel', req.username)">Cancel</button>
+                <button type="button" class="apple-btn-secondary rounded-full px-3.5 py-1.5 text-xs font-semibold hover:text-red-500" @click="doFriendAction('cancel', req.username)">Cancel</button>
               </div>
             </div>
           </div>
 
           <!-- DISCOVER KUROTO USERS -->
           <div v-if="friendSubTab === 'discover'" class="grid gap-3 sm:grid-cols-2">
-            <div v-if="!directory.length" class="col-span-full rounded-2xl border border-white/10 bg-white/[0.02] p-8 text-center text-sm text-zinc-400">
+            <div v-if="!directory.length" class="apple-inset col-span-full rounded-2xl p-8 text-center text-sm text-[var(--muted-foreground)]">
               Other registered watchers appear here as soon as they sign in or customize their profile!
             </div>
             <div
               v-for="u in directory"
               :key="u.username"
-              class="flex flex-col justify-between gap-3 rounded-2xl border border-white/[0.12] bg-white/[0.04] p-4 backdrop-blur-xl transition-all hover:border-red-500/40"
+              class="apple-inset flex flex-col justify-between gap-3 rounded-2xl p-4 transition-all hover:border-primary/40"
             >
               <div class="flex items-start gap-3 cursor-pointer" @click="inspectUser = u">
                 <AvatarWithDecoration
@@ -646,19 +627,19 @@ watch(localLoggedIn, (val) => {
                 />
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-1.5">
-                    <p class="truncate text-sm font-extrabold text-white">{{ u.name || u.username }}</p>
-                    <span v-if="u.role === 'creator'" class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-bold text-amber-300">👑 Creator</span>
-                    <span v-else-if="u.role === 'dev'" class="rounded bg-cyan-500/20 px-1.5 py-0.5 text-[9px] font-bold text-cyan-300">💻 Dev</span>
+                    <p class="truncate text-sm font-bold text-[var(--foreground)]">{{ u.name || u.username }}</p>
+                    <span v-if="u.role === 'creator'" class="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-300">👑 Creator</span>
+                    <span v-else-if="u.role === 'dev'" class="rounded-full bg-cyan-500/15 px-2 py-0.5 text-[10px] font-bold text-cyan-700 dark:text-cyan-300">💻 Dev</span>
                   </div>
-                  <p class="truncate text-xs text-zinc-400">@{{ u.username }}</p>
-                  <p v-if="u.profile?.bio" class="mt-1 line-clamp-2 text-xs text-zinc-300">{{ u.profile.bio }}</p>
+                  <p class="truncate text-xs text-[var(--muted-foreground)]">@{{ u.username }}</p>
+                  <p v-if="u.profile?.bio" class="mt-1 line-clamp-2 text-xs text-[var(--foreground)]/80">{{ u.profile.bio }}</p>
                 </div>
               </div>
               <div class="flex items-center gap-2">
                 <button
                   v-if="isFriend(u.username)"
                   type="button"
-                  class="flex-1 rounded-xl bg-white/[0.1] py-2 text-xs font-bold text-white hover:bg-red-600"
+                  class="apple-btn-primary flex-1 rounded-full py-2 text-xs font-semibold"
                   @click="openDmWith(u.username)"
                 >
                   💬 Message Friend
@@ -666,7 +647,7 @@ watch(localLoggedIn, (val) => {
                 <button
                   v-else-if="isOutgoing(u.username)"
                   type="button"
-                  class="flex-1 rounded-xl border border-white/15 py-2 text-xs font-bold text-zinc-400"
+                  class="apple-btn-secondary flex-1 rounded-full py-2 text-xs font-semibold opacity-60"
                   disabled
                 >
                   ✓ Request Sent
@@ -674,7 +655,7 @@ watch(localLoggedIn, (val) => {
                 <button
                   v-else-if="isIncoming(u.username)"
                   type="button"
-                  class="flex-1 rounded-xl bg-emerald-600 py-2 text-xs font-bold text-white hover:bg-emerald-500"
+                  class="flex-1 rounded-full bg-emerald-600 py-2 text-xs font-semibold text-white hover:bg-emerald-500"
                   @click="doFriendAction('accept', u.username)"
                 >
                   Accept Friend
@@ -682,14 +663,14 @@ watch(localLoggedIn, (val) => {
                 <button
                   v-else
                   type="button"
-                  class="flex-1 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 py-2 text-xs font-bold text-white shadow-md shadow-red-600/25 hover:brightness-110"
+                  class="apple-btn-primary flex-1 rounded-full py-2 text-xs font-semibold"
                   @click="doFriendAction('request', u.username)"
                 >
                   + Add Friend
                 </button>
                 <button
                   type="button"
-                  class="rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-xs font-bold text-zinc-200 hover:bg-white/10"
+                  class="apple-btn-secondary rounded-full px-3.5 py-2 text-xs font-semibold"
                   @click="inspectUser = u"
                 >
                   Card
@@ -701,19 +682,19 @@ watch(localLoggedIn, (val) => {
 
         <!-- VIEW B: CHAT ROOM -->
         <template v-else>
-          <div ref="messageListRef" class="flex-1 overflow-y-auto px-4 py-4 space-y-3 sm:px-6">
-            <div v-if="loadingMessages" class="py-12 text-center text-sm text-zinc-400">Loading messages...</div>
+          <div ref="messageListRef" class="flex-1 overflow-y-auto px-4 py-4 space-y-2.5 sm:px-6">
+            <div v-if="loadingMessages" class="py-12 text-center text-sm text-[var(--muted-foreground)]">Loading messages...</div>
 
             <div v-else-if="!messages.length" class="flex flex-col items-center justify-center py-16 text-center">
-              <div class="mb-3 flex size-14 items-center justify-center rounded-2xl border border-white/15 bg-white/[0.06] text-2xl shadow-lg">💬</div>
-              <p class="text-base font-extrabold text-white">Start the conversation!</p>
-              <p class="mt-1 max-w-sm text-xs text-zinc-400">Be the first to say hi, share an episode, or react with emojis.</p>
+              <div class="apple-inset mb-3 flex size-14 items-center justify-center rounded-2xl text-2xl">💬</div>
+              <p class="text-base font-bold text-[var(--foreground)]">Start the conversation!</p>
+              <p class="mt-1 max-w-sm text-xs text-[var(--muted-foreground)]">Be the first to say hi, share an episode, or react with emojis.</p>
             </div>
 
             <div
               v-for="msg in messages"
               :key="msg.id"
-              class="group relative flex items-start gap-3 rounded-2xl px-3 py-2 transition-all hover:bg-white/[0.04]"
+              class="group relative flex items-start gap-3 rounded-2xl px-3 py-2 transition-colors hover:bg-[var(--apple-fill)]"
             >
               <button type="button" class="shrink-0 mt-0.5" @click="inspectUser = msg.authorCard">
                 <AvatarWithDecoration
@@ -725,54 +706,49 @@ watch(localLoggedIn, (val) => {
               </button>
 
               <div class="min-w-0 flex-1">
-                <!-- Reply reference -->
-                <div v-if="msg.replyTo" class="mb-1 flex items-center gap-1.5 text-[11px] text-zinc-400">
-                  <span class="text-red-400">↳</span>
-                  <span class="font-bold text-zinc-300">@{{ msg.replyTo.authorName }}</span>
+                <div v-if="msg.replyTo" class="mb-1 flex items-center gap-1.5 text-[11px] text-[var(--muted-foreground)]">
+                  <span class="text-primary">↳</span>
+                  <span class="font-semibold text-[var(--foreground)]">@{{ msg.replyTo.authorName }}</span>
                   <span class="truncate opacity-80">{{ msg.replyTo.text }}</span>
                 </div>
 
-                <!-- Author header -->
                 <div class="flex flex-wrap items-baseline gap-2">
                   <button
                     type="button"
-                    class="text-sm font-extrabold hover:underline"
-                    :class="msg.authorRole === 'creator' ? 'text-amber-300' : msg.authorRole === 'dev' ? 'text-cyan-300' : 'text-white'"
+                    class="text-sm font-bold hover:underline"
+                    :class="msg.authorRole === 'creator' ? 'text-amber-600 dark:text-amber-300' : msg.authorRole === 'dev' ? 'text-cyan-700 dark:text-cyan-300' : 'text-[var(--foreground)]'"
                     @click="inspectUser = msg.authorCard"
                   >
                     {{ msg.authorName || msg.author }}
                   </button>
-                  <span v-if="msg.authorRole === 'creator'" class="rounded bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-bold text-amber-300">👑 CREATOR</span>
-                  <span v-else-if="msg.authorRole === 'dev'" class="rounded bg-cyan-500/20 px-1.5 py-0.5 text-[9px] font-bold text-cyan-300">💻 DEV</span>
-                  <span class="text-[10px] text-zinc-500">{{ formatTime(msg.createdAt) }}</span>
+                  <span v-if="msg.authorRole === 'creator'" class="rounded-full bg-amber-500/15 px-2 py-0.5 text-[9px] font-bold text-amber-600 dark:text-amber-300">👑 CREATOR</span>
+                  <span v-else-if="msg.authorRole === 'dev'" class="rounded-full bg-cyan-500/15 px-2 py-0.5 text-[9px] font-bold text-cyan-700 dark:text-cyan-300">💻 DEV</span>
+                  <span class="text-[10px] text-[var(--muted-foreground)]">{{ formatTime(msg.createdAt) }}</span>
                 </div>
 
-                <!-- Text -->
-                <p v-if="msg.text" class="mt-0.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-zinc-100">
+                <p v-if="msg.text" class="mt-0.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-[var(--foreground)]">
                   {{ msg.text }}
                 </p>
 
-                <!-- Shared Anime Card -->
                 <NuxtLink
                   v-if="msg.animeShare"
                   :to="msg.animeShare.url || '/home'"
-                  class="mt-2 inline-flex items-center gap-3 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2 text-xs font-bold text-white hover:bg-red-500/20 transition-all"
+                  class="mt-2 inline-flex items-center gap-3 rounded-2xl border border-primary/30 bg-primary/10 px-3.5 py-2 text-xs font-semibold text-[var(--foreground)] hover:bg-primary/20 transition-all"
                 >
                   <span>🎬</span>
                   <span>{{ msg.animeShare.title }}</span>
-                  <span class="text-red-300">Open →</span>
+                  <span class="text-primary">Open →</span>
                 </NuxtLink>
 
-                <!-- Reactions -->
                 <div v-if="msg.reactions && Object.keys(msg.reactions).length" class="mt-2 flex flex-wrap gap-1.5">
                   <button
                     v-for="(users, emoji) in msg.reactions"
                     :key="emoji"
                     type="button"
-                    class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs transition-all"
+                    class="inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs transition-all"
                     :class="users.includes(myUsername)
-                      ? 'border-red-500/60 bg-red-500/20 text-white'
-                      : 'border-white/15 bg-white/[0.05] text-zinc-300 hover:bg-white/10'"
+                      ? 'border-primary/50 bg-primary/15 text-primary font-semibold'
+                      : 'border-[var(--border)] bg-[var(--apple-fill)] text-[var(--foreground)] hover:bg-[var(--apple-fill-hover)]'"
                     @click="toggleReaction(msg.id, emoji)"
                   >
                     <span>{{ emoji }}</span>
@@ -782,19 +758,19 @@ watch(localLoggedIn, (val) => {
               </div>
 
               <!-- Hover Action Bar -->
-              <div class="hidden items-center gap-1 rounded-xl border border-white/15 bg-[#0e0e14]/95 p-1 shadow-xl backdrop-blur-xl group-hover:flex">
+              <div class="apple-popover hidden items-center gap-1 rounded-xl p-1 group-hover:flex">
                 <button
                   v-for="em in QUICK_EMOJIS.slice(0, 4)"
                   :key="em"
                   type="button"
-                  class="rounded-lg px-1.5 py-1 text-xs hover:bg-white/10"
+                  class="rounded-lg px-1.5 py-1 text-xs hover:bg-[var(--apple-fill)]"
                   @click="toggleReaction(msg.id, em)"
                 >
                   {{ em }}
                 </button>
                 <button
                   type="button"
-                  class="rounded-lg px-2 py-1 text-[11px] font-bold text-zinc-300 hover:bg-white/10 hover:text-white"
+                  class="rounded-lg px-2 py-1 text-[11px] font-semibold text-[var(--foreground)] hover:bg-[var(--apple-fill)]"
                   @click="replyTarget = { id: msg.id, authorName: msg.authorName || msg.author, text: msg.text || 'Shared anime' }"
                 >
                   Reply
@@ -802,7 +778,7 @@ watch(localLoggedIn, (val) => {
                 <button
                   v-if="msg.author === myUsername"
                   type="button"
-                  class="rounded-lg px-2 py-1 text-[11px] font-bold text-red-400 hover:bg-red-500/20"
+                  class="rounded-lg px-2 py-1 text-[11px] font-semibold text-red-500 hover:bg-red-500/15"
                   @click="deleteMessage(msg.id)"
                 >
                   ✕
@@ -812,24 +788,24 @@ watch(localLoggedIn, (val) => {
           </div>
 
           <!-- COMPOSER -->
-          <div class="border-t border-white/[0.08] bg-black/30 p-3 backdrop-blur-xl sm:p-4">
-            <p v-if="chatError" class="mb-2 text-xs font-semibold text-red-400">{{ chatError }}</p>
+          <div class="border-t border-[var(--border)] bg-[var(--apple-surface)] p-3 backdrop-blur-xl sm:p-4">
+            <p v-if="chatError" class="mb-2 text-xs font-semibold text-red-500">{{ chatError }}</p>
 
-            <div v-if="replyTarget" class="mb-2 flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.05] px-3 py-1.5 text-xs text-zinc-300">
-              <span>Replying to <strong class="text-white">@{{ replyTarget.authorName }}</strong>: {{ replyTarget.text }}</span>
-              <button type="button" class="text-zinc-400 hover:text-white" @click="replyTarget = null">✕</button>
+            <div v-if="replyTarget" class="apple-inset mb-2 flex items-center justify-between rounded-xl px-3 py-1.5 text-xs text-[var(--muted-foreground)]">
+              <span>Replying to <strong class="text-[var(--foreground)]">@{{ replyTarget.authorName }}</strong>: {{ replyTarget.text }}</span>
+              <button type="button" class="hover:text-[var(--foreground)]" @click="replyTarget = null">✕</button>
             </div>
 
-            <div v-if="showShareComposer" class="mb-2 grid gap-2 rounded-xl border border-red-500/30 bg-red-500/10 p-2.5 sm:grid-cols-2">
-              <input v-model="shareTitle" type="text" placeholder="Anime title (e.g. Bleach: TYBW Ep 1)" class="rounded-lg border border-white/15 bg-black/50 px-3 py-1.5 text-xs text-white" />
-              <input v-model="shareUrl" type="text" placeholder="Link path (e.g. /home or /anime/123/1)" class="rounded-lg border border-white/15 bg-black/50 px-3 py-1.5 text-xs text-white" />
+            <div v-if="showShareComposer" class="mb-2 grid gap-2 rounded-2xl border border-primary/30 bg-primary/10 p-2.5 sm:grid-cols-2">
+              <input v-model="shareTitle" type="text" placeholder="Anime title (e.g. Bleach: TYBW Ep 1)" class="apple-input rounded-xl px-3 py-1.5 text-xs" />
+              <input v-model="shareUrl" type="text" placeholder="Link path (e.g. /home or /anime/123/1)" class="apple-input rounded-xl px-3 py-1.5 text-xs" />
             </div>
 
-            <div v-if="!localLoggedIn" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3">
-              <p class="text-xs font-medium text-zinc-200">Create a free Kuroto account (just username & password) to chat and add friends!</p>
+            <div v-if="!localLoggedIn" class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-primary/25 bg-primary/10 px-4 py-3">
+              <p class="text-xs font-medium text-[var(--foreground)]">Create a free Kuroto account (just username &amp; password) to chat and add friends!</p>
               <button
                 type="button"
-                class="rounded-xl bg-gradient-to-r from-red-600 to-rose-600 px-4 py-2 text-xs font-extrabold text-white shadow-lg shadow-red-600/30"
+                class="apple-btn-primary rounded-full px-4 py-2 text-xs font-semibold"
                 @click="openLoginModal('register')"
               >
                 Sign In / Create Account
@@ -839,7 +815,7 @@ watch(localLoggedIn, (val) => {
             <form v-else class="flex items-center gap-2" @submit.prevent="sendMessage">
               <button
                 type="button"
-                class="shrink-0 rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2.5 text-xs font-bold text-zinc-200 hover:border-red-500/40 hover:text-white"
+                class="apple-pill shrink-0 px-3 py-2.5 text-xs"
                 title="Share Anime Link"
                 @click="showShareComposer = !showShareComposer"
               >
@@ -850,12 +826,12 @@ watch(localLoggedIn, (val) => {
                 type="text"
                 maxlength="1000"
                 :placeholder="isDmView && peerCard ? `Message @${peerCard.username}` : `Message #${activeChannelMeta.slug}`"
-                class="min-w-0 flex-1 rounded-xl border border-white/15 bg-black/50 px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-red-500"
+                class="apple-input min-w-0 flex-1 rounded-full px-4 py-2.5 text-sm"
               />
               <button
                 type="submit"
                 :disabled="sending"
-                class="shrink-0 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 px-5 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-red-600/30 hover:brightness-110 disabled:opacity-50"
+                class="apple-btn-primary shrink-0 rounded-full px-5 py-2.5 text-xs font-semibold disabled:opacity-50"
               >
                 {{ sending ? '...' : 'Send' }}
               </button>
@@ -864,10 +840,10 @@ watch(localLoggedIn, (val) => {
         </template>
       </main>
 
-      <!-- RIGHT RAIL: Active Watchers & Friends (Desktop XL) -->
-      <aside class="hidden w-64 flex-col border-l border-white/[0.08] bg-black/25 xl:flex">
-        <div class="border-b border-white/[0.08] p-3.5">
-          <p class="text-[11px] font-extrabold uppercase tracking-widest text-zinc-400">
+      <!-- RIGHT RAIL: Active Watchers -->
+      <aside class="hidden w-64 flex-col border-l border-[var(--border)] bg-[var(--apple-surface-subtle)] xl:flex">
+        <div class="border-b border-[var(--border)] p-3.5">
+          <p class="text-[11px] font-bold uppercase tracking-widest text-[var(--muted-foreground)]">
             Active Watchers — {{ rightRailMembers.length }}
           </p>
         </div>
@@ -876,7 +852,7 @@ watch(localLoggedIn, (val) => {
             v-for="m in rightRailMembers"
             :key="m.username"
             type="button"
-            class="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-all hover:bg-white/[0.06]"
+            class="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-all hover:bg-[var(--apple-fill)]"
             @click="inspectUser = m"
           >
             <AvatarWithDecoration
@@ -888,11 +864,11 @@ watch(localLoggedIn, (val) => {
             <div class="min-w-0 flex-1">
               <p
                 class="truncate text-xs font-bold"
-                :class="m.role === 'creator' ? 'text-amber-300' : m.role === 'dev' ? 'text-cyan-300' : 'text-zinc-200'"
+                :class="m.role === 'creator' ? 'text-amber-600 dark:text-amber-300' : m.role === 'dev' ? 'text-cyan-700 dark:text-cyan-300' : 'text-[var(--foreground)]'"
               >
                 {{ m.name || m.username }}
               </p>
-              <p class="truncate text-[10px] text-zinc-400">
+              <p class="truncate text-[10px] text-[var(--muted-foreground)]">
                 {{ m.profile?.customStatusEmoji }} {{ m.profile?.customStatusText || statusLabel(m.profile?.status) }}
               </p>
             </div>
@@ -901,17 +877,17 @@ watch(localLoggedIn, (val) => {
       </aside>
     </div>
 
-    <!-- DISCORD PROFILE POPOUT MODAL -->
+    <!-- PROFILE POPOUT MODAL -->
     <div
       v-if="inspectUser"
-      class="fixed inset-0 z-[10000] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+      class="fixed inset-0 z-[10000] flex items-center justify-center bg-black/55 p-4 backdrop-blur-md"
       @click.self="inspectUser = null"
     >
-      <div class="w-full max-w-sm overflow-hidden rounded-3xl border border-white/20 bg-[#0b0b10]/95 shadow-2xl shadow-black/90 backdrop-blur-2xl">
+      <div class="apple-popover w-full max-w-sm overflow-hidden rounded-[28px]">
         <div class="relative h-24" :style="{ background: resolveBannerStyle(inspectUser.profile) }">
           <button
             type="button"
-            class="absolute right-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-bold text-white hover:bg-black"
+            class="absolute right-3 top-3 flex size-8 items-center justify-center rounded-full bg-black/55 text-xs font-bold text-white backdrop-blur-md hover:bg-black/80"
             @click="inspectUser = null"
           >
             ✕
@@ -919,7 +895,7 @@ watch(localLoggedIn, (val) => {
         </div>
         <div class="px-5 pb-5">
           <div class="-mt-10 mb-3 flex items-end justify-between">
-            <div class="rounded-full bg-[#0b0b10] p-1">
+            <div class="rounded-full bg-[var(--apple-canvas-elevated)] p-1 shadow-md">
               <AvatarWithDecoration
                 :src="inspectUser.avatar"
                 :decoration="inspectUser.profile?.avatarDecoration || 'bunny-ears'"
@@ -931,7 +907,7 @@ watch(localLoggedIn, (val) => {
               <span
                 v-for="b in badgesFor(inspectUser.profile)"
                 :key="b.id"
-                class="rounded-lg border border-white/10 bg-black/60 px-2 py-0.5 text-[11px] font-bold"
+                class="apple-chip text-[11px] font-bold"
                 :style="{ color: b.color }"
                 :title="b.label"
               >
@@ -941,17 +917,17 @@ watch(localLoggedIn, (val) => {
           </div>
 
           <div class="flex items-center gap-2">
-            <h3 class="text-lg font-extrabold text-white">{{ inspectUser.name || inspectUser.username }}</h3>
-            <span v-if="inspectUser.role === 'creator'" class="rounded-md bg-amber-500/20 px-2 py-0.5 text-[10px] font-bold text-amber-300">👑 Creator</span>
-            <span v-else-if="inspectUser.role === 'dev'" class="rounded-md bg-cyan-500/20 px-2 py-0.5 text-[10px] font-bold text-cyan-300">💻 Dev</span>
+            <h3 class="text-lg font-bold text-[var(--foreground)]">{{ inspectUser.name || inspectUser.username }}</h3>
+            <span v-if="inspectUser.role === 'creator'" class="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-300">👑 Creator</span>
+            <span v-else-if="inspectUser.role === 'dev'" class="rounded-full bg-cyan-500/15 px-2 py-0.5 text-[10px] font-bold text-cyan-700 dark:text-cyan-300">💻 Dev</span>
           </div>
-          <p class="text-xs text-zinc-400">@{{ inspectUser.username }}</p>
+          <p class="text-xs text-[var(--muted-foreground)]">@{{ inspectUser.username }}</p>
 
-          <p v-if="inspectUser.profile?.customStatusText" class="mt-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs text-zinc-200">
+          <p v-if="inspectUser.profile?.customStatusText" class="apple-inset mt-2 rounded-xl px-3 py-2 text-xs text-[var(--foreground)]">
             {{ inspectUser.profile.customStatusEmoji }} {{ inspectUser.profile.customStatusText }}
           </p>
 
-          <p v-if="inspectUser.profile?.bio" class="mt-3 text-xs leading-relaxed text-zinc-300">
+          <p v-if="inspectUser.profile?.bio" class="mt-3 text-xs leading-relaxed text-[var(--muted-foreground)]">
             {{ inspectUser.profile.bio }}
           </p>
 
@@ -959,7 +935,7 @@ watch(localLoggedIn, (val) => {
             <span
               v-for="g in inspectUser.profile.favoriteGenres"
               :key="g"
-              class="rounded-full border border-red-500/30 bg-red-500/10 px-2.5 py-0.5 text-[10px] font-bold text-red-200"
+              class="apple-chip text-[10px] font-semibold text-primary"
             >
               {{ g }}
             </span>
@@ -968,7 +944,7 @@ watch(localLoggedIn, (val) => {
           <div v-if="inspectUser.username !== myUsername" class="mt-4 flex gap-2">
             <button
               type="button"
-              class="flex-1 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-red-600/30"
+              class="apple-btn-primary flex-1 rounded-full py-2.5 text-xs font-semibold"
               @click="openDmWith(inspectUser.username)"
             >
               💬 Send DM
@@ -976,7 +952,7 @@ watch(localLoggedIn, (val) => {
             <button
               v-if="!isFriend(inspectUser.username) && !isOutgoing(inspectUser.username)"
               type="button"
-              class="flex-1 rounded-xl border border-white/15 bg-white/[0.06] py-2.5 text-xs font-bold text-white hover:bg-white/15"
+              class="apple-btn-secondary flex-1 rounded-full py-2.5 text-xs font-semibold"
               @click="doFriendAction('request', inspectUser.username)"
             >
               + Add Friend

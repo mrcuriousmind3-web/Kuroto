@@ -7,6 +7,11 @@ import { ref, reactive, computed, watch, nextTick, onMounted, onUnmounted } from
 import AvatarWithDecoration from '~/components/AvatarWithDecoration.vue'
 import { useAuth } from '~/composables/useAuth'
 import { useProfile } from '~/composables/useProfile'
+import { useThemeMode } from '~/composables/useThemeMode'
+import { useSeasonEffects } from '~/composables/useSeasonEffects'
+
+const { themeMode, setThemeMode } = useThemeMode()
+const { seasonSetting, activeMeta: activeSeasonMeta, SEASON_OPTIONS, setSeasonMode } = useSeasonEffects()
 
 const config = useRuntimeConfig()
 const primarySiteUrl = 'https://kuroto.vercel.app'
@@ -32,7 +37,6 @@ const tabs = [
 ]
 
 const activeIndex = computed(() => tabs.findIndex(tab => tab.id === activeTab.value))
-
 const sectionOffset = (tabId) => tabs.findIndex(tab => tab.id === tabId) - activeIndex.value
 
 const setActiveTab = (tabId) => {
@@ -47,16 +51,13 @@ const WHEEL_IDLE_RESET_MS = 300
 
 const moveSettingsSection = (delta) => {
   if (wheelLock) return
-
   wheelAccum += delta
   clearTimeout(wheelResetTimer)
   wheelResetTimer = window.setTimeout(() => { wheelAccum = 0 }, WHEEL_IDLE_RESET_MS)
-
   if (Math.abs(wheelAccum) < WHEEL_TRIGGER_DISTANCE) return
 
   const direction = wheelAccum > 0 ? 1 : -1
   wheelAccum = 0
-
   const index = tabs.findIndex(tab => tab.id === activeTab.value)
   const next = tabs[index + direction]
   if (!next) return
@@ -327,55 +328,54 @@ watch(activeTab, async () => {
 </script>
 
 <template>
-  <main class="flex-1 pt-16 pb-20 lg:pb-0 c-1fpe2v8">
-    <div class="settings-shell c-19uecn3 is-ready">
+  <main class="flex-1 pt-16 pb-20 lg:pb-0 text-[var(--foreground)]">
+    <div class="settings-shell is-ready">
       <input id="settings-import-file" class="hidden" type="file" accept="application/json" @change="importBackup">
-      <div v-show="sidebarHidden" class="scroll-indicators c-4lr38g" aria-label="Settings sections">
-        <button class="scroll-dot c-4lr38g" :class="{ active: activeTab === 'preferences' }" aria-label="Go to Preferences section" @click="setActiveTab('preferences')"></button>
-        <button class="scroll-dot c-4lr38g" :class="{ active: activeTab === 'sync' }" aria-label="Go to Sync section" @click="setActiveTab('sync')"></button>
-        <div></div>
+      <div v-show="sidebarHidden" class="scroll-indicators" aria-label="Settings sections">
+        <button class="scroll-dot" :class="{ active: activeTab === 'preferences' }" aria-label="Go to Preferences section" @click="setActiveTab('preferences')"></button>
+        <button class="scroll-dot" :class="{ active: activeTab === 'sync' }" aria-label="Go to Sync section" @click="setActiveTab('sync')"></button>
       </div>
-      
+
       <!-- SIDEBAR -->
-      <aside ref="sidebarEl" class="settings-sidebar animate-fade-in c-19uecn3" style="animation-delay: 50ms;">
-        <div class="c-19uecn3">
-          <h2 class="sidebar-label c-19uecn3">Settings</h2>
-          <nav class="sidebar-nav c-19uecn3">
-            <button 
-              @click="setActiveTab('preferences')" 
-              :class="['sidebar-nav-item c-19uecn3', { active: activeTab === 'preferences' }]"
+      <aside ref="sidebarEl" class="settings-sidebar animate-fade-in" style="animation-delay: 50ms;">
+        <div>
+          <h2 class="sidebar-label">Settings</h2>
+          <nav class="sidebar-nav">
+            <button
+              @click="setActiveTab('preferences')"
+              :class="['sidebar-nav-item', { active: activeTab === 'preferences' }]"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-icon lucide lucide-settings" style="width: 16px; height: 16px; flex-shrink: 0;"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"></path><circle cx="12" cy="12" r="3"></circle></svg>
               Preferences
             </button>
-            
-            <button 
-              @click="setActiveTab('sync')" 
-              :class="['sidebar-nav-item c-19uecn3', { active: activeTab === 'sync' }]"
+
+            <button
+              @click="setActiveTab('sync')"
+              :class="['sidebar-nav-item', { active: activeTab === 'sync' }]"
             >
-              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-icon lucide lucide-refresh-cw" style="width: 16px; height: 16px; flex-shrink: 0;"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
-              Sync
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
+              Sync &amp; Account
             </button>
           </nav>
         </div>
-        
-        <div class="sidebar-stats c-19uecn3">
-          <h3 class="sidebar-label c-19uecn3">Account Info</h3>
-          <div class="stat-item c-19uecn3">
-            <span class="stat-label c-19uecn3">User ID</span>
-            <span class="stat-value stat-value-small c-19uecn3">
+
+        <div class="sidebar-stats">
+          <h3 class="sidebar-label">Account Info</h3>
+          <div class="stat-item">
+            <span class="stat-label">User ID</span>
+            <span class="stat-value stat-value-small">
               {{ aniListConnected ? aniListUser.id : (localLoggedIn ? localUser.username : 'Not signed in') }}
             </span>
           </div>
-          <div class="stat-item c-19uecn3">
-            <span class="stat-label c-19uecn3">Account Name</span>
-            <span class="stat-value c-19uecn3">
+          <div class="stat-item">
+            <span class="stat-label">Account Name</span>
+            <span class="stat-value">
               {{ effectiveName }}
             </span>
           </div>
-          <div class="stat-item c-19uecn3">
-            <span class="stat-label c-19uecn3">Status <span :style="{ backgroundColor: loggedIn ? '#ef4444' : '#71717a' }" class="status-dot c-19uecn3"></span></span>
-            <span class="stat-value c-19uecn3">
+          <div class="stat-item">
+            <span class="stat-label">Status <span :style="{ backgroundColor: loggedIn ? 'var(--primary)' : 'var(--muted-foreground)' }" class="status-dot"></span></span>
+            <span class="stat-value">
               {{ aniListConnected ? 'AniList Synced' : (localLoggedIn ? 'Cloud Saved' : 'Browser Only') }}
             </span>
           </div>
@@ -383,119 +383,170 @@ watch(activeTab, async () => {
       </aside>
 
       <!-- MAIN CONFIGURATION CONTENT -->
-      <main class="settings-main c-19uecn3">
-        <div class="settings-pages c-19uecn3" :style="{ height: pagesHeight }">
-        
+      <main class="settings-main">
+        <div class="settings-pages" :style="{ height: pagesHeight }">
+
         <!-- SECTION: PREFERENCES -->
         <section
           id="section-preferences"
-          class="settings-section c-19uecn3"
+          class="settings-section"
           :style="{ transform: `translateY(${sectionOffset('preferences') * 100}%)` }"
           :class="{ 'is-active': activeTab === 'preferences' }"
           :aria-hidden="activeTab !== 'preferences'"
           :inert="activeTab !== 'preferences'"
         >
-          <div class="section-inner c-19uecn3">
-            <h2 class="section-heading c-19uecn3">Preferences</h2>
-            <div class="pref-grid c-19uecn3">
-              <!-- Show Comments -->
-              <div class="pref-item c-19uecn3">
-                <div class="pref-desc c-19uecn3">
-                  <h3 class="c-19uecn3">Show comments</h3>
-                  <p class="c-19uecn3">Display the comments section on the watch page.</p>
+          <div class="section-inner">
+            <h2 class="section-heading">Preferences</h2>
+
+            <!-- macOS Appearance & Seasonal Effects Banner -->
+            <div class="apple-sheet mb-5 rounded-[22px] p-5">
+              <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h3 class="text-sm font-bold text-[var(--foreground)]">Appearance</h3>
+                  <p class="mt-0.5 text-xs text-[var(--muted-foreground)]">Switch smoothly between bright Apple Maps daylight and obsidian Dark Mode.</p>
                 </div>
-                <div class="pref-control c-19uecn3">
-                  <button type="button" @click="preferences.showComments = !preferences.showComments" :class="['toggle-switch c-19uecn3', { active: preferences.showComments }]" aria-label="Toggle Show comments">
-                    <span :class="['toggle-thumb c-19uecn3', { active: preferences.showComments }]"></span>
+                <div class="apple-segmented self-start sm:self-auto">
+                  <button
+                    type="button"
+                    class="apple-segment"
+                    :class="{ 'is-active': themeMode === 'light' }"
+                    @click="setThemeMode('light')"
+                  >
+                    ☀️ Light
                   </button>
-                  <span class="toggle-label c-19uecn3">Show comments</span>
+                  <button
+                    type="button"
+                    class="apple-segment"
+                    :class="{ 'is-active': themeMode !== 'light' }"
+                    @click="setThemeMode('dark')"
+                  >
+                    🌙 Dark
+                  </button>
+                </div>
+              </div>
+
+              <div class="mt-4 border-t border-[var(--border)] pt-4">
+                <div class="mb-2.5 flex items-center justify-between">
+                  <span class="text-xs font-bold text-[var(--foreground)]">Seasonal Effects</span>
+                  <span class="text-xs font-semibold text-primary">{{ activeSeasonMeta.icon }} {{ activeSeasonMeta.label }}</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <button
+                    v-for="opt in SEASON_OPTIONS"
+                    :key="opt.id"
+                    type="button"
+                    class="flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-all"
+                    :class="seasonSetting === opt.id
+                      ? 'border-primary/40 bg-primary/12 text-primary'
+                      : 'border-[var(--border)] bg-[var(--apple-fill)] text-[var(--foreground)] hover:bg-[var(--apple-fill-hover)]'"
+                    @click="setSeasonMode(opt.id)"
+                  >
+                    <span>{{ opt.icon }}</span>
+                    <span class="truncate">{{ opt.label }}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="pref-grid">
+              <!-- Show Comments -->
+              <div class="pref-item">
+                <div class="pref-desc">
+                  <h3>Show comments</h3>
+                  <p>Display the comments section on the watch page.</p>
+                </div>
+                <div class="pref-control">
+                  <button type="button" @click="preferences.showComments = !preferences.showComments" :class="['toggle-switch', { active: preferences.showComments }]" aria-label="Toggle Show comments">
+                    <span :class="['toggle-thumb', { active: preferences.showComments }]"></span>
+                  </button>
+                  <span class="toggle-label">Show comments</span>
                 </div>
               </div>
 
               <!-- Default to Dubbed -->
-              <div class="pref-item c-19uecn3">
-                <div class="pref-desc c-19uecn3">
-                  <h3 class="c-19uecn3">Default to Dubbed</h3>
-                  <p class="c-19uecn3">When available, prefer dubbed audio over subbed across all anime.</p>
+              <div class="pref-item">
+                <div class="pref-desc">
+                  <h3>Default to Dubbed</h3>
+                  <p>When available, prefer dubbed audio over subbed across all anime.</p>
                 </div>
-                <div class="pref-control c-19uecn3">
-                  <button type="button" @click="preferences.preferDub = !preferences.preferDub" :class="['toggle-switch c-19uecn3', { active: preferences.preferDub }]" aria-label="Toggle Default to Dub">
-                    <span :class="['toggle-thumb c-19uecn3', { active: preferences.preferDub }]"></span>
+                <div class="pref-control">
+                  <button type="button" @click="preferences.preferDub = !preferences.preferDub" :class="['toggle-switch', { active: preferences.preferDub }]" aria-label="Toggle Default to Dub">
+                    <span :class="['toggle-thumb', { active: preferences.preferDub }]"></span>
                   </button>
-                  <span class="toggle-label c-19uecn3">Default to Dubbed</span>
+                  <span class="toggle-label">Default to Dubbed</span>
                 </div>
               </div>
 
               <!-- Skip Intro Automatically -->
-              <div class="pref-item c-19uecn3">
-                <div class="pref-desc c-19uecn3">
-                  <h3 class="c-19uecn3">Skip intro automatically</h3>
-                  <p class="c-19uecn3">Automatically skip intro sequences when detected.</p>
+              <div class="pref-item">
+                <div class="pref-desc">
+                  <h3>Skip intro automatically</h3>
+                  <p>Automatically skip intro sequences when detected.</p>
                 </div>
-                <div class="pref-control c-19uecn3">
-                  <button type="button" @click="preferences.skipIntro = !preferences.skipIntro" :class="['toggle-switch c-19uecn3', { active: preferences.skipIntro }]" aria-label="Toggle Skip intro automatically">
-                    <span :class="['toggle-thumb c-19uecn3', { active: preferences.skipIntro }]"></span>
+                <div class="pref-control">
+                  <button type="button" @click="preferences.skipIntro = !preferences.skipIntro" :class="['toggle-switch', { active: preferences.skipIntro }]" aria-label="Toggle Skip intro automatically">
+                    <span :class="['toggle-thumb', { active: preferences.skipIntro }]"></span>
                   </button>
-                  <span class="toggle-label c-19uecn3">Skip intro automatically</span>
+                  <span class="toggle-label">Skip intro automatically</span>
                 </div>
               </div>
 
               <!-- Skip Outro Automatically -->
-              <div class="pref-item c-19uecn3">
-                <div class="pref-desc c-19uecn3">
-                  <h3 class="c-19uecn3">Skip outro automatically</h3>
-                  <p class="c-19uecn3">Automatically skip outro/ending sequences when detected.</p>
+              <div class="pref-item">
+                <div class="pref-desc">
+                  <h3>Skip outro automatically</h3>
+                  <p>Automatically skip outro/ending sequences when detected.</p>
                 </div>
-                <div class="pref-control c-19uecn3">
-                  <button type="button" @click="preferences.skipOutro = !preferences.skipOutro" :class="['toggle-switch c-19uecn3', { active: preferences.skipOutro }]" aria-label="Toggle Skip outro automatically">
-                    <span :class="['toggle-thumb c-19uecn3', { active: preferences.skipOutro }]"></span>
+                <div class="pref-control">
+                  <button type="button" @click="preferences.skipOutro = !preferences.skipOutro" :class="['toggle-switch', { active: preferences.skipOutro }]" aria-label="Toggle Skip outro automatically">
+                    <span :class="['toggle-thumb', { active: preferences.skipOutro }]"></span>
                   </button>
-                  <span class="toggle-label c-19uecn3">Skip outro automatically</span>
+                  <span class="toggle-label">Skip outro automatically</span>
                 </div>
               </div>
 
               <!-- Auto Next Episode -->
-              <div class="pref-item c-19uecn3">
-                <div class="pref-desc c-19uecn3">
-                  <h3 class="c-19uecn3">Auto next episode</h3>
-                  <p class="c-19uecn3">Automatically play the next episode when current one finishes.</p>
+              <div class="pref-item">
+                <div class="pref-desc">
+                  <h3>Auto next episode</h3>
+                  <p>Automatically play the next episode when current one finishes.</p>
                 </div>
-                <div class="pref-control c-19uecn3">
-                  <button type="button" @click="preferences.autoNext = !preferences.autoNext" :class="['toggle-switch c-19uecn3', { active: preferences.autoNext }]" aria-label="Toggle Auto next episode">
-                    <span :class="['toggle-thumb c-19uecn3', { active: preferences.autoNext }]"></span>
+                <div class="pref-control">
+                  <button type="button" @click="preferences.autoNext = !preferences.autoNext" :class="['toggle-switch', { active: preferences.autoNext }]" aria-label="Toggle Auto next episode">
+                    <span :class="['toggle-thumb', { active: preferences.autoNext }]"></span>
                   </button>
-                  <span class="toggle-label c-19uecn3">Auto next episode</span>
+                  <span class="toggle-label">Auto next episode</span>
                 </div>
               </div>
 
               <!-- Auto Play -->
-              <div class="pref-item c-19uecn3">
-                <div class="pref-desc c-19uecn3">
-                  <h3 class="c-19uecn3">Auto play</h3>
-                  <p class="c-19uecn3">Automatically start playing when you navigate to any episode or anime.</p>
+              <div class="pref-item">
+                <div class="pref-desc">
+                  <h3>Auto play</h3>
+                  <p>Automatically start playing when you navigate to any episode or anime.</p>
                 </div>
-                <div class="pref-control c-19uecn3">
-                  <button type="button" @click="preferences.autoPlay = !preferences.autoPlay" :class="['toggle-switch c-19uecn3', { active: preferences.autoPlay }]" aria-label="Toggle Auto play">
-                    <span :class="['toggle-thumb c-19uecn3', { active: preferences.autoPlay }]"></span>
+                <div class="pref-control">
+                  <button type="button" @click="preferences.autoPlay = !preferences.autoPlay" :class="['toggle-switch', { active: preferences.autoPlay }]" aria-label="Toggle Auto play">
+                    <span :class="['toggle-thumb', { active: preferences.autoPlay }]"></span>
                   </button>
-                  <span class="toggle-label c-19uecn3">Auto play</span>
+                  <span class="toggle-label">Auto play</span>
                 </div>
               </div>
 
               <!-- Sync Threshold -->
-              <div class="pref-item pref-full c-19uecn3" style="position: relative;">
-                <div class="pref-desc c-19uecn3">
-                  <h3 class="c-19uecn3">Sync threshold</h3>
-                  <p class="c-19uecn3">The watch percentage required to mark progress as watched in AniList.</p>
+              <div class="pref-item pref-full" style="position: relative;">
+                <div class="pref-desc">
+                  <h3>Sync threshold</h3>
+                  <p>The watch percentage required to mark progress as watched in AniList.</p>
                 </div>
-                <div class="sync-control c-19uecn3">
+                <div class="sync-control">
                   <input
                     type="range" min="50" max="100" step="5"
                     v-model.number="preferences.syncThreshold"
-                    class="sync-slider c-19uecn3"
-                    :style="{ background: `linear-gradient(to right, var(--primary) ${(preferences.syncThreshold - 50) * 2}%, rgba(255,255,255,0.1) ${(preferences.syncThreshold - 50) * 2}%)` }"
+                    class="sync-slider"
+                    :style="{ background: `linear-gradient(to right, var(--primary) ${(preferences.syncThreshold - 50) * 2}%, var(--border) ${(preferences.syncThreshold - 50) * 2}%)` }"
                   >
-                  <span class="sync-value c-19uecn3">{{ preferences.syncThreshold }}%</span>
+                  <span class="sync-value">{{ preferences.syncThreshold }}%</span>
                 </div>
               </div>
             </div>
@@ -505,21 +556,20 @@ watch(activeTab, async () => {
         <!-- SECTION: SYNC -->
         <section
           id="section-sync"
-          class="settings-section c-19uecn3"
+          class="settings-section"
           :style="{ transform: `translateY(${sectionOffset('sync') * 100}%)` }"
           :class="{ 'is-active': activeTab === 'sync' }"
           :aria-hidden="activeTab !== 'sync'"
           :inert="activeTab !== 'sync'"
         >
-          <div class="section-inner c-19uecn3">
-            <h2 class="section-heading c-19uecn3">Sync</h2>
-            
-            <div class="sync-grid animate-fade-in-up c-19uecn3" style="animation-delay: 150ms;">
+          <div class="section-inner">
+            <h2 class="section-heading">Sync &amp; Account</h2>
+
+            <div class="sync-grid animate-fade-in-up" style="animation-delay: 150ms;">
               <!-- Kuroto Account + Free Profile Studio -->
-              <div :class="['anilist-integrator c-19uecn3', { 'is-connected': localLoggedIn }]">
-                <div class="integrator-mesh c-19uecn3"></div>
-                <div class="integrator-header c-19uecn3">
-                  <div class="integrator-hero c-19uecn3">
+              <div :class="['anilist-integrator', { 'is-connected': localLoggedIn }]">
+                <div class="integrator-header">
+                  <div class="integrator-hero">
                     <AvatarWithDecoration
                       :src="effectiveAvatar"
                       :alt="effectiveName"
@@ -527,76 +577,61 @@ watch(activeTab, async () => {
                       :status="profile.status"
                       size-class="size-14"
                     />
-                    <div class="integrator-title c-19uecn3">
-                      <h3 class="c-19uecn3">{{ localLoggedIn ? effectiveName : 'Kuroto Account & Profile' }}</h3>
-                      <p class="anilist-stats-text c-19uecn3">
+                    <div class="integrator-title">
+                      <h3>{{ localLoggedIn ? effectiveName : 'Kuroto Account & Profile' }}</h3>
+                      <p class="anilist-stats-text">
                         {{ localLoggedIn ? 'Signed in · Saved in Vercel cloud storage & cache' : 'Customize Discord-style profile free or sign in to sync' }}
                       </p>
                     </div>
                   </div>
-                  <div class="integrator-actions c-19uecn3" style="display: flex; gap: 8px; flex-wrap: wrap;">
-                    <NuxtLink to="/profile" class="btn-primary c-19uecn3">Customize Profile</NuxtLink>
-                    <button v-if="localLoggedIn" @click="logout" class="btn-ghost-danger c-19uecn3">Sign Out</button>
-                    <button v-else @click="openLoginModal()" class="btn-primary c-19uecn3">Sign In / Register</button>
+                  <div class="integrator-actions" style="display: flex; gap: 8px; flex-wrap: wrap;">
+                    <NuxtLink to="/profile" class="btn-primary">Customize Profile</NuxtLink>
+                    <button v-if="localLoggedIn" @click="logout" class="btn-ghost-danger">Sign Out</button>
+                    <button v-else @click="openLoginModal()" class="btn-primary">Sign In / Register</button>
                   </div>
                 </div>
               </div>
 
               <!-- AniList Sync Integration Panel -->
-              <div :class="['anilist-integrator c-19uecn3', { 'is-connected': aniListConnected }]">
-                <div class="integrator-mesh c-19uecn3"></div>
-                <div class="integrator-header c-19uecn3">
-                  <div class="integrator-hero c-19uecn3">
-                    
+              <div :class="['anilist-integrator', { 'is-connected': aniListConnected }]">
+                <div class="integrator-header">
+                  <div class="integrator-hero">
                     <template v-if="aniListConnected">
-                      <div class="integrator-avatar-wrapper c-19uecn3">
-                        <img class="integrator-avatar c-19uecn3" :src="aniListUser.avatar || '/avatar-fallback.svg'" :alt="aniListUser.name">
-                        <div class="integrator-pulse-ring c-19uecn3"></div>
-                        <div class="integrator-badge c-19uecn3">
-                          <svg viewBox="0 0 24 24" fill="currentColor" class="anilist-check c-19uecn3">
+                      <div class="integrator-avatar-wrapper">
+                        <img class="integrator-avatar" :src="aniListUser.avatar || '/avatar-fallback.svg'" :alt="aniListUser.name">
+                        <div class="integrator-pulse-ring"></div>
+                        <div class="integrator-badge">
+                          <svg viewBox="0 0 24 24" fill="currentColor" class="anilist-check">
                             <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"></path>
                           </svg>
                         </div>
                       </div>
-                      <div class="integrator-title c-19uecn3">
-                        <h3 class="c-19uecn3">{{ aniListUser.name }}</h3>
-                        <p class="anilist-stats-text c-19uecn3">
-                          <span style="color: #fff; font-weight: 700;">{{ aniListUser.animeCount }}</span> Anime 
-                          <span style="opacity: 0.3; margin: 0 4px;">•</span> 
-                          <span style="color: #fff; font-weight: 700;">{{ aniListUser.episodeCount }}</span> Eps
+                      <div class="integrator-title">
+                        <h3>{{ aniListUser.name }}</h3>
+                        <p class="anilist-stats-text">
+                          <span class="font-bold text-[var(--foreground)]">{{ aniListUser.animeCount }}</span> Anime
+                          <span class="mx-1 opacity-40">•</span>
+                          <span class="font-bold text-[var(--foreground)]">{{ aniListUser.episodeCount }}</span> Eps
                         </p>
                       </div>
                     </template>
-                    
+
                     <template v-else>
-                      <div class="integrator-logo-wrapper c-19uecn3">
-                        <img src="/anilist.svg" alt="AniList" class="integrator-logo-img c-19uecn3">
+                      <div class="integrator-logo-wrapper">
+                        <img src="/anilist.svg" alt="AniList" class="integrator-logo-img">
                       </div>
-                      <div class="integrator-title c-19uecn3">
-                        <h3 class="c-19uecn3">AniList Sync</h3>
-                        <p class="anilist-stats-text c-19uecn3" style="opacity: 0.5; font-size: 13px;">Optional — local tracking enabled by default</p>
+                      <div class="integrator-title">
+                        <h3>AniList Sync</h3>
+                        <p class="anilist-stats-text" style="font-size: 13px;">Optional — local tracking enabled by default</p>
                       </div>
                     </template>
-                    
                   </div>
-                  
-                  <div class="integrator-actions c-19uecn3">
-                    <button 
-                      v-if="aniListConnected" 
-                      @click="disconnectAniList" 
-                      class="btn-ghost-danger c-19uecn3" 
-                      title="Disconnect AniList"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;" class="lucide-icon lucide lucide-unlink"><path d="m18.84 12.25 1.72-1.71h-.02a5.004 5.004 0 0 0-.12-7.07 5.006 5.006 0 0 0-6.95 0l-1.72 1.71"></path><path d="m5.17 11.75-1.71 1.71a5.004 5.004 0 0 0 .12 7.07 5.006 5.006 0 0 0 6.95 0l1.71-1.71"></path><line x1="8" x2="8" y1="2" y2="5"></line><line x1="2" x2="5" y1="8" y2="8"></line><line x1="16" x2="16" y1="19" y2="22"></line><line x1="19" x2="22" y1="16" y2="16"></line></svg>
+
+                  <div class="integrator-actions">
+                    <button v-if="aniListConnected" @click="disconnectAniList" class="btn-ghost-danger" title="Disconnect AniList">
                       Disconnect
                     </button>
-                    <button 
-                      v-else 
-                      @click="connectAniList" 
-                      class="btn-primary c-19uecn3" 
-                      title="Connect AniList"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;" class="lucide-icon lucide lucide-link"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                    <button v-else @click="connectAniList" class="btn-primary" title="Connect AniList">
                       Connect
                     </button>
                   </div>
@@ -604,117 +639,114 @@ watch(activeTab, async () => {
               </div>
 
               <!-- Alternate Mirrors (Vercel & Cloudflare Workers) -->
-              <div class="sync-info-card c-19uecn3">
-                <h4 class="c-19uecn3">Website Mirrors &amp; Alternate Link</h4>
-                <p class="c-19uecn3" style="margin-bottom: 14px;">Access Kuroto on either Vercel or the Cloudflare Workers alternate link. Your Kuroto account and settings stay synced across both.</p>
-                <div class="flex flex-col gap-3 c-19uecn3">
-                  <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-black/50 px-3.5 py-2.5 c-19uecn3">
-                    <div class="min-w-0 c-19uecn3">
-                      <div class="text-xs font-bold uppercase tracking-wider text-zinc-400 c-19uecn3">Primary (Vercel)</div>
-                      <a :href="primarySiteUrl" target="_blank" rel="noopener noreferrer" class="truncate text-sm font-medium text-white hover:text-primary c-19uecn3">{{ primarySiteUrl }}</a>
+              <div class="sync-info-card">
+                <h4>Website Mirrors &amp; Alternate Link</h4>
+                <p style="margin-bottom: 14px;">Access Kuroto on either Vercel or the Cloudflare Workers alternate link. Your Kuroto account and settings stay synced across both.</p>
+                <div class="flex flex-col gap-3">
+                  <div class="apple-inset flex flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-3">
+                    <div class="min-w-0">
+                      <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Primary (Vercel)</div>
+                      <a :href="primarySiteUrl" target="_blank" rel="noopener noreferrer" class="truncate text-sm font-medium text-[var(--foreground)] hover:text-primary">{{ primarySiteUrl }}</a>
                     </div>
-                    <button type="button" @click="copyMirrorUrl(primarySiteUrl, 'vercel')" class="btn-primary c-19uecn3">
+                    <button type="button" @click="copyMirrorUrl(primarySiteUrl, 'vercel')" class="btn-primary">
                       {{ copiedTarget === 'vercel' ? 'Copied!' : 'Copy Link' }}
                     </button>
                   </div>
-                  <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3.5 py-2.5 c-19uecn3">
-                    <div class="min-w-0 c-19uecn3">
-                      <div class="text-xs font-bold uppercase tracking-wider text-primary c-19uecn3">Alternate Mirror (Cloudflare)</div>
-                      <a :href="cloudflareMirrorUrl" target="_blank" rel="noopener noreferrer" class="truncate text-sm font-medium text-white hover:text-primary c-19uecn3">{{ cloudflareMirrorUrl }}</a>
+                  <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-primary/30 bg-primary/10 px-4 py-3">
+                    <div class="min-w-0">
+                      <div class="text-[11px] font-bold uppercase tracking-wider text-primary">Alternate Mirror (Cloudflare)</div>
+                      <a :href="cloudflareMirrorUrl" target="_blank" rel="noopener noreferrer" class="truncate text-sm font-medium text-[var(--foreground)] hover:text-primary">{{ cloudflareMirrorUrl }}</a>
                     </div>
-                    <div class="flex items-center gap-2 c-19uecn3">
-                      <button type="button" @click="copyMirrorUrl(cloudflareMirrorUrl, 'cf')" class="btn-primary c-19uecn3">
+                    <div class="flex items-center gap-2">
+                      <button type="button" @click="copyMirrorUrl(cloudflareMirrorUrl, 'cf')" class="btn-primary">
                         {{ copiedTarget === 'cf' ? 'Copied!' : 'Copy Cloudflare Link' }}
                       </button>
                     </div>
                   </div>
                 </div>
               </div>
-              
+
               <!-- Core Explanatory Panel Details -->
-              <div class="sync-info-card c-19uecn3">
-                <h4 class="c-19uecn3">About Sync</h4>
-                <p class="c-19uecn3">Your watch and reading progress, watchlist, and player preferences save in your browser automatically, sync cleanly with a Kuroto username &amp; password account on Vercel, or optionally connect with AniList.</p>
-                <div class="sync-features c-19uecn3">
-                  <div class="sync-feature c-19uecn3">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px;" class="lucide-icon lucide lucide-refresh-cw"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
-                    <span class="c-19uecn3">Cross-episode &amp; cross-anime preference persistence</span>
+              <div class="sync-info-card">
+                <h4>About Sync</h4>
+                <p>Your watch and reading progress, watchlist, and player preferences save in your browser automatically, sync cleanly with a Kuroto username &amp; password account on Vercel, or optionally connect with AniList.</p>
+                <div class="sync-features">
+                  <div class="sync-feature">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
+                    <span>Cross-episode &amp; cross-anime preference persistence</span>
                   </div>
-                  <div class="sync-feature c-19uecn3">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 14px; height: 14px;" class="lucide-icon lucide lucide-refresh-cw"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
-                    <span class="c-19uecn3">Vercel Blob &amp; Cache account backup + Cloudflare Mirror</span>
+                  <div class="sync-feature">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
+                    <span>Vercel Blob &amp; Cache account backup + Cloudflare Mirror</span>
                   </div>
                 </div>
               </div>
 
               <!-- Backup Options -->
-              <div class="sync-info-card c-19uecn3" style="padding-bottom: 24px; margin-bottom: 24px;">
-                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;" class="c-19uecn3">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-icon lucide lucide-save text-primary" style="width: 20px; height: 20px;"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"></path><path d="M7 3v4a1 1 0 0 0 1 1h7"></path></svg>
-                  <h4 style="margin: 0; font-size: 16px;" class="c-19uecn3">Data Management</h4>
+              <div class="sync-info-card" style="padding-bottom: 24px; margin-bottom: 24px;">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-primary"><path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7"></path><path d="M7 3v4a1 1 0 0 0 1 1h7"></path></svg>
+                  <h4 style="margin: 0; font-size: 16px;">Data Management</h4>
                 </div>
-                <p class="data-col-desc c-19uecn3" style="margin-bottom: 24px;">Export your watchlist for backup or migrate your data by importing it into Kuroto.</p>
-                
-                <div class="format-cards-grid animate-fade-in c-19uecn3">
+                <p class="data-col-desc" style="margin-bottom: 24px;">Export your watchlist for backup or migrate your data by importing it into Kuroto.</p>
+
+                <div class="format-cards-grid animate-fade-in">
                   <!-- Native JSON Layout -->
-                  <div class="format-card c-19uecn3">
-                    <div class="fc-header c-19uecn3">
-                      <div class="fc-icon c-19uecn3">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 18px; height: 18px;" class="lucide-icon lucide lucide-file-text"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
+                  <div class="format-card">
+                    <div class="fc-header">
+                      <div class="fc-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
                       </div>
-                      <div class="fc-info c-19uecn3">
-                        <div class="fc-title c-19uecn3">JSON (Kuroto)</div>
-                        <div class="fc-desc c-19uecn3">Native format with full profile data.</div>
+                      <div class="fc-info">
+                        <div class="fc-title">JSON (Kuroto)</div>
+                        <div class="fc-desc">Native format with full profile data.</div>
                       </div>
                     </div>
-                    <div class="relative flex w-full rounded-lg bg-white/[0.04] p-1 c-19uecn3" style="margin: 4px 0 8px;">
-                      <div class="absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-md bg-white/10 transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] c-19uecn3" :style="{ left: syncFormats.json.mode === 'export' ? '4px' : 'calc(50%)' }"></div>
-                      <button @click="toggleFormatMode('json', 'export')" :class="['relative flex flex-1 items-center justify-center gap-2 rounded-md py-1.5 text-xs font-semibold c-19uecn3', syncFormats.json.mode === 'export' ? 'text-white' : 'text-gray-500 hover:text-gray-400']">Export</button>
-                      <button @click="toggleFormatMode('json', 'import')" :class="['relative flex flex-1 items-center justify-center gap-2 rounded-md py-1.5 text-xs font-semibold c-19uecn3', syncFormats.json.mode === 'import' ? 'text-white' : 'text-gray-500 hover:text-gray-400']">Import</button>
+                    <div class="apple-segmented my-2 w-full">
+                      <button @click="toggleFormatMode('json', 'export')" :class="['apple-segment flex-1', { 'is-active': syncFormats.json.mode === 'export' }]">Export</button>
+                      <button @click="toggleFormatMode('json', 'import')" :class="['apple-segment flex-1', { 'is-active': syncFormats.json.mode === 'import' }]">Import</button>
                     </div>
-                    <button @click="handleSyncAction('json')" class="btn-primary c-19uecn3" style="width: 100%; justify-content: center;">
+                    <button @click="handleSyncAction('json')" class="btn-primary" style="width: 100%; justify-content: center;">
                       {{ syncFormats.json.mode === 'export' ? 'Download' : 'Upload' }}
                     </button>
                   </div>
 
                   <!-- MAL XML Schema Layout -->
-                  <div class="format-card c-19uecn3">
-                    <div class="fc-header c-19uecn3">
-                      <div class="fc-icon c-19uecn3">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 18px; height: 18px;" class="lucide-icon lucide lucide-file-text"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
+                  <div class="format-card">
+                    <div class="fc-header">
+                      <div class="fc-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
                       </div>
-                      <div class="fc-info c-19uecn3">
-                        <div class="fc-title c-19uecn3">XML (MyAnimeList)</div>
-                        <div class="fc-desc c-19uecn3">Standard schema for tracker compatibility.</div>
+                      <div class="fc-info">
+                        <div class="fc-title">XML (MyAnimeList)</div>
+                        <div class="fc-desc">Standard schema for tracker compatibility.</div>
                       </div>
                     </div>
-                    <div class="relative flex w-full rounded-lg bg-white/[0.04] p-1 c-19uecn3" style="margin: 4px 0 8px;">
-                      <div class="absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-md bg-white/10 transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] c-19uecn3" :style="{ left: syncFormats.xml.mode === 'export' ? '4px' : 'calc(50%)' }"></div>
-                      <button @click="toggleFormatMode('xml', 'export')" :class="['relative flex flex-1 items-center justify-center gap-2 rounded-md py-1.5 text-xs font-semibold c-19uecn3', syncFormats.xml.mode === 'export' ? 'text-white' : 'text-gray-500 hover:text-gray-400']">Export</button>
-                      <button @click="toggleFormatMode('xml', 'import')" :class="['relative flex flex-1 items-center justify-center gap-2 rounded-md py-1.5 text-xs font-semibold c-19uecn3', syncFormats.xml.mode === 'import' ? 'text-white' : 'text-gray-500 hover:text-gray-400']">Import</button>
+                    <div class="apple-segmented my-2 w-full">
+                      <button @click="toggleFormatMode('xml', 'export')" :class="['apple-segment flex-1', { 'is-active': syncFormats.xml.mode === 'export' }]">Export</button>
+                      <button @click="toggleFormatMode('xml', 'import')" :class="['apple-segment flex-1', { 'is-active': syncFormats.xml.mode === 'import' }]">Import</button>
                     </div>
-                    <button @click="handleSyncAction('xml')" class="btn-primary c-19uecn3" style="width: 100%; justify-content: center;">
+                    <button @click="handleSyncAction('xml')" class="btn-primary" style="width: 100%; justify-content: center;">
                       {{ syncFormats.xml.mode === 'export' ? 'Download' : 'Upload' }}
                     </button>
                   </div>
 
                   <!-- Plain TXT Layout -->
-                  <div class="format-card c-19uecn3">
-                    <div class="fc-header c-19uecn3">
-                      <div class="fc-icon c-19uecn3">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 18px; height: 18px;" class="lucide-icon lucide lucide-file-text"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
+                  <div class="format-card">
+                    <div class="fc-header">
+                      <div class="fc-icon">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></svg>
                       </div>
-                      <div class="fc-info c-19uecn3">
-                        <div class="fc-title c-19uecn3">Plain Text</div>
-                        <div class="fc-desc c-19uecn3">Simple list format for Kuroto.</div>
+                      <div class="fc-info">
+                        <div class="fc-title">Plain Text</div>
+                        <div class="fc-desc">Simple list format for Kuroto.</div>
                       </div>
                     </div>
-                    <div class="relative flex w-full rounded-lg bg-white/[0.04] p-1 c-19uecn3" style="margin: 4px 0 8px;">
-                      <div class="absolute top-1 bottom-1 w-[calc(50%-4px)] rounded-md bg-white/10 transition-all duration-300 ease-[cubic-bezier(0.4,0,0.2,1)] c-19uecn3" :style="{ left: syncFormats.txt.mode === 'export' ? '4px' : 'calc(50%)' }"></div>
-                      <button @click="toggleFormatMode('txt', 'export')" :class="['relative flex flex-1 items-center justify-center gap-2 rounded-md py-1.5 text-xs font-semibold c-19uecn3', syncFormats.txt.mode === 'export' ? 'text-white' : 'text-gray-500 hover:text-gray-400']">Export</button>
-                      <button @click="toggleFormatMode('txt', 'import')" :class="['relative flex flex-1 items-center justify-center gap-2 rounded-md py-1.5 text-xs font-semibold c-19uecn3', syncFormats.txt.mode === 'import' ? 'text-white' : 'text-gray-500 hover:text-gray-400']">Import</button>
+                    <div class="apple-segmented my-2 w-full">
+                      <button @click="toggleFormatMode('txt', 'export')" :class="['apple-segment flex-1', { 'is-active': syncFormats.txt.mode === 'export' }]">Export</button>
+                      <button @click="toggleFormatMode('txt', 'import')" :class="['apple-segment flex-1', { 'is-active': syncFormats.txt.mode === 'import' }]">Import</button>
                     </div>
-                    <button @click="handleSyncAction('txt')" class="btn-primary c-19uecn3" style="width: 100%; justify-content: center;">
+                    <button @click="handleSyncAction('txt')" class="btn-primary" style="width: 100%; justify-content: center;">
                       {{ syncFormats.txt.mode === 'export' ? 'Download' : 'Upload' }}
                     </button>
                   </div>
@@ -733,40 +765,30 @@ watch(activeTab, async () => {
 <style scoped>
 .toggle-switch {
   display: inline-flex;
-  width: 36px;
-  height: 20px;
-  background: rgba(255, 255, 255, 0.1);
+  width: 44px;
+  height: 26px;
+  background: var(--apple-fill-hover, rgba(120, 120, 128, 0.25));
+  border: 1px solid var(--border);
   border-radius: 999px;
   position: relative;
   align-items: center;
   padding: 2px;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.22s ease, border-color 0.22s ease;
 }
 .toggle-switch.active {
-  background: var(--primary, #ef4444);
+  background: var(--primary, #dc2626);
+  border-color: var(--primary, #dc2626);
 }
 .toggle-thumb {
-  width: 16px;
-  height: 16px;
-  background: white;
+  width: 20px;
+  height: 20px;
+  background: #ffffff;
   border-radius: 50%;
-  transition: transform 0.2s ease;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.24);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .toggle-thumb.active {
-  transform: translateX(16px);
-}
-.capitalize {
-  text-transform: capitalize;
-}
-.h1,h2,h3,h4,h5,h6 {
-  color: #ffffff !important;
-}
-.h1 {
-  color: #ffffff !important;
-}
-.opacity-20 {
-  opacity: 0.2;
-  pointer-events: none;
+  transform: translateX(18px);
 }
 .status-dot {
   display: inline-block;
@@ -794,32 +816,32 @@ watch(activeTab, async () => {
 .sync-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  background: var(--primary, #ef4444);
+  background: #ffffff;
+  border: 2px solid var(--primary, #dc2626);
   cursor: pointer;
-  box-shadow: 0 0 0 3px rgba(var(--primary-rgb, 239, 68, 68), 0.25);
-  transition: box-shadow 0.15s ease;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 .sync-slider::-moz-range-thumb {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
-  background: var(--primary, #ef4444);
+  background: #ffffff;
+  border: 2px solid var(--primary, #dc2626);
   cursor: pointer;
-  border: none;
 }
 .sync-value {
   min-width: 38px;
   text-align: right;
   font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--primary, #ef4444);
+  font-weight: 700;
+  color: var(--primary, #dc2626);
 }
 .toggle-label {
   margin-left: 10px;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--muted-foreground);
   font-size: 12px;
   font-weight: 600;
 }
@@ -834,14 +856,14 @@ watch(activeTab, async () => {
   transform: translateY(-50%);
 }
 .scroll-dot {
-  width: 3px;
+  width: 4px;
   height: 14px;
   border: 0;
   border-radius: 999px;
-  background: rgba(255,255,255,.28);
+  background: var(--border);
   transition: transform .2s, background .2s, height .2s;
 }
-.scroll-dot.active { background: var(--primary, #ef4444); height: 20px; transform: scaleX(1.3); }
+.scroll-dot.active { background: var(--primary, #dc2626); height: 22px; transform: scaleX(1.2); }
 
 .settings-pages {
   position: relative;
