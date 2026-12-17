@@ -12,12 +12,14 @@ const { user, loggedIn, anilistConnected, openLoginModal, logout, init } = useAu
 const { profile, effectiveName, effectiveAvatar } = useProfile()
 const { fetchNotifications } = useAniListClient()
 const restatusUrl = useRuntimeConfig().public.restatusUrl || 'https://github.com/mrcuriousmind3-web/Kuroto'
+const router = useRouter()
 
 const isMenuOpen = ref(false)
 const isProfileOpen = ref(false)
 const isNotificationOpen = ref(false)
 const scrollRatio = ref(0)
 const isSearchOpen = ref(false)
+const rollingRandom = ref(false)
 
 const navigationMenuRef = ref(null)
 const profileMenuRef = ref(null)
@@ -48,6 +50,27 @@ const handleClickOutside = (event) => {
 
 const handleSignOut = async () => {
   await logout()
+  isProfileOpen.value = false
+}
+
+const goToRandomAnime = async () => {
+  if (rollingRandom.value) return
+  rollingRandom.value = true
+  try {
+    const res = await $fetch('/api/random')
+    if (res?.id) {
+      router.push(`/anime/${res.id}`)
+    }
+  } catch {} finally {
+    rollingRandom.value = false
+  }
+}
+
+const openPowerTools = () => {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('kuroto:open-shortcuts'))
+  }
+  isMenuOpen.value = false
   isProfileOpen.value = false
 }
 
@@ -196,6 +219,11 @@ onUnmounted(() => {
                 <span class="hud-menu-label c-ow202j">Profile Studio</span>
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-icon lucide lucide-chevron-right hud-menu-chev size-3.5"><path d="m9 18 6-6-6-6"></path></svg>
               </NuxtLink>
+              <button type="button" class="hud-menu-item c-ow202j w-full text-left" @click="openPowerTools">
+                <span class="hud-menu-icon c-ow202j">⌨️</span>
+                <span class="hud-menu-label c-ow202j">Shortcuts &amp; Backup (?)</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-icon lucide lucide-chevron-right hud-menu-chev size-3.5"><path d="m9 18 6-6-6-6"></path></svg>
+              </button>
               <NuxtLink to="/watchlist" active-class="is-active" class="hud-menu-item c-ow202j">
                 <span class="hud-menu-icon c-ow202j">
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-icon lucide lucide-book-marked size-4"><path d="M10 2v8l3-3 3 3V2"></path><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"></path></svg>
@@ -255,7 +283,7 @@ onUnmounted(() => {
 
         <button
           @click="isSearchOpen = true"
-          class="hidden min-w-[260px] items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-left text-gray-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl transition-all duration-300 hover:border-primary/50 hover:bg-white/[0.1] hover:text-white sm:flex xl:min-w-[320px] c-ow202j"
+          class="hidden min-w-[240px] items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-left text-gray-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl transition-all duration-300 hover:border-primary/50 hover:bg-white/[0.1] hover:text-white sm:flex xl:min-w-[300px] c-ow202j"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-icon lucide lucide-search size-5 text-gray-400 transition-colors group-hover:text-primary"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
           <span class="text-base font-medium c-ow202j">Search anime...</span>
@@ -266,13 +294,24 @@ onUnmounted(() => {
         </button>
       </div>
 
-      <div class="flex items-center gap-2 c-ow202j">
+      <div class="flex items-center gap-1.5 sm:gap-2 c-ow202j">
         <button
           @click="isSearchOpen = true"
           class="group p-2 text-gray-400 transition-colors duration-300 hover:text-primary sm:hidden c-ow202j"
           aria-label="Search"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-icon lucide lucide-search size-5 transition-transform duration-300 group-hover:scale-110"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
+        </button>
+
+        <button
+          type="button"
+          :disabled="rollingRandom"
+          class="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-bold text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-xl transition-all hover:border-red-500/50 hover:bg-red-600/20 hover:text-white disabled:opacity-60"
+          title="Random Anime Roulette"
+          @click="goToRandomAnime"
+        >
+          <span>🎲</span>
+          <span class="hidden md:inline">{{ rollingRandom ? 'Rolling...' : 'Random' }}</span>
         </button>
 
         <NuxtLink
@@ -283,6 +322,15 @@ onUnmounted(() => {
           <span>💬</span>
           <span class="hidden sm:inline">Chat</span>
         </NuxtLink>
+
+        <button
+          type="button"
+          class="hidden items-center justify-center rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1.5 text-xs font-extrabold text-zinc-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl transition-all hover:border-red-500/50 hover:text-white md:inline-flex"
+          title="Power Tools & Keyboard Shortcuts (?)"
+          @click="openPowerTools"
+        >
+          ?
+        </button>
 
         <template v-if="loggedIn && user">
           <div v-if="anilistConnected" ref="notificationMenuRef" class="relative mr-1 flex items-center c-ow202j">
@@ -381,6 +429,10 @@ onUnmounted(() => {
                     <span>Customize Profile</span>
                     <span class="rounded bg-primary/20 px-1.5 py-0.5 text-[10px] font-bold uppercase">Free</span>
                   </NuxtLink>
+                  <button type="button" class="group flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm text-gray-300 transition-all duration-200 hover:bg-primary/10 hover:text-primary c-ow202j" @click="openPowerTools">
+                    <span>Shortcuts &amp; Backup</span>
+                    <kbd class="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-mono">?</kbd>
+                  </button>
                   <NuxtLink to="/settings" active-class="is-active" class="group flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-gray-300 transition-all duration-200 hover:bg-primary/10 hover:text-primary c-ow202j">
                     Settings
                   </NuxtLink>
