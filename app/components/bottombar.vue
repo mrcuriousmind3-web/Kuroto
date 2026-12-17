@@ -20,11 +20,8 @@
             <circle cx="11" cy="11" r="8"></circle>
           </svg>
 
-          <svg v-if="item.id === 'schedule'" aria-hidden="true" class="lucide-icon lucide lucide-calendar size-5" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
-            <path d="M8 2v4"></path>
-            <path d="M16 2v4"></path>
-            <rect height="18" rx="2" width="18" x="3" y="4"></rect>
-            <path d="M3 10h18"></path>
+          <svg v-if="item.id === 'chat'" aria-hidden="true" class="lucide-icon lucide lucide-message-circle size-5" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
+            <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path>
           </svg>
 
           <svg v-if="item.id === 'manga'" aria-hidden="true" class="lucide-icon lucide lucide-library-big size-5" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
@@ -67,7 +64,7 @@ const router = useRouter()
 const navItems = computed(() => [
   { id: 'home', label: 'Home', path: '/home', badge: null },
   { id: 'search', label: 'Search', path: '/search', badge: null },
-  { id: 'schedule', label: 'Schedule', path: '/schedule', badge: null },
+  { id: 'chat', label: 'Chat', path: '/chat', badge: null },
   { id: 'manga', label: 'Manga', path: '/manga', badge: props.mangaBadgeCount || null },
   { id: 'settings', label: 'Settings', path: '/settings', badge: null }
 ])
