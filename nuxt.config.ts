@@ -32,23 +32,30 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      htmlAttrs: { class: 'dark' },
-      title: 'Kuroto — Stream Anime Free Online',
+      htmlAttrs: { class: 'dark', lang: 'en' },
+      title: 'Kuroto — Ad-Free HD Anime Streaming & Manga Reader',
       titleTemplate: '%s | Kuroto',
       meta: [
         { name: 'theme-color', content: '#dc2626' },
-        { name: 'description', content: 'Watch free anime and read manga online in HD on Kuroto — crimson & black interface, zero ads, built-in streaming APIs.' },
+        { name: 'application-name', content: 'Kuroto' },
+        { name: 'apple-mobile-web-app-capable', content: 'yes' },
+        { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
+        { name: 'keywords', content: 'kuroto, watch anime free, ad-free anime streaming, anime sub dub, read manga online, anilist sync, android tv anime app' },
+        { name: 'description', content: 'Watch free HD anime (Sub & Dub) and read manga online on Kuroto with zero ads, Liquid Crimson Glass UI, Discord-style profiles & live chat, Android & Android TV apps.' },
         { property: 'og:site_name', content: 'Kuroto' },
         { property: 'og:type', content: 'website' },
-        { property: 'og:title', content: 'Kuroto — Stream Anime Free Online' },
-        { property: 'og:description', content: 'Watch free anime and read manga online in HD on Kuroto — crimson & black interface, zero ads, built-in streaming APIs.' },
+        { property: 'og:url', content: 'https://kuroto.vercel.app' },
+        { property: 'og:title', content: 'Kuroto — Ad-Free HD Anime Streaming & Manga Reader' },
+        { property: 'og:description', content: 'Watch free HD anime (Sub & Dub) and read manga online on Kuroto with zero ads, Liquid Crimson Glass UI, Discord-style profiles & live chat.' },
         { property: 'og:image', content: '/og.svg' },
         { name: 'twitter:card', content: 'summary_large_image' },
+        { name: 'twitter:title', content: 'Kuroto — Ad-Free HD Anime & Manga' },
         { name: 'twitter:image', content: '/og.svg' }
       ],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
-        { rel: 'apple-touch-icon', href: '/favicon.svg' }
+        { rel: 'apple-touch-icon', href: '/favicon.svg' },
+        { rel: 'manifest', href: '/manifest.webmanifest' }
       ]
     }
   },
