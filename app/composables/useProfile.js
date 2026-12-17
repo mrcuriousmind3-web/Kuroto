@@ -86,7 +86,9 @@ export const PROFILE_THEMES = [
   { id: 'cyber-pulse', name: 'Cyber Pulse', primary: '#06b6d4', accent: '#0f172a' },
   { id: 'midnight-gold', name: 'Midnight Gold', primary: '#f59e0b', accent: '#1c1917' },
   { id: 'abyssal-violet', name: 'Abyssal Violet', primary: '#8b5cf6', accent: '#09090b' },
-  { id: 'emerald-shikai', name: 'Emerald Blade', primary: '#10b981', accent: '#064e3b' }
+  { id: 'emerald-shikai', name: 'Emerald Blade', primary: '#10b981', accent: '#064e3b' },
+  { id: 'soul-society', name: 'Soul Society', primary: '#38bdf8', accent: '#0f172a' },
+  { id: 'crimson-akatsuki', name: 'Crimson Cloud', primary: '#ef4444', accent: '#09090b' }
 ]
 
 export const PRESET_BANNERS = [
@@ -161,6 +163,12 @@ export const PROFILE_BADGES = [
   { id: 'manga-reader', label: 'Manga Archivist', icon: '📖', color: '#38bdf8', tier: 'free' },
   { id: 'binge-master', label: 'Binge Master', icon: '⚡', color: '#a855f7', tier: 'free' },
   { id: 'night-owl', label: 'Late Night Watcher', icon: '🌙', color: '#6366f1', tier: 'free' },
+  { id: 'sub-purist', label: 'Sub Purist', icon: '🇯🇵', color: '#f43f5e', tier: 'free' },
+  { id: 'dub-enjoyer', label: 'Dub Enjoyer', icon: '🎧', color: '#14b8a6', tier: 'free' },
+  { id: 'never-skip-op', label: 'Never Skip OP', icon: '🎵', color: '#eab308', tier: 'free' },
+  { id: 'shonen-spirit', label: 'Shonen Spirit', icon: '🔥', color: '#ef4444', tier: 'free' },
+  { id: 'isekai-traveler', label: 'Isekai Traveler', icon: '🌀', color: '#8b5cf6', tier: 'free' },
+  { id: 'waifu-collector', label: 'Waifu Collector', icon: '💖', color: '#ec4899', tier: 'free' },
   { id: 'cloud-synced', label: 'Cloud Verified', icon: '☁', color: '#10b981', tier: 'free' },
   { id: 'zero-ads', label: 'Ad-Free Purist', icon: '🛡', color: '#dc2626', tier: 'free' },
   { id: 'kuroto-dev', label: 'Fellow Developer', icon: '💻', color: '#22d3ee', tier: 'dev' },
