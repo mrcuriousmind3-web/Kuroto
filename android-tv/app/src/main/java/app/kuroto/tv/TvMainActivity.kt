@@ -8,8 +8,11 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.Message
+import android.os.SystemClock
 import android.view.Gravity
+import android.view.InputDevice
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -38,6 +41,8 @@ class TvMainActivity : AppCompatActivity() {
     private lateinit var loadingBar: ProgressBar
     private lateinit var offlineOverlay: LinearLayout
     private lateinit var mirrorBtn: Button
+    private lateinit var mouseBtn: Button
+    private lateinit var mouseCursor: View
     private lateinit var fullscreenContainer: FrameLayout
     private var customView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
@@ -48,6 +53,39 @@ class TvMainActivity : AppCompatActivity() {
 
     private val dockHandler = Handler(Looper.getMainLooper())
     private val hideDockRunnable = Runnable { tvDock.visibility = View.GONE }
+
+    // Virtual Air-Mouse state (60fps smooth cursor for TV remote)
+    private var mouseModeEnabled = false
+    private var cursorX = 640f
+    private var cursorY = 360f
+    private var moveDx = 0f
+    private var moveDy = 0f
+    private var moveHoldFrames = 0
+    private val mouseHandler = Handler(Looper.getMainLooper())
+    private val mouseLoopRunnable = object : Runnable {
+        override fun run() {
+            if (mouseModeEnabled && (moveDx != 0f || moveDy != 0f)) {
+                moveHoldFrames++
+                val speed = (8f + (moveHoldFrames * 1.4f)).coerceAtMost(28f)
+                val maxW = (rootLayout.width - 28).coerceAtLeast(100).toFloat()
+                val maxH = (rootLayout.height - 28).coerceAtLeast(100).toFloat()
+
+                cursorX = (cursorX + moveDx * speed).coerceIn(0f, maxW)
+                cursorY = (cursorY + moveDy * speed).coerceIn(0f, maxH)
+
+                mouseCursor.translationX = cursorX
+                mouseCursor.translationY = cursorY
+
+                // Auto-scroll WebView when cursor reaches top or bottom edge
+                if (cursorY <= 24f && moveDy < 0f) {
+                    webView.scrollBy(0, -24)
+                } else if (cursorY >= maxH - 24f && moveDy > 0f) {
+                    webView.scrollBy(0, 24)
+                }
+                mouseHandler.postDelayed(this, 16L)
+            }
+        }
+    }
 
     private fun activeBaseUrl(): String = if (usingCloudflareMirror) cloudflareHost else primaryHost
 
@@ -68,6 +106,7 @@ class TvMainActivity : AppCompatActivity() {
 
         webView = WebView(this).apply {
             setBackgroundColor(Color.BLACK)
+            setLayerType(View.LAYER_TYPE_HARDWARE, null)
             isFocusable = true
             isFocusableInTouchMode = true
             settings.apply {
@@ -100,6 +139,16 @@ class TvMainActivity : AppCompatActivity() {
             visibility = View.GONE
         }
 
+        mouseCursor = View(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(Color.parseColor("#E6EF4444"))
+                setStroke(4, Color.WHITE)
+            }
+            elevation = 24f
+            visibility = View.GONE
+        }
+
         tvDock = buildTvDock()
         offlineOverlay = buildOfflineOverlay()
 
@@ -116,6 +165,10 @@ class TvMainActivity : AppCompatActivity() {
             FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply {
                 topMargin = 20
             }
+        )
+        rootLayout.addView(
+            mouseCursor,
+            FrameLayout.LayoutParams(28, 28, Gravity.TOP or Gravity.START)
         )
         rootLayout.addView(
             offlineOverlay,
@@ -192,6 +245,36 @@ class TvMainActivity : AppCompatActivity() {
         showDockTemporarily()
     }
 
+    private fun toggleMouseMode() {
+        mouseModeEnabled = !mouseModeEnabled
+        mouseBtn.text = if (mouseModeEnabled) "Mouse: ON" else "Mouse: OFF"
+        if (mouseModeEnabled) {
+            if (rootLayout.width > 0 && rootLayout.height > 0 && cursorX == 640f && cursorY == 360f) {
+                cursorX = rootLayout.width / 2f
+                cursorY = rootLayout.height / 2f
+            }
+            mouseCursor.translationX = cursorX
+            mouseCursor.translationY = cursorY
+            mouseCursor.visibility = View.VISIBLE
+            tvDock.visibility = View.GONE
+        } else {
+            mouseCursor.visibility = View.GONE
+            moveDx = 0f
+            moveDy = 0f
+            mouseHandler.removeCallbacks(mouseLoopRunnable)
+        }
+    }
+
+    private fun dispatchVirtualClick(x: Float, y: Float) {
+        val downTime = SystemClock.uptimeMillis()
+        val downEvent = MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, x, y, 0)
+        val upEvent = MotionEvent.obtain(downTime, downTime + 40L, MotionEvent.ACTION_UP, x, y, 0)
+        webView.dispatchTouchEvent(downEvent)
+        webView.dispatchTouchEvent(upEvent)
+        downEvent.recycle()
+        upEvent.recycle()
+    }
+
     private fun buildTvDock(): LinearLayout {
         val dockBg = GradientDrawable().apply {
             setColor(Color.parseColor("#E60A0A0C"))
@@ -218,7 +301,7 @@ class TvMainActivity : AppCompatActivity() {
                 isFocusableInTouchMode = true
                 setOnClickListener {
                     onClick()
-                    showDockTemporarily()
+                    if (!mouseModeEnabled) showDockTemporarily()
                 }
                 setOnFocusChangeListener { v, hasFocus ->
                     v.setBackgroundColor(if (hasFocus) Color.parseColor("#DC2626") else Color.TRANSPARENT)
@@ -231,6 +314,8 @@ class TvMainActivity : AppCompatActivity() {
         dock.addView(makeDockBtn("Search") { webView.loadUrl("${activeBaseUrl()}/search") })
         dock.addView(makeDockBtn("Manga") { webView.loadUrl("${activeBaseUrl()}/manga") })
         dock.addView(makeDockBtn("Profile") { webView.loadUrl("${activeBaseUrl()}/profile") })
+        mouseBtn = makeDockBtn("Mouse: OFF") { toggleMouseMode() }
+        dock.addView(mouseBtn)
         mirrorBtn = makeDockBtn("Mirror: Vercel") {
             usingCloudflareMirror = !usingCloudflareMirror
             mirrorBtn.text = if (usingCloudflareMirror) "Mirror: Cloudflare" else "Mirror: Vercel"
@@ -283,7 +368,7 @@ class TvMainActivity : AppCompatActivity() {
               if (document.getElementById('kuroto-tv-css')) return;
               var style = document.createElement('style');
               style.id = 'kuroto-tv-css';
-              style.textContent = '*:focus, *:focus-visible { outline: 3px solid #ef4444 !important; outline-offset: 3px !important; box-shadow: 0 0 18px rgba(239,68,68,0.65) !important; border-radius: 8px; }';
+              style.textContent = '*:focus-visible { outline: 3px solid #ef4444 !important; outline-offset: 2px !important; }';
               document.head.appendChild(style);
             })();
         """.trimIndent()
@@ -296,7 +381,63 @@ class TvMainActivity : AppCompatActivity() {
         dockHandler.postDelayed(hideDockRunnable, 4500)
     }
 
+    override fun dispatchGenericMotionEvent(ev: MotionEvent?): Boolean {
+        if (ev != null && ev.isFromSource(InputDevice.SOURCE_MOUSE) && ev.action == MotionEvent.ACTION_SCROLL) {
+            val vScroll = ev.getAxisValue(MotionEvent.AXIS_VSCROLL)
+            if (vScroll != 0f) {
+                webView.scrollBy(0, (-vScroll * 120f).toInt())
+                return true
+            }
+        }
+        return super.dispatchGenericMotionEvent(ev)
+    }
+
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if (mouseModeEnabled && tvDock.visibility != View.VISIBLE) {
+            when (keyCode) {
+                KeyEvent.KEYCODE_DPAD_UP -> {
+                    moveDx = 0f; moveDy = -1f
+                    if (event?.repeatCount == 0) {
+                        moveHoldFrames = 0
+                        mouseHandler.removeCallbacks(mouseLoopRunnable)
+                        mouseHandler.post(mouseLoopRunnable)
+                    }
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_DOWN -> {
+                    moveDx = 0f; moveDy = 1f
+                    if (event?.repeatCount == 0) {
+                        moveHoldFrames = 0
+                        mouseHandler.removeCallbacks(mouseLoopRunnable)
+                        mouseHandler.post(mouseLoopRunnable)
+                    }
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_LEFT -> {
+                    moveDx = -1f; moveDy = 0f
+                    if (event?.repeatCount == 0) {
+                        moveHoldFrames = 0
+                        mouseHandler.removeCallbacks(mouseLoopRunnable)
+                        mouseHandler.post(mouseLoopRunnable)
+                    }
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                    moveDx = 1f; moveDy = 0f
+                    if (event?.repeatCount == 0) {
+                        moveHoldFrames = 0
+                        mouseHandler.removeCallbacks(mouseLoopRunnable)
+                        mouseHandler.post(mouseLoopRunnable)
+                    }
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
+                    dispatchVirtualClick(cursorX + 14f, cursorY + 14f)
+                    return true
+                }
+            }
+        }
+
         when (keyCode) {
             KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_INFO -> {
                 if (tvDock.visibility == View.VISIBLE) {
@@ -305,6 +446,10 @@ class TvMainActivity : AppCompatActivity() {
                     showDockTemporarily()
                     tvDock.getChildAt(0)?.requestFocus()
                 }
+                return true
+            }
+            KeyEvent.KEYCODE_0 -> {
+                toggleMouseMode()
                 return true
             }
             KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE -> {
@@ -321,6 +466,10 @@ class TvMainActivity : AppCompatActivity() {
                     webView.requestFocus()
                     return true
                 }
+                if (mouseModeEnabled) {
+                    toggleMouseMode()
+                    return true
+                }
                 if (webView.canGoBack()) {
                     webView.goBack()
                     return true
@@ -330,8 +479,23 @@ class TvMainActivity : AppCompatActivity() {
         return super.onKeyDown(keyCode, event)
     }
 
+    override fun onKeyUp(keyCode: Int, event: KeyEvent?): Boolean {
+        if (mouseModeEnabled && (keyCode == KeyEvent.KEYCODE_DPAD_UP ||
+                    keyCode == KeyEvent.KEYCODE_DPAD_DOWN ||
+                    keyCode == KeyEvent.KEYCODE_DPAD_LEFT ||
+                    keyCode == KeyEvent.KEYCODE_DPAD_RIGHT)) {
+            moveDx = 0f
+            moveDy = 0f
+            moveHoldFrames = 0
+            mouseHandler.removeCallbacks(mouseLoopRunnable)
+            return true
+        }
+        return super.onKeyUp(keyCode, event)
+    }
+
     override fun onDestroy() {
         dockHandler.removeCallbacks(hideDockRunnable)
+        mouseHandler.removeCallbacks(mouseLoopRunnable)
         webView.destroy()
         super.onDestroy()
     }
