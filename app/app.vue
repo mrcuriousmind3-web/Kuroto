@@ -1,9 +1,12 @@
 <script setup>
 import { onMounted, computed } from 'vue'
 import { useAuth } from '~/composables/useAuth'
+import { useThemeMode } from '~/composables/useThemeMode'
+
 const route = useRoute()
 onMounted(() => {
   useAuth().init()
+  useThemeMode().initThemeMode()
   try {
     window.open = () => null
   } catch {}

@@ -1,10 +1,12 @@
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useAuth } from '~/composables/useAuth'
+import { useThemeMode } from '~/composables/useThemeMode'
 
 const route = useRoute()
 const router = useRouter()
 const { localLoggedIn, openLoginModal } = useAuth()
+const { themeMode, toggleThemeMode } = useThemeMode()
 
 const showShortcuts = ref(false)
 const showEpisodeChat = ref(false)
@@ -16,7 +18,6 @@ const postingEp = ref(false)
 const sharePartyFeedback = ref('')
 const backupFeedback = ref('')
 
-// Detect /anime/:id or /anime/:id/:ep routes cleanly
 const animeRoomId = computed(() => {
   const parts = String(route.path || '').split('/').filter(Boolean)
   if (parts[0] === 'anime' && /^[0-9]{1,10}$/.test(parts[1] || '')) {
@@ -108,7 +109,8 @@ function exportBackupJson() {
       'kuroto:player-prefs',
       'kuroto:watchlist',
       'kuroto:progress',
-      'kuroto:ratings'
+      'kuroto:ratings',
+      'kuroto:theme-mode'
     ]
     const payload = {}
     for (const k of keys) {
@@ -192,7 +194,7 @@ onUnmounted(() => {
     <div v-if="isAnimePage" class="fixed bottom-20 right-4 z-[60] flex items-center gap-2 lg:bottom-5">
       <button
         type="button"
-        class="kuroto-glass flex items-center gap-2 rounded-full px-4 py-2 text-xs font-extrabold text-white transition-all hover:border-red-500/50 hover:scale-105"
+        class="kuroto-glass flex items-center gap-2 rounded-full px-4 py-2 text-xs font-extrabold transition-all hover:border-red-500/50 hover:scale-105"
         @click="showEpisodeChat = !showEpisodeChat"
       >
         <span>💬</span>
@@ -203,17 +205,17 @@ onUnmounted(() => {
     <!-- Episode Discussion & Watch Party Drawer -->
     <div
       v-if="showEpisodeChat && isAnimePage"
-      class="fixed inset-y-0 right-0 z-[10001] flex w-full max-w-sm flex-col border-l border-white/15 bg-[#09090e]/90 shadow-2xl backdrop-blur-3xl"
+      class="kuroto-glass fixed inset-y-0 right-0 z-[10001] flex w-full max-w-sm flex-col rounded-none border-y-0 border-r-0"
     >
       <div class="flex items-center justify-between border-b border-white/10 p-4">
         <div>
-          <h3 class="text-sm font-extrabold text-white">💬 Episode Discussion</h3>
+          <h3 class="text-sm font-extrabold">💬 Episode Discussion</h3>
           <p class="text-[11px] text-zinc-400">Room: {{ animeRoomId }}</p>
         </div>
         <div class="flex items-center gap-2">
           <button
             type="button"
-            class="rounded-xl bg-red-600/20 border border-red-500/40 px-2.5 py-1 text-[11px] font-bold text-red-200 hover:bg-red-600 hover:text-white"
+            class="rounded-xl bg-red-600/20 border border-red-500/40 px-2.5 py-1 text-[11px] font-bold text-red-400 hover:bg-red-600 hover:text-white"
             @click="shareToWatchParty"
           >
             🎉 Watch Party
@@ -228,7 +230,7 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <p v-if="sharePartyFeedback" class="bg-emerald-500/15 px-4 py-2 text-xs font-bold text-emerald-300">
+      <p v-if="sharePartyFeedback" class="bg-emerald-500/15 px-4 py-2 text-xs font-bold text-emerald-400">
         {{ sharePartyFeedback }}
       </p>
 
@@ -243,10 +245,10 @@ onUnmounted(() => {
           class="rounded-2xl border border-white/10 bg-white/[0.04] p-3"
         >
           <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-white">{{ m.authorName || m.author }}</span>
+            <span class="text-xs font-extrabold">{{ m.authorName || m.author }}</span>
             <span class="text-[10px] text-zinc-500">{{ new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }}</span>
           </div>
-          <p class="mt-1 text-xs leading-relaxed text-zinc-200">{{ m.text }}</p>
+          <p class="mt-1 text-xs leading-relaxed">{{ m.text }}</p>
         </div>
       </div>
 
@@ -273,11 +275,11 @@ onUnmounted(() => {
       class="fixed inset-0 z-[10002] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
       @click.self="showShortcuts = false"
     >
-      <div class="kuroto-glass w-full max-w-lg rounded-3xl p-6 text-white">
+      <div class="kuroto-glass w-full max-w-lg rounded-3xl p-6">
         <div class="flex items-center justify-between border-b border-white/10 pb-3">
           <div>
             <h2 class="text-lg font-extrabold">Kuroto Power Tools &amp; Shortcuts</h2>
-            <p class="text-xs text-zinc-400">Keyboard navigation, Random Roulette &amp; JSON Data Backup</p>
+            <p class="text-xs text-zinc-400">Theme switch, keyboard navigation, Random Roulette &amp; Backup</p>
           </div>
           <button type="button" class="rounded-xl px-2.5 py-1 text-xs font-bold text-zinc-400 hover:text-white" @click="showShortcuts = false">✕</button>
         </div>
@@ -297,7 +299,7 @@ onUnmounted(() => {
           </div>
           <div class="flex items-center justify-between rounded-xl border border-white/10 bg-black/30 px-3 py-2">
             <span class="text-zinc-300">Fullscreen / Mute</span>
-            <kbd class="rounded bg-white/10 px-2 py-0.5 font-mono font-mono font-bold">F / M</kbd>
+            <kbd class="rounded bg-white/10 px-2 py-0.5 font-mono font-bold">F / M</kbd>
           </div>
         </div>
 
@@ -307,29 +309,36 @@ onUnmounted(() => {
             class="flex-1 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-red-600/30 hover:brightness-110"
             @click="rollRandomAnime"
           >
-            🎲 Random Anime Roulette
+            🎲 Random Anime
+          </button>
+          <button
+            type="button"
+            class="kuroto-glass rounded-xl px-4 py-2.5 text-xs font-bold"
+            @click="toggleThemeMode"
+          >
+            {{ themeMode === 'light' ? '🌙 Dark Mode' : '☀️ Light Mode' }}
           </button>
           <NuxtLink
             to="/chat"
-            class="rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-xs font-bold text-white hover:bg-white/15"
+            class="kuroto-glass rounded-xl px-4 py-2.5 text-xs font-bold"
             @click="showShortcuts = false"
           >
-            💬 Open Chat
+            💬 Chat
           </NuxtLink>
         </div>
 
         <div class="mt-4 rounded-2xl border border-white/10 bg-black/35 p-3.5">
-          <p class="text-xs font-extrabold text-zinc-200">Portable Account &amp; Watchlist Backup</p>
+          <p class="text-xs font-extrabold">Portable Account &amp; Watchlist Backup</p>
           <p class="mt-0.5 text-[11px] text-zinc-400">Export or restore your watchlist, progress, settings, and profile card locally anytime.</p>
           <div class="mt-2.5 flex flex-wrap gap-2">
             <button
               type="button"
-              class="rounded-xl border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-bold text-white hover:border-red-500/40"
+              class="kuroto-glass rounded-xl px-3 py-1.5 text-xs font-bold hover:border-red-500/40"
               @click="exportBackupJson"
             >
               ⬇ Export JSON
             </button>
-            <label class="cursor-pointer rounded-xl border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-bold text-white hover:border-red-500/40">
+            <label class="kuroto-glass cursor-pointer rounded-xl px-3 py-1.5 text-xs font-bold hover:border-red-500/40">
               ⬆ Restore JSON
               <input type="file" accept=".json,application/json" class="hidden" @change="handleImportFile" />
             </label>

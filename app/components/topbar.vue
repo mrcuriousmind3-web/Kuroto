@@ -7,10 +7,12 @@ import { useAuth } from '~/composables/useAuth'
 import { useProfile } from '~/composables/useProfile'
 import { useWatchlist } from '~/composables/useWatchlist'
 import { useAniListClient } from '~/composables/useAniListClient'
+import { useThemeMode } from '~/composables/useThemeMode'
 
 const { user, loggedIn, anilistConnected, openLoginModal, logout, init } = useAuth()
 const { profile, effectiveName, effectiveAvatar } = useProfile()
 const { fetchNotifications } = useAniListClient()
+const { themeMode, toggleThemeMode, initThemeMode } = useThemeMode()
 const restatusUrl = useRuntimeConfig().public.restatusUrl || 'https://github.com/mrcuriousmind3-web/Kuroto'
 const router = useRouter()
 
@@ -113,6 +115,7 @@ const timeAgo = (timestamp) => {
 
 onMounted(() => {
   init()
+  initThemeMode()
   hydrateRemote()
   window.addEventListener('scroll', handleScroll)
   window.addEventListener('keydown', handleKeydown)
@@ -131,15 +134,16 @@ onUnmounted(() => {
   <header
     class="fixed top-0 left-0 right-0 z-[9999] border-b c-ow202j"
     :style="{
-      backgroundColor: `rgba(8, 8, 12, ${Math.max(0.28, scrollRatio * 0.72)})`,
-      borderColor: `rgba(255, 255, 255, ${0.07 + scrollRatio * 0.08})`,
-      backdropFilter: `blur(${16 + scrollRatio * 20}px) saturate(165%)`,
-      webkitBackdropFilter: `blur(${16 + scrollRatio * 20}px) saturate(165%)`
+      backgroundColor: themeMode === 'light'
+        ? `rgba(255, 255, 255, ${Math.max(0.45, scrollRatio * 0.78)})`
+        : `rgba(10, 10, 16, ${Math.max(0.32, scrollRatio * 0.68)})`,
+      borderColor: themeMode === 'light'
+        ? `rgba(220, 38, 38, ${0.12 + scrollRatio * 0.1})`
+        : `rgba(255, 255, 255, ${0.09 + scrollRatio * 0.08})`,
+      backdropFilter: `blur(${18 + scrollRatio * 18}px) saturate(175%)`,
+      webkitBackdropFilter: `blur(${18 + scrollRatio * 18}px) saturate(175%)`
     }"
   >
-    <div class="pointer-events-none absolute inset-y-0 left-0 z-[-2] w-64 bg-gradient-to-r from-black/60 to-transparent md:w-[400px] c-ow202j" style="mask-image: linear-gradient(black 50%, transparent 100%);"></div>
-    <div class="pointer-events-none absolute inset-y-0 right-0 z-[-2] w-48 bg-gradient-to-l from-black/60 to-transparent md:w-64 c-ow202j" style="mask-image: linear-gradient(black 50%, transparent 100%);"></div>
-
     <div class="relative z-10 flex w-full items-center justify-between px-4 py-3 sm:px-6 c-ow202j">
       <div class="flex items-center gap-2 sm:gap-3 lg:gap-3 c-ow202j">
         <div ref="navigationMenuRef" class="relative shrink-0 c-ow202j">
@@ -219,6 +223,11 @@ onUnmounted(() => {
                 <span class="hud-menu-label c-ow202j">Profile Studio</span>
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-icon lucide lucide-chevron-right hud-menu-chev size-3.5"><path d="m9 18 6-6-6-6"></path></svg>
               </NuxtLink>
+              <button type="button" class="hud-menu-item c-ow202j w-full text-left" @click="toggleThemeMode">
+                <span class="hud-menu-icon c-ow202j">{{ themeMode === 'light' ? '🌙' : '☀️' }}</span>
+                <span class="hud-menu-label c-ow202j">{{ themeMode === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode' }}</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-icon lucide lucide-chevron-right hud-menu-chev size-3.5"><path d="m9 18 6-6-6-6"></path></svg>
+              </button>
               <button type="button" class="hud-menu-item c-ow202j w-full text-left" @click="openPowerTools">
                 <span class="hud-menu-icon c-ow202j">⌨️</span>
                 <span class="hud-menu-label c-ow202j">Shortcuts &amp; Backup (?)</span>
@@ -283,7 +292,7 @@ onUnmounted(() => {
 
         <button
           @click="isSearchOpen = true"
-          class="hidden min-w-[240px] items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-left text-gray-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl transition-all duration-300 hover:border-primary/50 hover:bg-white/[0.1] hover:text-white sm:flex xl:min-w-[300px] c-ow202j"
+          class="hidden min-w-[220px] items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-left text-gray-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl transition-all duration-300 hover:border-primary/50 hover:bg-white/[0.1] hover:text-white sm:flex xl:min-w-[280px] c-ow202j"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-icon lucide lucide-search size-5 text-gray-400 transition-colors group-hover:text-primary"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
           <span class="text-base font-medium c-ow202j">Search anime...</span>
@@ -305,8 +314,18 @@ onUnmounted(() => {
 
         <button
           type="button"
+          class="kuroto-glass flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-bold transition-all hover:border-red-500/50"
+          :title="themeMode === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'"
+          @click="toggleThemeMode"
+        >
+          <span>{{ themeMode === 'light' ? '🌙' : '☀️' }}</span>
+          <span class="hidden lg:inline">{{ themeMode === 'light' ? 'Dark' : 'Light' }}</span>
+        </button>
+
+        <button
+          type="button"
           :disabled="rollingRandom"
-          class="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-bold text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-xl transition-all hover:border-red-500/50 hover:bg-red-600/20 hover:text-white disabled:opacity-60"
+          class="kuroto-glass flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-all hover:border-red-500/50 disabled:opacity-60"
           title="Random Anime Roulette"
           @click="goToRandomAnime"
         >
@@ -316,7 +335,7 @@ onUnmounted(() => {
 
         <NuxtLink
           to="/chat"
-          class="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-bold text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-xl transition-all hover:border-red-500/50 hover:bg-red-600/20 hover:text-white"
+          class="kuroto-glass flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-all hover:border-red-500/50"
           title="Discord Chat & Friends"
         >
           <span>💬</span>
@@ -325,7 +344,7 @@ onUnmounted(() => {
 
         <button
           type="button"
-          class="hidden items-center justify-center rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1.5 text-xs font-extrabold text-zinc-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl transition-all hover:border-red-500/50 hover:text-white md:inline-flex"
+          class="kuroto-glass hidden items-center justify-center rounded-full px-2.5 py-1.5 text-xs font-extrabold transition-all hover:border-red-500/50 md:inline-flex"
           title="Power Tools & Keyboard Shortcuts (?)"
           @click="openPowerTools"
         >
@@ -388,7 +407,7 @@ onUnmounted(() => {
           <div ref="profileMenuRef" class="relative c-ow202j">
             <button
               @click="isProfileOpen = !isProfileOpen"
-              class="flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-xl transition-all duration-200 hover:border-primary/50 hover:bg-white/[0.1] c-ow202j"
+              class="kuroto-glass flex items-center gap-2.5 rounded-full px-2.5 py-1 transition-all duration-200 hover:border-primary/50 c-ow202j"
               aria-label="User Menu"
               :aria-expanded="isProfileOpen"
             >
@@ -458,7 +477,7 @@ onUnmounted(() => {
           </div>
         </template>
         <template v-else>
-          <NuxtLink to="/profile" class="hidden items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-xs font-semibold text-zinc-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl transition-all hover:border-primary/40 hover:text-white sm:inline-flex" title="Customize Profile (Free)">
+          <NuxtLink to="/profile" class="kuroto-glass hidden items-center gap-2 rounded-full px-2.5 py-1 text-xs font-semibold transition-all hover:border-primary/40 sm:inline-flex" title="Customize Profile (Free)">
             <AvatarWithDecoration
               :src="effectiveAvatar"
               :decoration="profile.avatarDecoration"
