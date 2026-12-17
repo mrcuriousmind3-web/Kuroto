@@ -1,10 +1,10 @@
 <template>
-  <div ref="containerRef" class="relative z-40 mx-auto mb-6 w-full max-w-4xl px-4 sm:px-6">
+  <div ref="containerRef" class="relative z-40 mx-auto mb-7 w-full max-w-4xl px-4 sm:px-6">
     <form @submit.prevent="submitSearch" class="relative w-full">
       <div
-        class="relative flex items-center gap-2 overflow-hidden rounded-xl border border-white/15 bg-[#0a0a0a]/90 px-3 py-1.5 shadow-xl shadow-black/60 backdrop-blur-xl transition-all focus-within:border-primary/70 focus-within:bg-black"
+        class="apple-sheet relative flex items-center gap-2 rounded-full px-3.5 py-1.5 transition-all focus-within:ring-2 focus-within:ring-[color-mix(in_srgb,var(--primary)_35%,transparent)]"
       >
-        <div class="pl-1 text-zinc-400">
+        <div class="pl-1.5 text-primary">
           <svg
             xmlns="http://www.w3.org/2000/svg"
             width="18"
@@ -12,11 +12,10 @@
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            stroke-width="2"
+            stroke-width="2.2"
             stroke-linecap="round"
             stroke-linejoin="round"
             aria-hidden="true"
-            class="text-primary"
           >
             <path d="m21 21-4.34-4.34" />
             <circle cx="11" cy="11" r="8" />
@@ -28,7 +27,7 @@
           v-model="query"
           type="text"
           :placeholder="mode === 'anime' ? 'Search anime on Kuroto...' : 'Search manga on Kuroto...'"
-          class="w-full border-none bg-transparent py-2.5 text-sm text-white placeholder:text-zinc-500 focus:ring-0 focus:outline-none sm:text-base"
+          class="w-full border-none bg-transparent py-2.5 text-sm font-medium text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:ring-0 focus:outline-none sm:text-base"
           autocomplete="off"
           @focus="isOpen = true"
         />
@@ -37,7 +36,7 @@
           v-if="query.length > 0"
           type="button"
           aria-label="Clear search"
-          class="rounded-md p-1.5 text-zinc-400 transition-colors hover:bg-white/10 hover:text-white"
+          class="rounded-full p-1.5 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--apple-fill)] hover:text-[var(--foreground)]"
           @click="clearQuery"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -46,19 +45,19 @@
           </svg>
         </button>
 
-        <div class="hidden items-center rounded-lg border border-white/10 bg-white/5 p-0.5 sm:flex">
+        <div class="apple-segmented hidden sm:flex">
           <button
             type="button"
-            class="rounded-md px-2.5 py-1 text-xs font-semibold transition-colors"
-            :class="mode === 'anime' ? 'bg-primary text-white shadow' : 'text-zinc-400 hover:text-white'"
+            class="apple-segment"
+            :class="{ 'is-active': mode === 'anime' }"
             @click="switchMode('anime')"
           >
             Anime
           </button>
           <button
             type="button"
-            class="rounded-md px-2.5 py-1 text-xs font-semibold transition-colors"
-            :class="mode === 'manga' ? 'bg-primary text-white shadow' : 'text-zinc-400 hover:text-white'"
+            class="apple-segment"
+            :class="{ 'is-active': mode === 'manga' }"
             @click="switchMode('manga')"
           >
             Manga
@@ -67,7 +66,7 @@
 
         <button
           type="submit"
-          class="shrink-0 rounded-lg bg-primary px-4 py-2 text-xs font-bold tracking-wider text-white uppercase shadow-md shadow-primary/30 transition-all hover:bg-primary/90 sm:text-sm"
+          class="apple-btn-primary shrink-0 px-4 py-2 text-xs sm:text-sm"
         >
           Search
         </button>
@@ -75,18 +74,18 @@
 
       <div
         v-if="isOpen && query.trim()"
-        class="absolute top-full right-0 left-0 z-50 mt-2 overflow-hidden rounded-xl border border-white/15 bg-[#0a0a0a]/98 shadow-2xl shadow-black/80 backdrop-blur-2xl"
+        class="apple-popover absolute top-full right-0 left-0 z-50 mt-2.5 overflow-hidden rounded-[22px]"
       >
         <div v-if="loading" class="flex items-center justify-center py-6">
-          <div class="h-6 w-6 animate-spin rounded-full border-2 border-zinc-700 border-t-primary" />
+          <div class="h-6 w-6 animate-spin rounded-full border-2 border-[var(--border)] border-t-primary" />
         </div>
 
-        <ul v-else class="flex max-h-[340px] flex-col overflow-y-auto">
+        <ul v-else class="flex max-h-[340px] flex-col overflow-y-auto p-1.5">
           <template v-if="results.length > 0">
-            <li v-for="item in results" :key="`${mode}-${item.id}`" class="border-b border-white/5 last:border-b-0">
+            <li v-for="item in results" :key="`${mode}-${item.id}`">
               <NuxtLink
                 :to="mode === 'anime' ? `/anime/${item.id}` : `/manga/${item.slug || item.id}`"
-                class="flex items-center gap-3 px-4 py-2.5 transition-colors hover:bg-white/5"
+                class="flex items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-[var(--apple-fill)]"
                 @click="isOpen = false"
               >
                 <img
@@ -94,28 +93,28 @@
                   :src="item.cover"
                   :alt="item.title"
                   loading="lazy"
-                  class="h-12 w-9 shrink-0 rounded bg-zinc-800 object-cover"
+                  class="h-12 w-9 shrink-0 rounded-lg bg-[var(--apple-fill)] object-cover border border-[var(--border)]"
                 />
                 <div class="min-w-0 flex-1">
-                  <p class="truncate text-sm font-medium text-white">{{ item.title }}</p>
-                  <p class="truncate text-xs text-zinc-400">{{ item.meta }}</p>
+                  <p class="truncate text-sm font-semibold text-[var(--foreground)]">{{ item.title }}</p>
+                  <p class="truncate text-xs text-[var(--muted-foreground)]">{{ item.meta }}</p>
                 </div>
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 text-zinc-500">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0 text-[var(--muted-foreground)]">
                   <path d="m9 18 6-6-6-6" />
                 </svg>
               </NuxtLink>
             </li>
-            <li class="border-t border-white/5">
+            <li class="mt-1 border-t border-[var(--border)] pt-1">
               <button
                 type="button"
-                class="flex w-full items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/10"
+                class="flex w-full items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold text-primary transition-colors hover:bg-[var(--accent)]"
                 @click="submitSearch"
               >
                 View all {{ mode }} results →
               </button>
             </li>
           </template>
-          <li v-else class="px-4 py-5 text-center text-sm text-zinc-400">
+          <li v-else class="px-4 py-6 text-center text-sm text-[var(--muted-foreground)]">
             No {{ mode }} found for "{{ query.trim() }}"
           </li>
         </ul>

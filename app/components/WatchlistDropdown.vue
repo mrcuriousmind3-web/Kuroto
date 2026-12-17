@@ -3,41 +3,42 @@
     <button
       v-if="variant === 'minimal'"
       @click="toggleDropdown"
-      class="bg-card-background flex items-center justify-center gap-1 rounded-md px-2 py-1 transition-colors sm:px-2.5 xl:px-2.5 2xl:px-3"
+      class="apple-pill flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-semibold"
       aria-label="Manage Watchlist"
-      :class="{ 'text-primary': selectedStatus, 'text-white': !selectedStatus }"
+      :class="{ 'text-primary border-primary/40': selectedStatus }"
     >
-      <svg v-if="!selectedStatus" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-3.5 w-3.5 sm:size-4" fill="none"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0z"></path></svg>
-      <svg v-else xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-3.5 w-3.5 sm:size-4" fill="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0 1 11.186 0z"></path></svg>
+      <svg v-if="!selectedStatus" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-3.5 w-3.5 sm:size-4" fill="none"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.527 48.527 0 0 1 11.186 0z"></path></svg>
+      <svg v-else xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="h-3.5 w-3.5 sm:size-4" fill="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.527 48.527 0 0 1 11.186 0z"></path></svg>
 
-      <span class="hidden text-[11px] leading-none font-semibold tracking-tight uppercase 2xl:inline 2xl:text-[0.75rem]">{{ selectedStatus ? selectedStatus : 'Add to List' }}</span>
+      <span class="hidden text-[11px] font-semibold 2xl:inline">{{ selectedStatus ? selectedStatus : 'Add to List' }}</span>
 
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-icon lucide lucide-chevron-down hidden h-3 w-3 transition-transform 2xl:block" :class="{ 'rotate-180': dropdownOpen }"><path d="m6 9 6 6 6-6"></path></svg>
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="hidden h-3 w-3 transition-transform 2xl:block" :class="{ 'rotate-180': dropdownOpen }"><path d="m6 9 6 6 6-6"></path></svg>
     </button>
 
     <button
       v-else
       @click="toggleDropdown"
-      class="inline-flex h-9 items-center gap-2 rounded-md border border-zinc-700 bg-transparent px-3 py-2 text-sm font-medium text-white transition-all hover:border-primary/60 hover:bg-zinc-900 disabled:opacity-50"
+      class="apple-btn-secondary h-10 px-4 text-sm disabled:opacity-50"
+      :class="{ 'border-primary/40 text-primary': selectedStatus }"
     >
       <svg
         v-if="!selectedStatus"
-        xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-        class="lucide-icon lucide lucide-book-marked h-4 w-4"
+        xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+        class="h-4 w-4"
       >
         <path d="M10 2v8l3-3 3 3V2"></path>
         <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"></path>
       </svg>
       <svg
         v-else
-        xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
-        class="lucide-icon lucide lucide-square-pen h-4 w-4 text-primary"
+        xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+        class="h-4 w-4 text-primary"
       >
         <path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
         <path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"></path>
       </svg>
       <span>{{ selectedStatus ? (selectedStatus === 'Watching' ? 'Edit List' : selectedStatus) : 'Add to List' }}</span>
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-icon lucide lucide-chevron-down h-3 w-3 transition-transform" :class="{ 'rotate-180': dropdownOpen }">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="h-3 w-3 transition-transform" :class="{ 'rotate-180': dropdownOpen }">
         <path d="m6 9 6 6 6-6"></path>
       </svg>
     </button>
@@ -52,13 +53,9 @@
     >
       <div
         v-if="dropdownOpen"
-        class="absolute z-[9999] animate-in overflow-hidden rounded-xl border border-white/[0.08] bg-black shadow-2xl shadow-black/80 duration-200 ease-out outline-none left-1/2 -translate-x-1/2 origin-top top-[calc(100%+8px)]"
+        class="apple-popover absolute z-[9999] overflow-hidden rounded-[20px] outline-none left-1/2 -translate-x-1/2 origin-top top-[calc(100%+8px)]"
         style="min-width: 14rem; width: max-content;"
       >
-        <div class="dd-hatch pointer-events-none absolute inset-0 z-0 c-g4wh4e"></div>
-        <span class="dd-arc pointer-events-none absolute top-0 right-0 z-0 c-g4wh4e"></span>
-        <span class="dd-dots pointer-events-none absolute bottom-1 left-1 z-0 c-g4wh4e"></span>
-        <div class="relative z-10 h-px w-full bg-gradient-to-r from-transparent via-primary to-transparent c-g4wh4e"></div>
         <div class="relative z-10 p-1.5">
           <div class="dropdown-section">
             <button
@@ -82,7 +79,7 @@
               <svg
                 v-else
                 xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                :class="['lucide-icon', 'lucide', `lucide-${statusIcons[key].name}`, 'size-4', 'shrink-0', 'text-gray-400', 'transition-colors', 'group-hover:text-primary']"
+                :class="['size-4', 'shrink-0', 'text-[var(--muted-foreground)]', 'transition-colors', 'group-hover:text-primary']"
                 v-html="statusIcons[key].paths"
               ></svg>
 
@@ -90,8 +87,8 @@
 
               <svg
                 v-if="!isUpdating && (watchlistStatus === key || (watchlistStatus === 'reading' && key === 'watching'))"
-                xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                class="lucide-icon lucide lucide-check ml-auto size-4 text-primary"
+                xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"
+                class="ml-auto size-4 text-primary"
               >
                 <path d="M20 6 9 17l-5-5"></path>
               </svg>
@@ -114,7 +111,7 @@
             >
               <path d="M12 2a10 10 0 0 1 10 10"></path>
             </svg>
-            <svg v-else xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-icon lucide lucide-x size-4">
+            <svg v-else xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="size-4">
               <path d="M18 6 6 18"></path>
               <path d="m6 6 12 12"></path>
             </svg>

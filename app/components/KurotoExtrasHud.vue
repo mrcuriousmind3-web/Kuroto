@@ -7,7 +7,7 @@ import { useSeasonEffects } from '~/composables/useSeasonEffects'
 const route = useRoute()
 const router = useRouter()
 const { localLoggedIn, openLoginModal } = useAuth()
-const { themeMode, toggleThemeMode } = useThemeMode()
+const { themeMode, setThemeMode, toggleThemeMode } = useThemeMode()
 const { seasonSetting, activeSeason, SEASON_OPTIONS, setSeasonMode } = useSeasonEffects()
 
 const showShortcuts = ref(false)
@@ -193,11 +193,11 @@ onUnmounted(() => {
 
 <template>
   <div>
-    <!-- Floating Episode Chat & Watch Party Pill on Anime/Episode Pages -->
-    <div v-if="isAnimePage" class="fixed bottom-20 right-4 z-[60] flex items-center gap-2 lg:bottom-5">
+    <!-- Floating Episode Chat Pill on Anime/Episode Pages -->
+    <div v-if="isAnimePage" class="fixed bottom-24 right-4 z-[60] flex items-center gap-2 lg:bottom-5">
       <button
         type="button"
-        class="kuroto-glass flex items-center gap-2 rounded-full px-4 py-2 text-xs font-extrabold transition-all hover:border-red-500/50 hover:scale-105"
+        class="apple-pill flex items-center gap-2 px-4 py-2 text-xs font-semibold shadow-lg"
         @click="showEpisodeChat = !showEpisodeChat"
       >
         <span>💬</span>
@@ -205,27 +205,27 @@ onUnmounted(() => {
       </button>
     </div>
 
-    <!-- Episode Discussion & Watch Party Drawer -->
+    <!-- Apple Messages Style Episode Discussion Drawer -->
     <div
       v-if="showEpisodeChat && isAnimePage"
-      class="kuroto-glass fixed inset-y-0 right-0 z-[10001] flex w-full max-w-sm flex-col rounded-none border-y-0 border-r-0"
+      class="apple-popover fixed inset-y-3 right-3 z-[10001] flex w-[calc(100%-1.5rem)] max-w-sm flex-col rounded-[26px]"
     >
-      <div class="flex items-center justify-between border-b border-white/10 p-4">
+      <div class="flex items-center justify-between border-b border-[var(--border)] p-4">
         <div>
-          <h3 class="text-sm font-extrabold">💬 Episode Discussion</h3>
-          <p class="text-[11px] text-zinc-400">Room: {{ animeRoomId }}</p>
+          <h3 class="text-sm font-bold text-[var(--foreground)]">💬 Episode Discussion</h3>
+          <p class="text-[11px] text-[var(--muted-foreground)]">Room: {{ animeRoomId }}</p>
         </div>
         <div class="flex items-center gap-2">
           <button
             type="button"
-            class="rounded-xl bg-red-600/20 border border-red-500/40 px-2.5 py-1 text-[11px] font-bold text-red-400 hover:bg-red-600 hover:text-white"
+            class="apple-chip px-2.5 py-1 text-[11px] font-semibold text-primary"
             @click="shareToWatchParty"
           >
             🎉 Watch Party
           </button>
           <button
             type="button"
-            class="rounded-lg px-2 py-1 text-xs font-bold text-zinc-400 hover:text-white"
+            class="flex size-7 items-center justify-center rounded-full bg-[var(--apple-fill)] text-xs font-bold text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
             @click="showEpisodeChat = false"
           >
             ✕
@@ -233,143 +233,175 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <p v-if="sharePartyFeedback" class="bg-emerald-500/15 px-4 py-2 text-xs font-bold text-emerald-400">
+      <p v-if="sharePartyFeedback" class="bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-500">
         {{ sharePartyFeedback }}
       </p>
 
       <div class="flex-1 overflow-y-auto p-4 space-y-3">
-        <div v-if="loadingEpChat" class="py-10 text-center text-xs text-zinc-400">Loading comments...</div>
-        <div v-else-if="!epMessages.length" class="py-12 text-center text-xs text-zinc-400">
+        <div v-if="loadingEpChat" class="py-10 text-center text-xs text-[var(--muted-foreground)]">Loading comments...</div>
+        <div v-else-if="!epMessages.length" class="py-12 text-center text-xs text-[var(--muted-foreground)]">
           No comments on this episode yet. Drop the first reaction!
         </div>
         <div
           v-for="m in epMessages"
           :key="m.id"
-          class="rounded-2xl border border-white/10 bg-white/[0.04] p-3"
+          class="apple-inset rounded-2xl p-3"
         >
           <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold">{{ m.authorName || m.author }}</span>
-            <span class="text-[10px] text-zinc-500">{{ new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }}</span>
+            <span class="text-xs font-bold text-[var(--foreground)]">{{ m.authorName || m.author }}</span>
+            <span class="text-[10px] text-[var(--muted-foreground)]">{{ new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }}</span>
           </div>
-          <p class="mt-1 text-xs leading-relaxed">{{ m.text }}</p>
+          <p class="mt-1 text-xs leading-relaxed text-[var(--foreground)]">{{ m.text }}</p>
         </div>
       </div>
 
-      <form class="border-t border-white/10 p-3 flex gap-2" @submit.prevent="sendEpisodeComment">
+      <form class="border-t border-[var(--border)] p-3 flex gap-2" @submit.prevent="sendEpisodeComment">
         <input
           v-model="epText"
           type="text"
-          placeholder="Comment on this episode..."
-          class="flex-1 rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-xs text-white placeholder-zinc-500"
+          placeholder="Message episode chat..."
+          class="apple-input flex-1 px-3.5 py-2 text-xs"
         />
         <button
           type="submit"
           :disabled="postingEp"
-          class="rounded-xl bg-gradient-to-r from-red-600 to-rose-600 px-3.5 py-2 text-xs font-extrabold text-white"
+          class="apple-btn-primary px-4 py-2 text-xs"
         >
           Send
         </button>
       </form>
     </div>
 
-    <!-- Global Seasonal Effects, Shortcuts & Backup Modal -->
+    <!-- macOS Control Center Power Tools, Appearance & Seasons Sheet -->
     <div
       v-if="showShortcuts"
-      class="fixed inset-0 z-[10002] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+      class="fixed inset-0 z-[10002] flex items-center justify-center bg-black/45 p-4 backdrop-blur-md"
       @click.self="showShortcuts = false"
     >
-      <div class="kuroto-glass max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl p-6">
-        <div class="flex items-center justify-between border-b border-white/10 pb-3">
+      <div class="apple-popover max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-[28px] p-6">
+        <div class="flex items-center justify-between border-b border-[var(--border)] pb-3.5">
           <div>
-            <h2 class="text-lg font-extrabold">Kuroto Power Tools &amp; Seasons</h2>
-            <p class="text-xs text-zinc-400">Holiday themes, Dark/Light mode, shortcuts &amp; backup</p>
+            <h2 class="text-lg font-bold tracking-tight text-[var(--foreground)]">Kuroto Control Center</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Appearance, seasonal effects, shortcuts &amp; backup</p>
           </div>
-          <button type="button" class="rounded-xl px-2.5 py-1 text-xs font-bold text-zinc-400 hover:text-white" @click="showShortcuts = false">✕</button>
+          <button
+            type="button"
+            class="flex size-8 items-center justify-center rounded-full bg-[var(--apple-fill)] text-xs font-bold text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+            @click="showShortcuts = false"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Apple Appearance Mode Switcher -->
+        <div class="mt-4 flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--apple-surface-subtle)] p-3.5">
+          <div>
+            <p class="text-xs font-bold text-[var(--foreground)]">Appearance</p>
+            <p class="text-[11px] text-[var(--muted-foreground)]">Cupertino translucent material for Light &amp; Dark</p>
+          </div>
+          <div class="apple-segmented">
+            <button
+              type="button"
+              class="apple-segment"
+              :class="{ 'is-active': themeMode === 'light' }"
+              @click="setThemeMode('light')"
+            >
+              ☀️ Light
+            </button>
+            <button
+              type="button"
+              class="apple-segment"
+              :class="{ 'is-active': themeMode === 'dark' }"
+              @click="setThemeMode('dark')"
+            >
+              🌙 Dark
+            </button>
+          </div>
         </div>
 
         <!-- Seasonal & Holiday Effects Switcher -->
         <div class="mt-4">
           <div class="flex items-center justify-between">
-            <p class="text-xs font-extrabold uppercase tracking-wider text-zinc-300">Seasonal &amp; Holiday Effects</p>
-            <span class="text-[11px] font-bold text-red-400">Active: {{ activeSeason }}</span>
+            <p class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Seasonal &amp; Holiday Effects</p>
+            <span class="rounded-full bg-[var(--accent)] px-2.5 py-0.5 text-[11px] font-bold text-primary capitalize">{{ activeSeason }}</span>
           </div>
-          <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div class="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
             <button
               v-for="opt in SEASON_OPTIONS"
               :key="opt.id"
               type="button"
-              class="flex flex-col items-start rounded-xl border p-2.5 text-left transition-all"
+              class="flex flex-col items-start rounded-2xl border p-2.5 text-left transition-all"
               :class="seasonSetting === opt.id
-                ? 'border-red-500 bg-red-600/20 shadow-sm shadow-red-600/30'
-                : 'border-white/10 bg-white/[0.04] hover:border-red-500/40'"
+                ? 'border-primary bg-[var(--accent)] text-[var(--foreground)] shadow-sm'
+                : 'border-[var(--border)] bg-[var(--apple-surface-subtle)] text-[var(--foreground)] hover:bg-[var(--apple-fill)]'"
               @click="setSeasonMode(opt.id)"
             >
               <span class="text-lg">{{ opt.icon }}</span>
-              <span class="mt-1 text-xs font-bold">{{ opt.label }}</span>
+              <span class="mt-1 text-xs font-semibold">{{ opt.label }}</span>
             </button>
           </div>
         </div>
 
         <div class="mt-4 grid grid-cols-2 gap-2 text-xs">
-          <div class="flex items-center justify-between rounded-xl border border-white/10 bg-black/30 px-3 py-2">
-            <span class="text-zinc-300">Quick Search</span>
-            <kbd class="rounded bg-white/10 px-2 py-0.5 font-mono font-bold">⌘/Ctrl + S</kbd>
+          <div class="apple-inset flex items-center justify-between rounded-2xl px-3.5 py-2.5">
+            <span class="font-medium text-[var(--foreground)]">Quick Search</span>
+            <kbd class="kbd-chip c-a8yjwc">⌘/Ctrl + S</kbd>
           </div>
-          <div class="flex items-center justify-between rounded-xl border border-white/10 bg-black/30 px-3 py-2">
-            <span class="text-zinc-300">Shortcuts Menu</span>
-            <kbd class="rounded bg-white/10 px-2 py-0.5 font-mono font-bold">?</kbd>
+          <div class="apple-inset flex items-center justify-between rounded-2xl px-3.5 py-2.5">
+            <span class="font-medium text-[var(--foreground)]">Control Center</span>
+            <kbd class="kbd-chip c-a8yjwc">?</kbd>
           </div>
-          <div class="flex items-center justify-between rounded-xl border border-white/10 bg-black/30 px-3 py-2">
-            <span class="text-zinc-300">Play / Pause</span>
-            <kbd class="rounded bg-white/10 px-2 py-0.5 font-mono font-bold">Space / K</kbd>
+          <div class="apple-inset flex items-center justify-between rounded-2xl px-3.5 py-2.5">
+            <span class="font-medium text-[var(--foreground)]">Play / Pause</span>
+            <kbd class="kbd-chip c-a8yjwc">Space / K</kbd>
           </div>
-          <div class="flex items-center justify-between rounded-xl border border-white/10 bg-black/30 px-3 py-2">
-            <span class="text-zinc-300">Fullscreen / Mute</span>
-            <kbd class="rounded bg-white/10 px-2 py-0.5 font-mono font-bold">F / M</kbd>
+          <div class="apple-inset flex items-center justify-between rounded-2xl px-3.5 py-2.5">
+            <span class="font-medium text-[var(--foreground)]">Fullscreen / Mute</span>
+            <kbd class="kbd-chip c-a8yjwc">F / M</kbd>
           </div>
         </div>
 
         <div class="mt-4 flex flex-wrap gap-2">
           <button
             type="button"
-            class="flex-1 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 py-2.5 text-xs font-extrabold text-white shadow-lg shadow-red-600/30 hover:brightness-110"
+            class="apple-btn-primary flex-1 py-2.5 text-xs"
             @click="rollRandomAnime"
           >
             🎲 Random Anime
           </button>
           <button
             type="button"
-            class="kuroto-glass rounded-xl px-4 py-2.5 text-xs font-bold"
+            class="apple-btn-secondary px-4 py-2.5 text-xs"
             @click="toggleThemeMode"
           >
             {{ themeMode === 'light' ? '🌙 Dark Mode' : '☀️ Light Mode' }}
           </button>
           <NuxtLink
             to="/chat"
-            class="kuroto-glass rounded-xl px-4 py-2.5 text-xs font-bold"
+            class="apple-btn-secondary px-4 py-2.5 text-xs"
             @click="showShortcuts = false"
           >
             💬 Chat
           </NuxtLink>
         </div>
 
-        <div class="mt-4 rounded-2xl border border-white/10 bg-black/35 p-3.5">
-          <p class="text-xs font-extrabold">Portable Account &amp; Watchlist Backup</p>
-          <p class="mt-0.5 text-[11px] text-zinc-400">Export or restore your watchlist, progress, settings, and profile card locally anytime.</p>
-          <div class="mt-2.5 flex flex-wrap gap-2">
+        <div class="mt-4 rounded-2xl border border-[var(--border)] bg-[var(--apple-surface-subtle)] p-4">
+          <p class="text-xs font-bold text-[var(--foreground)]">Portable Account &amp; Watchlist Backup</p>
+          <p class="mt-0.5 text-[11px] text-[var(--muted-foreground)]">Export or restore your watchlist, progress, settings, and profile card locally anytime.</p>
+          <div class="mt-3 flex flex-wrap gap-2">
             <button
               type="button"
-              class="kuroto-glass rounded-xl px-3 py-1.5 text-xs font-bold hover:border-red-500/40"
+              class="apple-btn-secondary px-3.5 py-1.5 text-xs"
               @click="exportBackupJson"
             >
               ⬇ Export JSON
             </button>
-            <label class="kuroto-glass cursor-pointer rounded-xl px-3 py-1.5 text-xs font-bold hover:border-red-500/40">
+            <label class="apple-btn-secondary cursor-pointer px-3.5 py-1.5 text-xs">
               ⬆ Restore JSON
               <input type="file" accept=".json,application/json" class="hidden" @change="handleImportFile" />
             </label>
           </div>
-          <p v-if="backupFeedback" class="mt-2 text-xs font-semibold text-emerald-400">{{ backupFeedback }}</p>
+          <p v-if="backupFeedback" class="mt-2 text-xs font-semibold text-emerald-500">{{ backupFeedback }}</p>
         </div>
       </div>
     </div>

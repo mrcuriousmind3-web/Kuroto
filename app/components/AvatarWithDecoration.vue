@@ -128,13 +128,13 @@ const badgeSizeClass = computed(() => (isLarge.value ? 'size-5 border-[3px]' : '
     <img
       :src="src || '/avatar-fallback.svg'"
       :alt="alt"
-      class="relative z-10 h-full w-full bg-zinc-900 object-cover"
-      :class="decoration === 'win98-bevel' ? 'rounded-none' : 'rounded-full ring-2 ring-black'"
+      class="relative z-10 h-full w-full bg-[var(--apple-fill)] object-cover"
+      :class="decoration === 'win98-bevel' ? 'rounded-none' : 'rounded-full ring-2 ring-[var(--apple-canvas-elevated)]'"
     />
 
     <span
       v-if="showStatus && status"
-      class="absolute right-0 bottom-0 z-20 rounded-full border-[#0a0a0a]"
+      class="absolute right-0 bottom-0 z-20 rounded-full border-[var(--apple-canvas-elevated)]"
       :class="badgeSizeClass"
       :style="{ backgroundColor: statusMeta.color }"
       :title="statusMeta.label"
