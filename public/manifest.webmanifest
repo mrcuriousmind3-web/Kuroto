@@ -1,0 +1,26 @@
+{
+  "name": "Kuroto — Ad-Free Anime & Manga",
+  "short_name": "Kuroto",
+  "description": "Stream anime in HD and read manga free with zero ads, Liquid Crimson Glass UI, Discord profiles, and live chat.",
+  "start_url": "/home",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#050508",
+  "theme_color": "#dc2626",
+  "categories": ["entertainment", "video", "books", "social"],
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    { "name": "Browse Home", "url": "/home" },
+    { "name": "Search Anime", "url": "/search" },
+    { "name": "Friends & Chat", "url": "/chat" },
+    { "name": "Read Manga", "url": "/manga" }
+  ]
+}
