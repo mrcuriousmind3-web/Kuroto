@@ -38,6 +38,7 @@ export default defineNuxtConfig({
       meta: [
         { name: 'theme-color', content: '#dc2626' },
         { name: 'application-name', content: 'Kuroto' },
+        { name: 'apple-mobile-web-app-title', content: 'Kuroto' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'black-translucent' },
         { name: 'keywords', content: 'kuroto, watch anime free, ad-free anime streaming, anime sub dub, read manga online, anilist sync, android tv anime app' },
@@ -53,8 +54,10 @@ export default defineNuxtConfig({
         { name: 'twitter:image', content: '/og.svg' }
       ],
       link: [
+        { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/api/icon/192.png' },
+        { rel: 'icon', type: 'image/png', sizes: '512x512', href: '/api/icon/512.png' },
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
-        { rel: 'apple-touch-icon', href: '/favicon.svg' },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: '/api/icon/180.png' },
         { rel: 'manifest', href: '/manifest.webmanifest' }
       ]
     }
