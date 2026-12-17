@@ -43,7 +43,8 @@ const pageTitle = computed(() => {
   if (route.path === '/anime') return 'Anime - Watch Free on Kuroto'
   if (route.path === '/manga') return 'Manga - Read Free on Kuroto'
   const names = {
-    '/home': 'Home', '/watchlist': 'Watchlist', '/settings': 'Settings',
+    '/home': 'Home', '/chat': 'Friends & Chat', '/profile': 'Profile Studio',
+    '/watchlist': 'Watchlist', '/settings': 'Settings',
     '/search': 'Search', '/schedule': 'Schedule', '/continue-watching': 'Continue Watching',
     '/continue-reading': 'Continue Reading', '/terms': 'Terms', '/privacy': 'Privacy', '/source': 'Source Code'
   }
@@ -83,7 +84,6 @@ html, body {
   width: 100%;
   margin: 0;
   padding: 0;
-  background-color: #000;
 }
 
 *, *::before, *::after {
