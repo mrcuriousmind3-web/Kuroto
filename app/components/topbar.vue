@@ -8,11 +8,13 @@ import { useProfile } from '~/composables/useProfile'
 import { useWatchlist } from '~/composables/useWatchlist'
 import { useAniListClient } from '~/composables/useAniListClient'
 import { useThemeMode } from '~/composables/useThemeMode'
+import { useSeasonEffects } from '~/composables/useSeasonEffects'
 
 const { user, loggedIn, anilistConnected, openLoginModal, logout, init } = useAuth()
 const { profile, effectiveName, effectiveAvatar } = useProfile()
 const { fetchNotifications } = useAniListClient()
 const { themeMode, toggleThemeMode, initThemeMode } = useThemeMode()
+const { activeSeason, activeMeta, cycleSeasonMode, initSeasonMode } = useSeasonEffects()
 const restatusUrl = useRuntimeConfig().public.restatusUrl || 'https://github.com/mrcuriousmind3-web/Kuroto'
 const router = useRouter()
 
@@ -116,6 +118,7 @@ const timeAgo = (timestamp) => {
 onMounted(() => {
   init()
   initThemeMode()
+  initSeasonMode()
   hydrateRemote()
   window.addEventListener('scroll', handleScroll)
   window.addEventListener('keydown', handleKeydown)
@@ -204,7 +207,7 @@ onUnmounted(() => {
 
             <div class="hud-menu-head c-ow202j">
               <span class="hud-menu-seam c-ow202j" aria-hidden="true"></span>
-              <span class="hud-menu-head-text c-ow202j">Social, Library &amp; More</span>
+              <span class="hud-menu-head-text c-ow202j">Social, Effects &amp; More</span>
               <span class="hud-menu-ruler c-ow202j" aria-hidden="true"></span>
             </div>
 
@@ -229,8 +232,8 @@ onUnmounted(() => {
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-icon lucide lucide-chevron-right hud-menu-chev size-3.5"><path d="m9 18 6-6-6-6"></path></svg>
               </button>
               <button type="button" class="hud-menu-item c-ow202j w-full text-left" @click="openPowerTools">
-                <span class="hud-menu-icon c-ow202j">⌨️</span>
-                <span class="hud-menu-label c-ow202j">Shortcuts &amp; Backup (?)</span>
+                <span class="hud-menu-icon c-ow202j">{{ activeMeta.icon }}</span>
+                <span class="hud-menu-label c-ow202j">Seasons, Shortcuts &amp; Backup</span>
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-icon lucide lucide-chevron-right hud-menu-chev size-3.5"><path d="m9 18 6-6-6-6"></path></svg>
               </button>
               <NuxtLink to="/watchlist" active-class="is-active" class="hud-menu-item c-ow202j">
@@ -286,13 +289,24 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <NuxtLink to="/home" class="group -mr-2 flex shrink-0 items-center lg:-ml-1 c-ow202j">
+        <NuxtLink to="/home" class="group relative -mr-2 flex shrink-0 items-center lg:-ml-1 c-ow202j">
           <img src="/logo.svg" alt="Kuroto" class="h-10 w-auto transition-transform duration-300 group-hover:scale-102 sm:h-12 lg:h-14 c-ow202j">
+          <!-- Cute Santa Christmas Cap on Bunny Girl Logo during Christmas -->
+          <svg
+            v-if="activeSeason === 'christmas'"
+            viewBox="0 0 64 48"
+            class="pointer-events-none absolute -top-2.5 -left-1 z-20 size-7 -rotate-12 drop-shadow-[0_2px_6px_rgba(220,38,38,0.7)] sm:size-8"
+            aria-hidden="true"
+          >
+            <path d="M10 34 C14 14 34 6 50 16 C42 20 38 28 38 34 Z" fill="#dc2626" stroke="#991b1b" stroke-width="2"/>
+            <rect x="6" y="31" width="36" height="8" rx="4" fill="#ffffff" stroke="#fecaca" stroke-width="1"/>
+            <circle cx="52" cy="17" r="5.5" fill="#ffffff" stroke="#fecaca" stroke-width="1"/>
+          </svg>
         </NuxtLink>
 
         <button
           @click="isSearchOpen = true"
-          class="hidden min-w-[220px] items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-left text-gray-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl transition-all duration-300 hover:border-primary/50 hover:bg-white/[0.1] hover:text-white sm:flex xl:min-w-[280px] c-ow202j"
+          class="hidden min-w-[200px] items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-left text-gray-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl transition-all duration-300 hover:border-primary/50 hover:bg-white/[0.1] hover:text-white sm:flex xl:min-w-[260px] c-ow202j"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-icon lucide lucide-search size-5 text-gray-400 transition-colors group-hover:text-primary"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
           <span class="text-base font-medium c-ow202j">Search anime...</span>
@@ -310,6 +324,16 @@ onUnmounted(() => {
           aria-label="Search"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-icon lucide lucide-search size-5 transition-transform duration-300 group-hover:scale-110"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
+        </button>
+
+        <button
+          type="button"
+          class="kuroto-glass flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-bold transition-all hover:border-red-500/50"
+          :title="`Season Effect: ${activeMeta.label} (Click to switch)`"
+          @click="cycleSeasonMode"
+        >
+          <span>{{ activeMeta.icon }}</span>
+          <span class="hidden xl:inline">{{ activeMeta.label }}</span>
         </button>
 
         <button
@@ -345,7 +369,7 @@ onUnmounted(() => {
         <button
           type="button"
           class="kuroto-glass hidden items-center justify-center rounded-full px-2.5 py-1.5 text-xs font-extrabold transition-all hover:border-red-500/50 md:inline-flex"
-          title="Power Tools & Keyboard Shortcuts (?)"
+          title="Seasons, Power Tools & Shortcuts (?)"
           @click="openPowerTools"
         >
           ?
@@ -449,7 +473,7 @@ onUnmounted(() => {
                     <span class="rounded bg-primary/20 px-1.5 py-0.5 text-[10px] font-bold uppercase">Free</span>
                   </NuxtLink>
                   <button type="button" class="group flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm text-gray-300 transition-all duration-200 hover:bg-primary/10 hover:text-primary c-ow202j" @click="openPowerTools">
-                    <span>Shortcuts &amp; Backup</span>
+                    <span>Seasons, Shortcuts &amp; Backup</span>
                     <kbd class="rounded bg-white/10 px-1.5 py-0.5 text-[10px] font-mono">?</kbd>
                   </button>
                   <NuxtLink to="/settings" active-class="is-active" class="group flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-gray-300 transition-all duration-200 hover:bg-primary/10 hover:text-primary c-ow202j">

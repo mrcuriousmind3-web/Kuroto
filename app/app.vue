@@ -2,11 +2,13 @@
 import { onMounted, computed } from 'vue'
 import { useAuth } from '~/composables/useAuth'
 import { useThemeMode } from '~/composables/useThemeMode'
+import { useSeasonEffects } from '~/composables/useSeasonEffects'
 
 const route = useRoute()
 onMounted(() => {
   useAuth().init()
   useThemeMode().initThemeMode()
+  useSeasonEffects().initSeasonMode()
   try {
     window.open = () => null
   } catch {}
@@ -74,6 +76,7 @@ useHead(() => ({ title: pageTitle.value, titleTemplate: '%s' }))
       :throttle="0"
       class="loading-progress c-ow202j z-[9999]"
     />
+    <SeasonalEffectsOverlay />
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>

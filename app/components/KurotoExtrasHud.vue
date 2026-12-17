@@ -2,11 +2,13 @@
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useAuth } from '~/composables/useAuth'
 import { useThemeMode } from '~/composables/useThemeMode'
+import { useSeasonEffects } from '~/composables/useSeasonEffects'
 
 const route = useRoute()
 const router = useRouter()
 const { localLoggedIn, openLoginModal } = useAuth()
 const { themeMode, toggleThemeMode } = useThemeMode()
+const { seasonSetting, activeSeason, SEASON_OPTIONS, setSeasonMode } = useSeasonEffects()
 
 const showShortcuts = ref(false)
 const showEpisodeChat = ref(false)
@@ -110,7 +112,8 @@ function exportBackupJson() {
       'kuroto:watchlist',
       'kuroto:progress',
       'kuroto:ratings',
-      'kuroto:theme-mode'
+      'kuroto:theme-mode',
+      'kuroto:season-mode'
     ]
     const payload = {}
     for (const k of keys) {
@@ -269,19 +272,42 @@ onUnmounted(() => {
       </form>
     </div>
 
-    <!-- Global Keyboard Shortcuts & Backup Cheatsheet Modal -->
+    <!-- Global Seasonal Effects, Shortcuts & Backup Modal -->
     <div
       v-if="showShortcuts"
       class="fixed inset-0 z-[10002] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
       @click.self="showShortcuts = false"
     >
-      <div class="kuroto-glass w-full max-w-lg rounded-3xl p-6">
+      <div class="kuroto-glass max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-3xl p-6">
         <div class="flex items-center justify-between border-b border-white/10 pb-3">
           <div>
-            <h2 class="text-lg font-extrabold">Kuroto Power Tools &amp; Shortcuts</h2>
-            <p class="text-xs text-zinc-400">Theme switch, keyboard navigation, Random Roulette &amp; Backup</p>
+            <h2 class="text-lg font-extrabold">Kuroto Power Tools &amp; Seasons</h2>
+            <p class="text-xs text-zinc-400">Holiday themes, Dark/Light mode, shortcuts &amp; backup</p>
           </div>
           <button type="button" class="rounded-xl px-2.5 py-1 text-xs font-bold text-zinc-400 hover:text-white" @click="showShortcuts = false">✕</button>
+        </div>
+
+        <!-- Seasonal & Holiday Effects Switcher -->
+        <div class="mt-4">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-extrabold uppercase tracking-wider text-zinc-300">Seasonal &amp; Holiday Effects</p>
+            <span class="text-[11px] font-bold text-red-400">Active: {{ activeSeason }}</span>
+          </div>
+          <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <button
+              v-for="opt in SEASON_OPTIONS"
+              :key="opt.id"
+              type="button"
+              class="flex flex-col items-start rounded-xl border p-2.5 text-left transition-all"
+              :class="seasonSetting === opt.id
+                ? 'border-red-500 bg-red-600/20 shadow-sm shadow-red-600/30'
+                : 'border-white/10 bg-white/[0.04] hover:border-red-500/40'"
+              @click="setSeasonMode(opt.id)"
+            >
+              <span class="text-lg">{{ opt.icon }}</span>
+              <span class="mt-1 text-xs font-bold">{{ opt.label }}</span>
+            </button>
+          </div>
         </div>
 
         <div class="mt-4 grid grid-cols-2 gap-2 text-xs">
