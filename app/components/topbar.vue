@@ -108,14 +108,14 @@ onUnmounted(() => {
   <header
     class="fixed top-0 left-0 right-0 z-[9999] border-b c-ow202j"
     :style="{
-      backgroundColor: `rgba(0, 0, 0, ${scrollRatio * 0.85})`,
-      borderColor: `rgba(239, 68, 68, ${scrollRatio * 0.16})`,
-      backdropFilter: `blur(${scrollRatio * 40}px)`,
-      webkitBackdropFilter: `blur(${scrollRatio * 40}px)`
+      backgroundColor: `rgba(8, 8, 12, ${Math.max(0.28, scrollRatio * 0.72)})`,
+      borderColor: `rgba(255, 255, 255, ${0.07 + scrollRatio * 0.08})`,
+      backdropFilter: `blur(${16 + scrollRatio * 20}px) saturate(165%)`,
+      webkitBackdropFilter: `blur(${16 + scrollRatio * 20}px) saturate(165%)`
     }"
   >
-    <div class="pointer-events-none absolute inset-y-0 left-0 z-[-2] w-64 bg-gradient-to-r from-black/80 to-transparent md:w-[400px] c-ow202j" style="mask-image: linear-gradient(black 50%, transparent 100%);"></div>
-    <div class="pointer-events-none absolute inset-y-0 right-0 z-[-2] w-48 bg-gradient-to-l from-black/80 to-transparent md:w-64 c-ow202j" style="mask-image: linear-gradient(black 50%, transparent 100%);"></div>
+    <div class="pointer-events-none absolute inset-y-0 left-0 z-[-2] w-64 bg-gradient-to-r from-black/60 to-transparent md:w-[400px] c-ow202j" style="mask-image: linear-gradient(black 50%, transparent 100%);"></div>
+    <div class="pointer-events-none absolute inset-y-0 right-0 z-[-2] w-48 bg-gradient-to-l from-black/60 to-transparent md:w-64 c-ow202j" style="mask-image: linear-gradient(black 50%, transparent 100%);"></div>
 
     <div class="relative z-10 flex w-full items-center justify-between px-4 py-3 sm:px-6 c-ow202j">
       <div class="flex items-center gap-2 sm:gap-3 lg:gap-3 c-ow202j">
@@ -177,11 +177,18 @@ onUnmounted(() => {
 
             <div class="hud-menu-head c-ow202j">
               <span class="hud-menu-seam c-ow202j" aria-hidden="true"></span>
-              <span class="hud-menu-head-text c-ow202j">Library &amp; More</span>
+              <span class="hud-menu-head-text c-ow202j">Social, Library &amp; More</span>
               <span class="hud-menu-ruler c-ow202j" aria-hidden="true"></span>
             </div>
 
             <nav class="hud-menu-group c-ow202j" @click="isMenuOpen = false">
+              <NuxtLink to="/chat" active-class="is-active" class="hud-menu-item c-ow202j">
+                <span class="hud-menu-icon c-ow202j">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-icon lucide lucide-message-circle size-4"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"></path></svg>
+                </span>
+                <span class="hud-menu-label c-ow202j">Friends &amp; Chat</span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-icon lucide lucide-chevron-right hud-menu-chev size-3.5"><path d="m9 18 6-6-6-6"></path></svg>
+              </NuxtLink>
               <NuxtLink to="/profile" active-class="is-active" class="hud-menu-item c-ow202j">
                 <span class="hud-menu-icon c-ow202j">
                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-icon lucide lucide-sparkles size-4"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"></path></svg>
@@ -248,18 +255,18 @@ onUnmounted(() => {
 
         <button
           @click="isSearchOpen = true"
-          class="hidden min-w-[260px] items-center gap-3 rounded-xl border border-white/20 bg-black/40 px-4 py-2.5 text-left text-gray-300 backdrop-blur-sm transition-all duration-300 hover:border-primary/50 hover:bg-black/60 hover:text-white sm:flex xl:min-w-[320px] c-ow202j"
+          class="hidden min-w-[260px] items-center gap-3 rounded-2xl border border-white/15 bg-white/[0.06] px-4 py-2.5 text-left text-gray-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl transition-all duration-300 hover:border-primary/50 hover:bg-white/[0.1] hover:text-white sm:flex xl:min-w-[320px] c-ow202j"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-icon lucide lucide-search size-5 text-gray-400 transition-colors group-hover:text-primary"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
           <span class="text-base font-medium c-ow202j">Search anime...</span>
-          <div class="ml-auto flex items-center gap-1 text-xs text-gray-500 c-ow202j">
+          <div class="ml-auto flex items-center gap-1 text-xs text-gray-400 c-ow202j">
             <kbd class="rounded border border-white/20 bg-white/10 px-2 py-1 text-xs font-medium c-ow202j">⌘</kbd>
             <kbd class="rounded border border-white/20 bg-white/10 px-2 py-1 text-xs font-medium c-ow202j">S</kbd>
           </div>
         </button>
       </div>
 
-      <div class="flex items-center gap-1.5 c-ow202j">
+      <div class="flex items-center gap-2 c-ow202j">
         <button
           @click="isSearchOpen = true"
           class="group p-2 text-gray-400 transition-colors duration-300 hover:text-primary sm:hidden c-ow202j"
@@ -268,8 +275,17 @@ onUnmounted(() => {
           <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-icon lucide lucide-search size-5 transition-transform duration-300 group-hover:scale-110"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
         </button>
 
+        <NuxtLink
+          to="/chat"
+          class="flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-bold text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-xl transition-all hover:border-red-500/50 hover:bg-red-600/20 hover:text-white"
+          title="Discord Chat & Friends"
+        >
+          <span>💬</span>
+          <span class="hidden sm:inline">Chat</span>
+        </NuxtLink>
+
         <template v-if="loggedIn && user">
-          <div v-if="anilistConnected" ref="notificationMenuRef" class="relative mr-2 flex items-center c-ow202j">
+          <div v-if="anilistConnected" ref="notificationMenuRef" class="relative mr-1 flex items-center c-ow202j">
             <button
               @click="isNotificationOpen = !isNotificationOpen"
               class="group relative p-2 text-gray-400 transition-all duration-300 outline-none hover:text-primary c-ow202j"
@@ -288,7 +304,7 @@ onUnmounted(() => {
             >
               <div
                 v-if="isNotificationOpen"
-                class="absolute top-[calc(100%+8px)] -right-2 z-50 flex w-64 origin-top-right flex-col overflow-hidden rounded-xl border border-white/[0.08] bg-[#0a0a0a]/95 shadow-2xl shadow-black/80 backdrop-blur-2xl outline-none c-ow202j"
+                class="kuroto-glass absolute top-[calc(100%+8px)] -right-2 z-50 flex w-64 origin-top-right flex-col overflow-hidden rounded-2xl outline-none c-ow202j"
               >
                 <div class="h-1 w-full bg-gradient-to-r from-primary/60 via-primary to-primary/60 c-ow202j"></div>
                 <div class="scrollbar-thin max-h-[350px] min-h-[150px] overflow-y-auto c-ow202j relative">
@@ -324,7 +340,7 @@ onUnmounted(() => {
           <div ref="profileMenuRef" class="relative c-ow202j">
             <button
               @click="isProfileOpen = !isProfileOpen"
-              class="flex items-center gap-2.5 rounded-full border border-white/10 bg-black/60 px-2 py-1 transition-all duration-200 hover:border-primary/40 c-ow202j"
+              class="flex items-center gap-2.5 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] backdrop-blur-xl transition-all duration-200 hover:border-primary/50 hover:bg-white/[0.1] c-ow202j"
               aria-label="User Menu"
               :aria-expanded="isProfileOpen"
             >
@@ -353,10 +369,14 @@ onUnmounted(() => {
             >
               <div
                 v-if="isProfileOpen"
-                class="absolute top-[calc(100%+10px)] -right-2 z-50 w-72 origin-top-right overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0a0a0a]/98 p-2 shadow-2xl shadow-black/90 backdrop-blur-2xl outline-none c-ow202j"
+                class="kuroto-glass absolute top-[calc(100%+10px)] -right-2 z-50 w-72 origin-top-right overflow-hidden rounded-2xl p-2 outline-none c-ow202j"
               >
                 <DiscordProfileCard compact :show-stats="false" />
                 <div class="mt-2 flex flex-col gap-0.5 c-ow202j" @click="isProfileOpen = false">
+                  <NuxtLink to="/chat" active-class="is-active" class="group flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold text-white transition-all duration-200 hover:bg-white/10 c-ow202j">
+                    <span>Friends &amp; Chat</span>
+                    <span class="rounded bg-red-600/30 px-1.5 py-0.5 text-[10px] font-bold uppercase text-red-200">Discord</span>
+                  </NuxtLink>
                   <NuxtLink to="/profile" active-class="is-active" class="group flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm font-semibold text-primary transition-all duration-200 hover:bg-primary/15 c-ow202j">
                     <span>Customize Profile</span>
                     <span class="rounded bg-primary/20 px-1.5 py-0.5 text-[10px] font-bold uppercase">Free</span>
@@ -386,7 +406,7 @@ onUnmounted(() => {
           </div>
         </template>
         <template v-else>
-          <NuxtLink to="/profile" class="hidden items-center gap-2 rounded-full border border-white/10 bg-black/50 px-2.5 py-1 text-xs font-semibold text-zinc-200 transition-all hover:border-primary/40 hover:text-white sm:inline-flex" title="Customize Profile (Free)">
+          <NuxtLink to="/profile" class="hidden items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-xs font-semibold text-zinc-200 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-xl transition-all hover:border-primary/40 hover:text-white sm:inline-flex" title="Customize Profile (Free)">
             <AvatarWithDecoration
               :src="effectiveAvatar"
               :decoration="profile.avatarDecoration"
@@ -395,7 +415,7 @@ onUnmounted(() => {
             />
             <span>Profile</span>
           </NuxtLink>
-          <button @click="openLoginModal()" class="header-cta c-ow202j ml-1 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white transition-all hover:bg-primary/90 shadow-md shadow-primary/25">Sign In</button>
+          <button @click="openLoginModal()" class="header-cta c-ow202j ml-1 rounded-xl bg-gradient-to-r from-red-600 to-rose-600 px-4 py-2 text-sm font-bold text-white shadow-lg shadow-red-600/30 transition-all hover:brightness-110">Sign In</button>
         </template>
       </div>
     </div>
