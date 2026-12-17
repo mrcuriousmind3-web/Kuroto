@@ -14,7 +14,7 @@ export function useThemeMode() {
     html.style.colorScheme = next
     const meta = document.querySelector('meta[name="theme-color"]')
     if (meta) {
-      meta.setAttribute('content', next === 'light' ? '#fef2f2' : '#dc2626')
+      meta.setAttribute('content', next === 'light' ? '#f2f2f7' : '#0b0b0f')
     }
   }
 
@@ -35,13 +35,17 @@ export function useThemeMode() {
 
   const initThemeMode = () => {
     if (!import.meta.client) return
+    let resolved = 'dark'
     try {
       const saved = window.localStorage.getItem(THEME_STORAGE_KEY)
       if (saved === 'light' || saved === 'dark') {
-        themeMode.value = saved
+        resolved = saved
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+        resolved = 'light'
       }
     } catch {}
-    applyThemeToDom(themeMode.value)
+    themeMode.value = resolved
+    applyThemeToDom(resolved)
   }
 
   return {
