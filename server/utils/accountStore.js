@@ -149,8 +149,8 @@ export function getSessionUsername(event) {
   return verifySessionToken(token)
 }
 
-function hashKey(username) {
-  return crypto.createHash('sha256').update(normalizeUsername(username)).digest('hex').slice(0, 32)
+export function hashKey(rawKey) {
+  return crypto.createHash('sha256').update(String(rawKey || '').trim().toLowerCase()).digest('hex').slice(0, 32)
 }
 
 function getCloudflareKv(event) {
@@ -201,7 +201,7 @@ async function writeTmpRecord(folder, key, data) {
   } catch {}
 }
 
-async function readStoreRecord(prefix, tmpFolder, key, validateFn, event = null) {
+export async function readStoreRecord(prefix, tmpFolder, key, validateFn, event = null) {
   const cacheKey = `${prefix}:${key}`
   const blobPath = `${tmpFolder}/${key}.json`
 
@@ -249,7 +249,7 @@ async function readStoreRecord(prefix, tmpFolder, key, validateFn, event = null)
   return validateFn(local) ? local : null
 }
 
-async function writeStoreRecord(prefix, tmpFolder, key, payload, event = null) {
+export async function writeStoreRecord(prefix, tmpFolder, key, payload, event = null) {
   const cacheKey = `${prefix}:${key}`
   const blobPath = `${tmpFolder}/${key}.json`
 
@@ -293,6 +293,50 @@ async function writeStoreRecord(prefix, tmpFolder, key, payload, event = null) {
   return payload
 }
 
+export async function readDirectoryUsers(event = null) {
+  const rec = await readStoreRecord(
+    'dir',
+    'kuroto-directory',
+    'users-v1',
+    (obj) => Boolean(obj && Array.isArray(obj.users)),
+    event
+  )
+  return rec?.users || []
+}
+
+export async function upsertDirectoryUser(account, event = null) {
+  if (!account?.username) return
+  try {
+    const pub = toPublicUser(account)
+    const entry = {
+      username: pub.username,
+      name: pub.name,
+      role: pub.role,
+      devTitle: pub.devTitle || '',
+      avatar: pub.avatar?.large || '/avatar-fallback.svg',
+      profile: {
+        displayName: pub.profile?.displayName || pub.name,
+        bio: pub.profile?.bio || '',
+        status: pub.profile?.status || 'online',
+        customStatusEmoji: pub.profile?.customStatusEmoji || '',
+        customStatusText: pub.profile?.customStatusText || '',
+        avatarDecoration: pub.profile?.avatarDecoration || 'bunny-ears',
+        bannerPreset: pub.profile?.bannerPreset || 'crimson-eclipse',
+        profileEffect: pub.profile?.profileEffect || 'none',
+        nameplateStyle: pub.profile?.nameplateStyle || 'crimson-glow',
+        themeColors: pub.profile?.themeColors || { primary: '#dc2626', accent: '#18181b' },
+        badges: Array.isArray(pub.profile?.badges) ? pub.profile.badges : [],
+        favoriteGenres: Array.isArray(pub.profile?.favoriteGenres) ? pub.profile.favoriteGenres : []
+      },
+      lastSeenAt: Date.now()
+    }
+    const existing = await readDirectoryUsers(event)
+    const filtered = existing.filter(u => u && u.username !== entry.username)
+    const next = [entry, ...filtered].slice(0, 200)
+    await writeStoreRecord('dir', 'kuroto-directory', 'users-v1', { users: next, updatedAt: Date.now() }, event)
+  } catch {}
+}
+
 export async function readAccount(username, event = null) {
   const key = hashKey(username)
   return await readStoreRecord(
@@ -310,7 +354,9 @@ export async function writeAccount(account, event = null) {
     ...account,
     updatedAt: Date.now()
   }
-  return await writeStoreRecord('acct', 'kuroto-accounts', key, payload, event)
+  await writeStoreRecord('acct', 'kuroto-accounts', key, payload, event)
+  await upsertDirectoryUser(payload, event)
+  return payload
 }
 
 export async function readPerkGrant(username, event = null) {
