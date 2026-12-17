@@ -14,20 +14,14 @@ export const SEASON_OPTIONS = [
 ]
 
 export function detectCalendarSeason(date = new Date()) {
-  const m = date.getMonth() + 1 // 1-12
-  const d = date.getDate() // 1-31
+  const m = date.getMonth() + 1
+  const d = date.getDate()
 
-  // Christmas festive window: Dec 15 - Dec 31
   if (m === 12 && d >= 15) return 'christmas'
-  // Winter: Dec 1-14, Jan, Feb
   if (m === 12 || m <= 2) return 'winter'
-  // Spring: Mar - May
   if (m >= 3 && m <= 5) return 'spring'
-  // Summer: Jun 1 - Aug 19
   if (m >= 6 && (m < 8 || d < 20)) return 'summer'
-  // School Return Days: Aug 20 - Sep 15
   if ((m === 8 && d >= 20) || (m === 9 && d <= 15)) return 'back-to-school'
-  // Autumn: Sep 16 - Nov 30
   return 'autumn'
 }
 

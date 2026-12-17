@@ -45,7 +45,6 @@ const festiveBulbs = computed(() => {
       class="pointer-events-none fixed inset-0 z-[45] overflow-hidden select-none"
       aria-hidden="true"
     >
-      <!-- Twinkling Christmas String Lights at very top -->
       <div
         v-if="activeSeason === 'christmas'"
         class="fixed top-0 left-0 right-0 z-[10000] flex justify-around px-2 pt-0.5 opacity-85"
@@ -62,13 +61,11 @@ const festiveBulbs = computed(() => {
         />
       </div>
 
-      <!-- Summer Golden Top Lens Rays -->
       <div
         v-if="activeSeason === 'summer'"
         class="fixed -top-24 right-8 h-72 w-72 rounded-full bg-gradient-to-br from-amber-300/20 via-orange-500/10 to-transparent blur-3xl"
       />
 
-      <!-- Drifting / Falling Seasonal Particles -->
       <span
         v-for="p in particles"
         :key="p.id"
