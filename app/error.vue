@@ -16,7 +16,7 @@ const handleError = () => clearError({ redirect: '/' })
     <div class="flex w-full min-h-screen flex-col items-center justify-center bg-[var(--background)] text-[var(--foreground)] px-4 py-24">
       <div class="apple-sheet rounded-[28px] p-8 sm:p-10 max-w-lg w-full text-center space-y-6">
         <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[rgba(var(--primary-rgb),0.12)] border border-[rgba(var(--primary-rgb),0.25)]">
-          <img src="/kuroto-bunny.svg" alt="Kuroto" class="h-9 w-9" />
+          <img src="/logo.svg" alt="Kuroto" class="h-9 w-9" />
         </div>
 
         <div class="space-y-2">

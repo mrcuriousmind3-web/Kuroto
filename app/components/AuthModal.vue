@@ -29,7 +29,7 @@
     >
       <div class="relative w-full px-6 pt-7 pb-6 sm:px-7">
         <div class="mb-5 flex items-center gap-3.5">
-          <img src="/api/icon/192.png" alt="Kuroto" class="h-12 w-12 rounded-2xl border border-[var(--border)] object-cover shadow-md" />
+          <img src="/logo.svg" alt="Kuroto" class="h-12 w-12 rounded-2xl border border-[var(--border)] object-cover shadow-md" />
           <div>
             <div class="text-xl font-bold tracking-tight text-[var(--foreground)]">
               Kuroto Account
