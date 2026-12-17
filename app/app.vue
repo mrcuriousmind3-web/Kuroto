@@ -7,6 +7,32 @@ onMounted(() => {
   try {
     window.open = () => null
   } catch {}
+
+  let lastAutoNextKey = ''
+  let lastSkippedIntroKey = ''
+  let lastSkippedOutroKey = ''
+  window.addEventListener('message', (e) => {
+    if (e.data?.source !== 'anikage-player' || e.data?.type !== 'time') return
+    const { currentTime, duration, intro, outro } = e.data
+    if (typeof currentTime !== 'number') return
+    try {
+      const prefs = JSON.parse(window.localStorage.getItem('kuroto:player-prefs') || '{}')
+      const iframe = document.querySelector('iframe')
+      const key = window.location.pathname
+      if (prefs.autoSkipIntro && intro?.end && currentTime >= (intro.start || 0) && currentTime < intro.end - 1 && lastSkippedIntroKey !== key) {
+        lastSkippedIntroKey = key
+        iframe?.contentWindow?.postMessage({ source: 'anikage-player-host', type: 'seek', time: intro.end }, '*')
+      }
+      if ((prefs.autoSkip || prefs.skipOutro) && outro?.start && currentTime >= outro.start && currentTime < (outro.end || duration || 99999) - 1 && lastSkippedOutroKey !== key) {
+        lastSkippedOutroKey = key
+        iframe?.contentWindow?.postMessage({ source: 'anikage-player-host', type: 'seek', time: outro.end || duration }, '*')
+      }
+      if (prefs.autoNext !== false && duration > 60 && currentTime >= duration - 1.5 && lastAutoNextKey !== key) {
+        lastAutoNextKey = key
+        window.postMessage({ source: 'anikage-player', type: 'ended', currentTime, duration }, '*')
+      }
+    } catch {}
+  })
 })
 
 const { progress, isLoading } = useLoadingIndicator()
