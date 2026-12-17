@@ -1,16 +1,20 @@
 <template>
-  <div style="padding-top:65px" class="-mt-16 text-white">
-    <div v-if="error" class="px-4 py-16 text-center text-sm text-muted-foreground sm:px-6">
+  <div style="padding-top:65px" class="-mt-16 text-[var(--foreground)]">
+    <div v-if="error" class="px-4 py-16 text-center text-sm text-[var(--muted-foreground)] sm:px-6">
       Couldn't load the manga feed. Please try again shortly.
     </div>
 
     <template v-else>
-      <!-- ================= Hero ================= -->
-      <div v-if="pending" class="h-[70vh] w-full animate-pulse bg-zinc-900 sm:h-[60vh] lg:h-[70vh]" />
-      <section v-else class="mb-8">
+      <!-- ================= Hero (Apple Books / TV+ Framed Showcase) ================= -->
+      <section class="mx-auto max-w-[1640px] px-3 pt-4 pb-6 sm:px-6">
         <div
+          v-if="pending"
+          class="h-[62vh] w-full animate-pulse rounded-[28px] bg-[var(--apple-fill)] sm:h-[58vh] lg:h-[66vh]"
+        />
+        <div
+          v-else
           aria-label="Hero carousel"
-          class="relative h-[70vh] w-full overflow-hidden select-none sm:h-[60vh] lg:h-[70vh] cursor-grab touch-pan-y"
+          class="relative h-[62vh] w-full overflow-hidden rounded-[28px] shadow-[var(--apple-shadow-popover)] ring-1 ring-black/10 dark:ring-white/10 select-none sm:h-[58vh] lg:h-[66vh] cursor-grab touch-pan-y bg-[#0b0b0f]"
           :class="heroDragging && 'cursor-grabbing'"
           role="region"
           @mouseenter="heroPaused = true"
@@ -32,10 +36,10 @@
                 transition: 'opacity 700ms ease-in-out',
               }"
             >
-              <div class="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-black/30" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/65 to-black/25" />
             </div>
 
-            <!-- Desktop / landscape: blurred cover backdrop + sharp poster -->
+            <!-- Desktop / landscape: blurred cover backdrop + sharp centered cover -->
             <div
               aria-hidden="true"
               class="absolute inset-0 hidden sm:block"
@@ -45,11 +49,11 @@
               }"
             >
               <div
-                class="absolute inset-0 scale-110 bg-cover bg-center blur-3xl brightness-[0.5]"
+                class="absolute inset-0 scale-110 bg-cover bg-center blur-3xl brightness-[0.45]"
                 :style="{ backgroundImage: `url(${getThumbnail(manga)})` }"
               />
-              <div class="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent" />
-              <div class="absolute inset-0 bg-gradient-to-r from-black/90 via-black/30 to-transparent" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent" />
+              <div class="absolute inset-0 bg-gradient-to-r from-black/85 via-black/35 to-transparent" />
 
               <div class="absolute inset-0 hidden items-center justify-center sm:flex">
                 <div class="relative">
@@ -63,19 +67,19 @@
                     :alt="getMangaTitle(manga.title)"
                     loading="lazy"
                     decoding="async"
-                    class="relative aspect-[2/3] h-[320px] rounded-xl object-cover shadow-2xl ring-1 ring-white/10 sm:h-[400px] lg:h-[500px] xl:h-[560px]"
+                    class="relative aspect-[2/3] h-[300px] rounded-2xl object-cover shadow-2xl ring-1 ring-white/15 sm:h-[360px] lg:h-[440px] xl:h-[500px]"
                   />
                 </div>
               </div>
             </div>
           </template>
 
-          <div class="absolute right-0 bottom-0 left-0 p-6 sm:p-10 lg:p-16">
+          <div class="absolute right-0 bottom-0 left-0 p-6 sm:p-10 lg:p-14">
             <div
               v-for="(manga, index) in heroSlides"
               :key="manga.id"
               :aria-hidden="index !== heroActive"
-              class="absolute right-6 bottom-6 left-6 max-w-2xl text-center sm:right-10 sm:bottom-10 sm:left-10 sm:max-w-sm sm:text-left md:max-w-md lg:right-16 lg:bottom-16 lg:left-16 lg:max-w-xl"
+              class="absolute right-6 bottom-6 left-6 max-w-2xl text-center sm:right-10 sm:bottom-10 sm:left-10 sm:max-w-sm sm:text-left md:max-w-md lg:right-14 lg:bottom-14 lg:left-14 lg:max-w-xl"
               :style="{
                 opacity: index === heroActive ? 1 : 0,
                 transform: index === heroActive ? 'translateY(0px)' : 'translateY(12px)',
@@ -83,142 +87,97 @@
                 pointerEvents: index === heroActive ? 'auto' : 'none',
               }"
             >
-              <div class="mb-4 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+              <div class="mb-3 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
                 <span
                   v-if="manga.type"
-                  class="rounded bg-black/80 px-2 py-1 text-sm font-semibold text-primary uppercase"
+                  class="rounded-full border border-white/15 bg-black/55 px-3 py-1 text-xs font-semibold text-white uppercase backdrop-blur-md"
                 >
                   {{ manga.type }}
                 </span>
                 <span
                   v-if="manga.isAdult"
-                  class="rounded bg-red-600/90 px-2 py-1 text-sm font-semibold text-white"
+                  class="rounded-full bg-red-600/90 px-3 py-1 text-xs font-semibold text-white"
                 >
                   18+
                 </span>
               </div>
 
-              <h1 class="mb-6 line-clamp-2 text-2xl leading-tight font-bold text-white sm:text-4xl lg:text-5xl">
+              <h1 class="mb-5 line-clamp-2 text-2xl leading-tight font-bold tracking-tight text-white sm:text-4xl lg:text-5xl drop-shadow-md">
                 {{ getMangaTitle(manga.title) }}
               </h1>
 
-              <div class="mt-4 flex flex-nowrap items-center justify-center gap-3 sm:justify-start sm:gap-4 lg:gap-6">
+              <div class="mt-4 flex flex-nowrap items-center justify-center gap-3 sm:justify-start">
                 <NuxtLink
                   :to="`/manga/${manga.slug || manga.id}`"
-                  class="group relative flex -skew-x-12 items-center justify-center overflow-hidden bg-primary px-5 py-2 transition-all duration-300 hover:scale-105 hover:bg-primary/90 hover:shadow-[0_0_30px_rgba(0,0,0,0.5)] hover:shadow-primary/50 sm:px-8 sm:py-3"
+                  class="apple-btn-primary rounded-full px-6 py-2.5 text-sm font-semibold sm:px-7 sm:py-3"
                 >
-                  <div class="absolute -top-1.5 -left-1.5 flex size-5 items-center justify-center bg-black/20" />
-                  <div class="absolute -right-1.5 -bottom-1.5 flex size-5 items-center justify-center bg-white/20" />
-                  <div
-                    class="pointer-events-none absolute inset-0 flex h-full w-full [transform:translateX(-150%)] justify-center group-hover:[transform:translateX(150%)] group-hover:duration-1000"
+                  <svg
+                    aria-hidden="true"
+                    class="size-4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    viewBox="0 0 24 24"
                   >
-                    <div class="relative h-full w-12 bg-white/40 blur-[2px]" />
-                  </div>
-                  <div class="relative z-10 flex whitespace-nowrap skew-x-12 items-center gap-2 text-xs font-black tracking-[0.2em] text-white uppercase sm:text-sm">
-                    <svg
-                      aria-hidden="true"
-                      class="lucide-icon lucide lucide-book-open size-4 sm:size-5"
-                      fill="none"
-                      height="24"
-                      stroke="currentColor"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      viewBox="0 0 24 24"
-                      width="24"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path d="M12 7v14" />
-                      <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
-                    </svg>
-                    <span>Read Now</span>
-                  </div>
+                    <path d="M12 7v14" />
+                    <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+                  </svg>
+                  <span>Read Now</span>
                 </NuxtLink>
 
                 <NuxtLink
                   :to="`/manga/${manga.slug || manga.id}`"
-                  class="group relative flex -skew-x-12 items-center justify-center overflow-hidden border border-white/20 bg-black/60 px-5 py-2 transition-all duration-300 hover:scale-105 hover:border-primary/80 hover:bg-black/80 sm:px-8 sm:py-3"
+                  class="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-white/15 px-6 py-2.5 text-sm font-semibold text-white backdrop-blur-xl transition-all hover:bg-white/25 active:scale-95 sm:px-7 sm:py-3"
                 >
-                  <div class="absolute top-0 right-0 h-full w-1 bg-white/10 transition-colors group-hover:bg-primary/50" />
-                  <div
-                    class="absolute inset-0 bg-gradient-to-r from-primary/0 via-primary/10 to-primary/0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                  />
-                  <div class="relative z-10 flex whitespace-nowrap skew-x-12 items-center gap-2 text-xs font-bold tracking-[0.2em] text-white uppercase sm:text-sm">
-                    <svg
-                      aria-hidden="true"
-                      class="lucide-icon lucide lucide-plus size-4 transition-transform group-hover:rotate-90 sm:size-5"
-                      fill="none"
-                      height="24"
-                      stroke="currentColor"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      viewBox="0 0 24 24"
-                      width="24"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path d="M5 12h14" />
-                      <path d="M12 5v14" />
-                    </svg>
-                    <span>Details</span>
-                  </div>
+                  <svg
+                    aria-hidden="true"
+                    class="size-4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    viewBox="0 0 24 24"
+                  >
+                    <path d="M5 12h14" />
+                    <path d="M12 5v14" />
+                  </svg>
+                  <span>Details</span>
                 </NuxtLink>
               </div>
             </div>
           </div>
 
-          <div class="absolute top-20 right-4 z-40 flex gap-2">
+          <div class="absolute top-5 right-5 z-40 flex gap-2">
             <button
               aria-label="Previous slide"
-              class="rounded border border-white/10 bg-black/60 p-2 text-white backdrop-blur-sm transition-colors duration-200 hover:bg-black/80"
+              class="flex size-9 items-center justify-center rounded-full border border-white/20 bg-black/45 text-white backdrop-blur-xl transition-all hover:bg-black/70 active:scale-95"
               @click="heroPrev"
             >
-              <svg
-                aria-hidden="true"
-                class="lucide-icon lucide lucide-chevron-left size-5"
-                fill="none"
-                height="24"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                viewBox="0 0 24 24"
-                width="24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
+              <svg aria-hidden="true" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
                 <path d="m15 18-6-6 6-6" />
               </svg>
             </button>
             <button
               aria-label="Next slide"
-              class="rounded border border-white/10 bg-black/60 p-2 text-white backdrop-blur-sm transition-colors duration-200 hover:bg-black/80"
+              class="flex size-9 items-center justify-center rounded-full border border-white/20 bg-black/45 text-white backdrop-blur-xl transition-all hover:bg-black/70 active:scale-95"
               @click="heroNext"
             >
-              <svg
-                aria-hidden="true"
-                class="lucide-icon lucide lucide-chevron-right size-5"
-                fill="none"
-                height="24"
-                stroke="currentColor"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                viewBox="0 0 24 24"
-                width="24"
-                xmlns="http://www.w3.org/2000/svg"
-              >
+              <svg aria-hidden="true" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
                 <path d="m9 18 6-6-6-6" />
               </svg>
             </button>
           </div>
 
-          <div class="absolute right-6 bottom-6 hidden items-center gap-2 sm:right-10 sm:bottom-10 sm:flex">
+          <div class="absolute right-6 bottom-6 hidden items-center gap-1.5 sm:right-10 sm:bottom-10 sm:flex">
             <button
               v-for="(manga, index) in heroSlides"
               :key="manga.id"
               :aria-label="`Go to ${getMangaTitle(manga.title)}`"
-              class="h-1.5 rounded-full bg-white/30 transition-[width,background-color] duration-300 hover:bg-white/50"
-              :class="index === heroActive ? 'w-8 !bg-primary' : 'w-2'"
+              class="h-1.5 rounded-full bg-white/35 transition-[width,background-color] duration-300 hover:bg-white/60"
+              :class="index === heroActive ? 'w-7 !bg-white' : 'w-1.5'"
               @click="heroActive = index"
             />
           </div>
@@ -226,101 +185,111 @@
       </section>
 
       <!-- ================= Main content + sidebar ================= -->
-      <div class="grid grid-cols-1 gap-6 px-4 sm:px-6 lg:grid-cols-12">
-        <div class="space-y-8 lg:col-span-8 xl:col-span-9">
+      <div class="mx-auto grid max-w-[1640px] grid-cols-1 gap-7 px-4 sm:px-6 lg:grid-cols-12">
+        <div class="space-y-10 lg:col-span-8 xl:col-span-9">
           <!-- Continue Reading Section -->
           <section v-if="continueReadingManga.length > 0">
-            <div class="mb-5 flex items-center justify-between">
-              <div class="flex items-center gap-3">
-                <div class="h-6 w-1 rounded-full bg-primary" />
-                <h2 class="relative inline-flex items-center text-xl font-bold text-white sm:text-2xl">
+            <div class="mb-4 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="h-5 w-1.5 rounded-full bg-primary" />
+                <h2 class="text-xl font-bold tracking-tight text-[var(--foreground)] sm:text-2xl">
                   Continue Reading
                 </h2>
               </div>
-              <NuxtLink to="/continue-reading" class="text-sm font-medium text-gray-400 transition-colors hover:text-white">View all →</NuxtLink>
+              <NuxtLink
+                to="/continue-reading"
+                class="rounded-full px-3 py-1 text-xs font-semibold text-[var(--muted-foreground)] transition-colors hover:bg-[var(--apple-fill)] hover:text-primary"
+              >
+                View all →
+              </NuxtLink>
             </div>
-              <div class="flex -ms-4 ml-0 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory pb-4">
-                <div v-for="item in continueReadingManga" :key="item.id" data-slot="carousel-item" role="group" aria-roledescription="slide" class="min-w-0 shrink-0 grow-0 ps-4 basis-[48%] pl-4 sm:basis-[48%] md:basis-1/3 lg:basis-1/4 snap-start" data-embla-slide="">
-                  <NuxtLink :to="item.href" class="group/cw relative block select-none">
-                    <div class="relative cursor-pointer">
-                      <div class="relative aspect-video overflow-hidden rounded-md">
-                        <img loading="lazy" decoding="async" :src="item.cover" class="h-full w-full transform object-cover transition-transform duration-300 group-hover/cw:scale-105 opacity-100" :alt="item.title">
-                        
-                        <div class="absolute inset-0 flex items-center justify-center bg-black/50 opacity-0 transition-opacity duration-300 group-hover/cw:opacity-100">
-                          <button class="rounded-full bg-primary p-2 text-white shadow-lg shadow-primary/40 hover:bg-primary/90" aria-label="Read">
-                            <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
-                          </button>
-                        </div>
-                        
-                        <div class="absolute top-2 left-2 rounded bg-black/70 px-2 py-1 text-sm text-white">{{ item.ageRating }}</div>
-                        
-                        <button type="button" @click.prevent="removeContinueReading(item)" class="absolute top-2 right-2 rounded-md bg-black/70 p-1.5 transition-all duration-300 hover:bg-primary hover:text-white md:opacity-0 md:group-hover/cw:opacity-100" aria-label="Remove from continue reading">
-                          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="lucide-icon lucide lucide-x h-4 w-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
-                        </button>
-                        
-                        <div class="absolute right-0 bottom-0 left-0 h-1 bg-gray-600">
-                          <div class="h-full bg-primary transition-[width] duration-500" :style="{ width: `${item.progressPercentage}%` }"></div>
-                        </div>
-                        
-                        <div class="absolute right-2 bottom-2 rounded bg-black/70 px-2 py-1 text-sm text-white">{{ item.timeString }}</div>
+
+            <div class="flex -ms-4 ml-0 overflow-x-auto no-scrollbar scroll-smooth snap-x snap-mandatory pb-2">
+              <div
+                v-for="item in continueReadingManga"
+                :key="item.id"
+                data-slot="carousel-item"
+                role="group"
+                aria-roledescription="slide"
+                class="min-w-0 shrink-0 grow-0 ps-4 basis-[55%] pl-4 sm:basis-[44%] md:basis-1/3 lg:basis-1/4 snap-start"
+                data-embla-slide=""
+              >
+                <NuxtLink :to="item.href" class="group/cw relative block select-none">
+                  <div class="relative cursor-pointer">
+                    <div class="relative aspect-video overflow-hidden rounded-2xl shadow-[var(--apple-shadow)] ring-1 ring-black/10 dark:ring-white/10">
+                      <img
+                        loading="lazy"
+                        decoding="async"
+                        :src="item.cover"
+                        class="h-full w-full transform object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/cw:scale-105 opacity-100"
+                        :alt="item.title"
+                      >
+                      <div class="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+
+                      <div class="absolute inset-0 flex items-center justify-center bg-black/35 opacity-0 backdrop-blur-[2px] transition-opacity duration-300 group-hover/cw:opacity-100">
+                        <span class="flex size-11 items-center justify-center rounded-full bg-primary text-white shadow-lg shadow-primary/40">
+                          <svg class="h-5 w-5 translate-x-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
+                        </span>
                       </div>
-                      <h3 class="mt-2 truncate text-sm font-medium text-white">{{ item.title }}</h3>
+
+                      <div class="absolute top-2 left-2 rounded-full bg-black/60 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-md">
+                        {{ item.ageRating }}
+                      </div>
+
+                      <button
+                        type="button"
+                        @click.prevent="removeContinueReading(item)"
+                        class="absolute top-2 right-2 flex size-7 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-md transition-all duration-200 hover:bg-primary md:opacity-0 md:group-hover/cw:opacity-100"
+                        aria-label="Remove from continue reading"
+                      >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>
+                        </svg>
+                      </button>
+
+                      <div class="absolute right-0 bottom-0 left-0 h-1 bg-white/25">
+                        <div class="h-full bg-primary transition-[width] duration-500" :style="{ width: `${item.progressPercentage}%` }"></div>
+                      </div>
+
+                      <div class="absolute right-2 bottom-2.5 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
+                        {{ item.timeString }}
+                      </div>
                     </div>
-                  </NuxtLink>
-                </div>
+                    <h3 class="mt-2 truncate text-sm font-semibold text-[var(--foreground)] transition-colors group-hover/cw:text-primary">
+                      {{ item.title }}
+                    </h3>
+                  </div>
+                </NuxtLink>
               </div>
+            </div>
           </section>
 
           <section v-for="section in gridSections" :key="section.key">
-            <div class="mb-5 flex items-center justify-between">
-              <div class="flex items-center gap-3">
-                <div class="h-6 w-1 rounded-full bg-primary" />
-                <h2 class="relative inline-flex items-center text-xl font-bold text-white sm:text-2xl">
+            <div class="mb-4 flex items-center justify-between">
+              <div class="flex items-center gap-2.5">
+                <div class="h-5 w-1.5 rounded-full bg-primary" />
+                <h2 class="text-xl font-bold tracking-tight text-[var(--foreground)] sm:text-2xl">
                   {{ section.title }}
                 </h2>
               </div>
-              <div class="flex items-center gap-1">
+              <div class="flex items-center gap-1.5">
                 <button
                   aria-label="Previous"
-                  class="flex size-7 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-white/40 disabled:pointer-events-none disabled:opacity-30"
+                  class="apple-pill flex size-8 items-center justify-center !p-0 disabled:pointer-events-none disabled:opacity-35"
                   :disabled="pages[section.key] === 0"
                   @click="pages[section.key]--"
                 >
-                  <svg
-                    aria-hidden="true"
-                    class="lucide-icon lucide lucide-chevron-left size-4"
-                    fill="none"
-                    height="24"
-                    stroke="currentColor"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    viewBox="0 0 24 24"
-                    width="24"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
+                  <svg aria-hidden="true" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
                     <path d="m15 18-6-6 6-6" />
                   </svg>
                 </button>
                 <button
                   aria-label="Next"
-                  class="flex size-7 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-white/40 disabled:pointer-events-none disabled:opacity-30"
+                  class="apple-pill flex size-8 items-center justify-center !p-0 disabled:pointer-events-none disabled:opacity-35"
                   :disabled="pages[section.key] >= pageCount(section) - 1"
                   @click="pages[section.key]++"
                 >
-                  <svg
-                    aria-hidden="true"
-                    class="lucide-icon lucide lucide-chevron-right size-4"
-                    fill="none"
-                    height="24"
-                    stroke="currentColor"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    viewBox="0 0 24 24"
-                    width="24"
-                    xmlns="http://www.w3.org/2000/svg"
-                  >
+                  <svg aria-hidden="true" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
                     <path d="m9 18 6-6-6-6" />
                   </svg>
                 </button>
@@ -328,10 +297,8 @@
             </div>
 
             <div class="relative">
-              <div
-                class="grid select-none grid-cols-2 gap-4 opacity-100 transition-opacity duration-500 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-6"
-              >
-                <div v-for="item in pagedItems(section)" :key="item.id" class="mb-6 c-1gx8udt">
+              <div class="grid select-none grid-cols-2 gap-4 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-6">
+                <div v-for="item in pagedItems(section)" :key="item.id" class="mb-4">
                   <MediaCard
                     :media="item"
                     :is-flipped="flippedId === item.id"
@@ -340,113 +307,79 @@
                 </div>
               </div>
 
-              <p v-if="!section.items.length" class="py-10 text-center text-sm text-muted-foreground">
+              <p v-if="!section.items.length" class="py-10 text-center text-sm text-[var(--muted-foreground)]">
                 Nothing to show right now.
               </p>
             </div>
           </section>
         </div>
 
-        <!-- ---- Right: sidebar ---- -->
+        <!-- ---- Right: Apple Maps Inspector Place Card ---- -->
         <div class="hidden space-y-6 md:col-span-4 md:block xl:col-span-3">
-          <div class="hud-panel min-h-[500px] c-1asbupe">
-            <span aria-hidden="true" class="hud-corner hud-corner-tl c-1asbupe" />
-            <span aria-hidden="true" class="hud-corner hud-corner-br c-1asbupe" />
-            <span aria-hidden="true" class="hud-vents c-1asbupe" />
-            <div class="relative z-[1]">
-              <div class="w-full">
-                <div class="top-head c-nwnyka">
-                  <h2 class="pb-3 text-xl font-bold tracking-tight text-white/90">Most Bookmarked</h2>
-                </div>
+          <div class="apple-sheet rounded-[24px] p-5 min-h-[480px]">
+            <div class="mb-4 flex items-center justify-between border-b border-[var(--border)] pb-3.5">
+              <h2 class="text-lg font-bold tracking-tight text-[var(--foreground)]">Most Bookmarked</h2>
+            </div>
 
-                <div class="space-y-3">
-                  <div v-for="(manga, index) in mostBookmarkedList" :key="manga.id">
-                    <button
-                      class="group relative h-[100px] w-full overflow-hidden rounded-xl border border-white/5 bg-[#0a0a0a] text-left transition-all duration-[800ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:translate-x-2 hover:-translate-y-0.5 hover:border-white/20"
-                      :style="{ '--hover-color': posterColors[manga.id] || 'var(--primary)' }"
-                      @click="navigateTo(`/manga/${manga.slug || manga.id}`)"
-                    >
-                      <div
-                        class="absolute inset-0 z-0 opacity-0 transition-opacity duration-[800ms] group-hover:opacity-100"
-                        style="box-shadow: inset 40px 0 80px -40px var(--hover-color)"
-                      />
-                      <img
-                        v-if="manga.cover || getThumbnail(manga)"
-                        :src="getThumbnail(manga)"
-                        alt=""
-                        class="absolute inset-0 z-0 h-full w-full object-cover opacity-20 mix-blend-screen grayscale-[0.8] transition-all duration-[800ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110 group-hover:opacity-70 group-hover:grayscale-0"
-                      />
-                      <div class="absolute inset-0 z-0 bg-gradient-to-r from-[#0a0a0a] via-[#0a0a0a]/90 to-transparent" />
-                      <div class="absolute inset-0 z-0 bg-gradient-to-t from-[#0a0a0a] via-transparent to-transparent" />
-                      <div
-                        class="absolute top-0 bottom-0 left-0 z-10 w-1.5 bg-[var(--hover-color)] opacity-0 shadow-[0_0_20px_var(--hover-color)] transition-all duration-[800ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:opacity-100"
-                      />
-                      <div class="relative z-10 flex h-full items-center px-4">
-                        <div class="relative flex w-12 shrink-0 items-center justify-center">
-                          <span
-                            class="absolute top-1/2 -left-3 -translate-y-1/2 text-[80px] leading-none font-black italic opacity-10 transition-all duration-[800ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1 group-hover:-translate-y-1/2 group-hover:scale-[1.15] group-hover:opacity-30"
-                            style="color: transparent; -webkit-text-stroke: 2px var(--hover-color)"
-                          >{{ index + 1 }}</span>
-                          <span
-                            class="relative z-10 text-3xl font-black text-white italic drop-shadow-md transition-all duration-[800ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1 group-hover:scale-[1.15] group-hover:text-[var(--hover-color)]"
-                          >{{ index + 1 }}</span>
-                        </div>
-                        <div class="ml-5 flex min-w-0 flex-1 flex-col justify-center gap-1.5">
-                          <h3
-                            class="line-clamp-1 text-[15px] font-bold text-white/90 drop-shadow-sm transition-colors duration-300 group-hover:text-white"
-                          >
-                            {{ getMangaTitle(manga.title) }}
-                          </h3>
-                          <div class="flex flex-wrap items-center gap-2.5 text-xs font-semibold">
-                            <span
-                              v-if="manga.type"
-                              class="text-white/50 uppercase transition-colors group-hover:text-white/70"
-                            >
-                              {{ manga.type }}
-                            </span>
-                            <span
-                              v-if="manga.isAdult"
-                              class="rounded bg-red-600/80 px-1.5 py-0.5 text-[10px] font-bold text-white"
-                            >
-                              18+
-                            </span>
-                          </div>
-                        </div>
-                        <div
-                          class="flex h-10 w-10 shrink-0 translate-x-4 items-center justify-center rounded-full bg-white/10 text-white opacity-0 backdrop-blur-md transition-all duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:translate-x-0 group-hover:bg-white/20 group-hover:opacity-100"
-                        >
-                          <svg
-                            aria-hidden="true"
-                            class="lucide-icon lucide lucide-book-open h-5 w-5"
-                            fill="none"
-                            height="24"
-                            stroke="currentColor"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            viewBox="0 0 24 24"
-                            width="24"
-                            xmlns="http://www.w3.org/2000/svg"
-                          >
-                            <path d="M12 7v14" />
-                            <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
-                          </svg>
-                        </div>
-                      </div>
-                    </button>
+            <div class="space-y-2.5">
+              <div v-for="(manga, index) in mostBookmarkedList" :key="manga.id">
+                <button
+                  class="group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--apple-surface-subtle)] p-2.5 text-left transition-all duration-300 hover:-translate-y-0.5 hover:bg-[var(--apple-surface-strong)] hover:shadow-[var(--apple-shadow)]"
+                  :style="{ '--hover-color': posterColors[manga.id] || 'var(--primary)' }"
+                  @click="navigateTo(`/manga/${manga.slug || manga.id}`)"
+                >
+                  <div
+                    class="flex size-8 shrink-0 items-center justify-center rounded-xl text-sm font-bold transition-colors"
+                    :class="index < 3 ? 'bg-primary text-white shadow-sm shadow-primary/25' : 'bg-[var(--apple-fill)] text-[var(--muted-foreground)] group-hover:text-primary'"
+                  >
+                    {{ index + 1 }}
                   </div>
 
-                  <p v-if="!mostBookmarkedList.length" class="py-6 text-center text-xs text-muted-foreground">
-                    Nothing bookmarked yet.
-                  </p>
-                </div>
+                  <div class="h-14 w-10 shrink-0 overflow-hidden rounded-lg bg-[var(--apple-fill)] ring-1 ring-black/10 dark:ring-white/10">
+                    <img
+                      v-if="manga.cover || getThumbnail(manga)"
+                      :src="getThumbnail(manga)"
+                      :alt="getMangaTitle(manga.title)"
+                      class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                  </div>
+
+                  <div class="flex min-w-0 flex-1 flex-col gap-1">
+                    <h3 class="line-clamp-1 text-sm font-semibold text-[var(--foreground)] transition-colors group-hover:text-primary">
+                      {{ getMangaTitle(manga.title) }}
+                    </h3>
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <span v-if="manga.type" class="text-[var(--muted-foreground)] uppercase">
+                        {{ manga.type }}
+                      </span>
+                      <span
+                        v-if="manga.isAdult"
+                        class="rounded-full bg-red-600/85 px-1.5 py-0.5 text-[10px] font-bold text-white"
+                      >
+                        18+
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--apple-fill)] text-[var(--muted-foreground)] opacity-0 transition-all duration-200 group-hover:text-primary group-hover:opacity-100">
+                    <svg class="size-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                      <path d="M12 7v14" />
+                      <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" />
+                    </svg>
+                  </div>
+                </button>
               </div>
+
+              <p v-if="!mostBookmarkedList.length" class="py-6 text-center text-xs text-[var(--muted-foreground)]">
+                Nothing bookmarked yet.
+              </p>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="h-8" />
+      <div class="h-10" />
     </template>
   </div>
 </template>
