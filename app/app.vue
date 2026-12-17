@@ -75,6 +75,7 @@ useHead(() => ({ title: pageTitle.value, titleTemplate: '%s' }))
       <NuxtPage />
     </NuxtLayout>
     <AuthModal />
+    <KurotoExtrasHud />
   </div>
 </template>
 
