@@ -889,19 +889,29 @@ function loadCommentScript(container) {
 
 function syncCommentSection() {
   if (typeof window === 'undefined' || !id.value) return
+  const isLight = typeof document !== 'undefined' && document.documentElement.classList.contains('light')
   window.theAnimeCommunityConfig = {
     AniList_ID: String(id.value),
     ...(commentMalId.value ? { MAL_ID: String(commentMalId.value) } : {}),
     episodeChapterNumber: String(currentEpisodeNumber.value),
     mediaType: 'anime',
     removeBorder: 'true',
-    colorScheme: {
-      primaryColor: '#000000',
-      backgroundColor: '#000000',
-      dropDownTextColor: '#ffffff',
+    colorScheme: isLight ? {
+      primaryColor: '#ffffff',
+      backgroundColor: '#ffffff',
+      dropDownTextColor: '#1d1d1f',
+      strongTextColor: '#dc2626',
+      primaryTextColor: '#1d1d1f',
+      secondaryTextColor: '#636366',
+      iconColor: '#dc2626',
+      accentColor: '#dc2626'
+    } : {
+      primaryColor: '#0b0b0f',
+      backgroundColor: '#0b0b0f',
+      dropDownTextColor: '#f5f5f7',
       strongTextColor: '#ef4444',
-      primaryTextColor: '#ffffff',
-      secondaryTextColor: '#a1a1aa',
+      primaryTextColor: '#f5f5f7',
+      secondaryTextColor: '#aeaeb2',
       iconColor: '#ef4444',
       accentColor: '#ef4444'
     }
@@ -1094,10 +1104,10 @@ const recommendations = computed(() => {
 </script>
 
 <template>
-  <main style="color: white;" class="flex-1 pt-16 pb-0 c-1fpe2v8">
-    <div class="watch-page-enter mt-4 px-2 lg:px-4 xl:px-8 c-1u7mu3r">
+  <main class="flex-1 pt-16 pb-0 text-[var(--foreground)]">
+    <div class="watch-page-enter mt-4 px-2 lg:px-4 xl:px-8">
       <template v-if="anime">
-        <div class="flex flex-col gap-4 lg:flex-row lg:items-stretch c-1u7mu3r">
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-stretch">
           <WatchDesktopSidebar
             v-if="!theaterMode"
             :anime="anime"
@@ -1120,40 +1130,40 @@ const recommendations = computed(() => {
           />
 
           <!-- ============ MAIN COLUMN ============ -->
-          <div class="flex w-full min-w-0 flex-1 flex-col c-1u7mu3r">
-            <nav aria-label="Breadcrumb" class="mb-2.5 flex min-w-0 items-center gap-1.5 px-0.5 text-[11px] font-medium tracking-wide text-zinc-500 c-1u7mu3r">
-              <NuxtLink class="shrink-0 transition-colors hover:text-primary c-1u7mu3r" to="/home">Home</NuxtLink>
-              <svg aria-hidden="true" class="lucide-icon lucide lucide-chevron-right size-3 shrink-0 text-zinc-600" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="m9 18 6-6-6-6"></path></svg>
-              <NuxtLink class="truncate text-zinc-300 transition-colors hover:text-primary c-1u7mu3r" :to="`/anime/${id}`">{{ displayTitle }}</NuxtLink>
-              <svg aria-hidden="true" class="lucide-icon lucide lucide-chevron-right size-3 shrink-0 text-zinc-600" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="m9 18 6-6-6-6"></path></svg>
-              <span class="shrink-0 text-primary c-1u7mu3r">Episode {{ currentEpisodeNumber }}</span>
+          <div class="flex w-full min-w-0 flex-1 flex-col">
+            <nav aria-label="Breadcrumb" class="mb-2.5 flex min-w-0 items-center gap-1.5 px-0.5 text-xs font-medium text-[var(--muted-foreground)]">
+              <NuxtLink class="shrink-0 transition-colors hover:text-primary" to="/home">Home</NuxtLink>
+              <svg aria-hidden="true" class="size-3.5 shrink-0 opacity-60" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg>
+              <NuxtLink class="truncate text-[var(--foreground)] transition-colors hover:text-primary" :to="`/anime/${id}`">{{ displayTitle }}</NuxtLink>
+              <svg aria-hidden="true" class="size-3.5 shrink-0 opacity-60" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg>
+              <span class="shrink-0 font-semibold text-primary">Episode {{ currentEpisodeNumber }}</span>
             </nav>
 
             <!-- Video player -->
             <div
               ref="playerBoxRef"
-              class="bg-black c-1u7mu3r"
-              :class="theaterRendered ? ['fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-8 transition-opacity duration-300 ease-out', theaterAnimating ? 'opacity-100' : 'opacity-0'] : 'relative aspect-video w-full overflow-hidden rounded-lg'"
+              class="bg-black shadow-[var(--apple-shadow-popover)] ring-1 ring-black/10 dark:ring-white/10"
+              :class="theaterRendered ? ['fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-8 bg-black/90 transition-opacity duration-300 ease-out', theaterAnimating ? 'opacity-100' : 'opacity-0'] : 'relative aspect-video w-full overflow-hidden rounded-[22px]'"
             >
               <button
                 v-if="theaterRendered"
                 aria-label="Close Theater Mode"
-                class="absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white/70 backdrop-blur-sm transition-all hover:scale-110 hover:bg-white/20 hover:text-white md:top-6 md:right-6 c-av2l7s"
+                class="absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur-md transition-all hover:scale-105 hover:bg-white/25 md:top-6 md:right-6"
                 type="button"
                 @click="toggleTheater"
               >
-                <svg class="h-6 w-6 c-av2l7s" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" class="c-av2l7s"></path></svg>
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"></path></svg>
               </button>
 
               <div
                 ref="theaterBoxRef"
-                class="overflow-hidden bg-black c-1u7mu3r"
-                :class="[theaterRendered ? ['relative rounded-2xl shadow-2xl transition-transform duration-300 ease-out', theaterAnimating ? 'scale-100' : 'scale-90'] : 'absolute inset-0 rounded-lg']"
+                class="overflow-hidden bg-black"
+                :class="[theaterRendered ? ['relative rounded-2xl shadow-2xl transition-transform duration-300 ease-out', theaterAnimating ? 'scale-100' : 'scale-90'] : 'absolute inset-0 rounded-[22px]']"
                 :style="theaterRendered ? { aspectRatio: '16 / 9', width: '100%', maxHeight: '98vh', maxWidth: 'calc(98vh * 16 / 9)' } : {}"
               >
-                <div v-if="streamPending" class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black c-1u7mu3r">
-                  <div class="h-16 w-16 animate-spin rounded-full border-t-4 border-primary c-1u7mu3r"></div>
-                  <p class="mt-4 text-sm text-white c-1u7mu3r">Loading player...</p>
+                <div v-if="streamPending" class="absolute inset-0 z-10 flex flex-col items-center justify-center bg-black">
+                  <div class="h-14 w-14 animate-spin rounded-full border-t-4 border-primary"></div>
+                  <p class="mt-4 text-sm text-white">Loading player...</p>
                 </div>
                 <iframe
                   ref="iframeRef"
@@ -1161,7 +1171,7 @@ const recommendations = computed(() => {
                   allowfullscreen
                   webkitallowfullscreen
                   mozallowfullscreen
-                  class="h-full w-full border-0 c-1u7mu3r"
+                  class="h-full w-full border-0"
                   frameborder="0"
                   id="video-player"
                   marginheight="0"
@@ -1174,145 +1184,167 @@ const recommendations = computed(() => {
               </div>
             </div>
 
-            <div class="mt-1.5 flex flex-col c-1u7mu3r">
-              <div class="mt-1 mb-2.5 flex items-center gap-2 rounded-md bg-primary/20 border border-primary/20 px-3 py-2 text-xs opacity-90 lg:text-sm c-1u7mu3r">
-                <svg class="size-4 text-primary shrink-0 c-1u7mu3r" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path class="c-1u7mu3r" d="M3 3v1.5M3 21v-6m0 0 2.77-.693a9 9 0 0 1 6.208.682l.108.054a9 9 0 0 0 6.086.71l3.114-.732a48.524 48.524 0 0 1-.005-10.499l-3.11.732a9 9 0 0 1-6.085-.711l-.108-.054a9 9 0 0 0-6.208-.682L3 4.5M3 15V4.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-                <p class="c-1u7mu3r">Built-in free servers active. If playback stalls, switch categories or servers below.</p>
+            <div class="mt-2.5 flex flex-col gap-2.5">
+              <div class="flex items-center gap-2 rounded-2xl bg-primary/10 border border-primary/20 px-3.5 py-2 text-xs text-[var(--foreground)] lg:text-sm">
+                <svg class="size-4 text-primary shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 3v1.5M3 21v-6m0 0 2.77-.693a9 9 0 0 1 6.208.682l.108.054a9 9 0 0 0 6.086.71l3.114-.732a48.524 48.524 0 0 1-.005-10.499l-3.11.732a9 9 0 0 1-6.085-.711l-.108-.054a9 9 0 0 0-6.208-.682L3 4.5M3 15V4.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                <p>Built-in free servers active. If playback stalls, switch categories or servers below.</p>
               </div>
 
-              <div class="flex w-full flex-row items-center justify-between c-1u7mu3r">
-                <div class="bg-card-background relative flex items-center justify-center gap-2 overflow-hidden rounded-md px-2.5 py-1 sm:px-3 sm:py-1 c-1u7mu3r">
-                  <div class="absolute bottom-0 left-0 h-[2px] w-full bg-gradient-to-r from-transparent via-primary/60 to-transparent c-1u7mu3r"></div>
-                  <div class="relative flex h-1.5 w-1.5 items-center justify-center c-1u7mu3r">
-                    <span class="absolute inline-flex h-full w-full animate-ping bg-primary opacity-60 c-1u7mu3r"></span>
-                    <span class="relative inline-flex h-1 w-1 bg-primary c-1u7mu3r"></span>
-                  </div>
-                  <div class="flex items-baseline font-mono tracking-wider c-1u7mu3r">
-                    <span class="text-[11px] font-bold text-primary uppercase tracking-wide sm:text-xs c-1u7mu3r" style="text-shadow: 0 0 5px color-mix(in oklch, var(--primary) 30%, transparent)">Watching</span>
-                  </div>
+              <!-- Status + Player Control Bar -->
+              <div class="flex w-full flex-row flex-wrap items-center justify-between gap-2">
+                <div class="apple-chip flex items-center gap-2 px-3 py-1.5">
+                  <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                  </span>
+                  <span class="text-xs font-bold text-primary tracking-wide uppercase">Watching</span>
                 </div>
 
-                <div class="watch-controls-enter flex flex-row flex-wrap items-center justify-end gap-1 sm:gap-1.5 md:gap-2 xl:flex-nowrap xl:gap-1.5 2xl:gap-3 c-1u7mu3r">
-                  <div class="group relative hidden xl:block c-1u7mu3r">
-                    <button aria-label="Theater Mode" class="bg-card-background flex items-center justify-center gap-1 rounded-md px-2 py-1 transition-colors sm:px-2.5 xl:px-2.5 2xl:px-3 hover:bg-card-background/80 c-1u7mu3r" :class="{ 'text-primary': theaterMode }" type="button" @click="toggleTheater">
-                      <svg class="sm:h-4 sm:w-4 c-1u7mu3r" fill="currentColor" height="14" viewBox="0 -960 960 960" width="14" xmlns="http://www.w3.org/2000/svg"><path class="c-1u7mu3r" d="M560-280h200v-200h-80v120H560v80ZM200-480h80v-120h120v-80H200v200Zm-40 320q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm0-80h640v-480H160v480Zm0 0v-480 480Z"></path></svg>
-                      <span class="hidden text-[11px] leading-none font-semibold tracking-tight uppercase 2xl:inline 2xl:text-[0.75rem] c-1u7mu3r">Theater</span>
+                <div class="watch-controls-enter flex flex-row flex-wrap items-center justify-end gap-1.5">
+                  <div class="group relative hidden xl:block">
+                    <button
+                      aria-label="Theater Mode"
+                      class="apple-pill flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold"
+                      :class="{ '!border-primary/40 !bg-primary/15 text-primary': theaterMode }"
+                      type="button"
+                      @click="toggleTheater"
+                    >
+                      <svg class="size-4" fill="currentColor" viewBox="0 -960 960 960"><path d="M560-280h200v-200h-80v120H560v80ZM200-480h80v-120h120v-80H200v200Zm-40 320q-33 0-56.5-23.5T80-240v-480q0-33 23.5-56.5T160-800h640q33 0 56.5 23.5T880-720v480q0 33-23.5 56.5T800-160H160Zm0-80h640v-480H160v480Zm0 0v-480 480Z"></path></svg>
+                      <span class="hidden 2xl:inline">Theater</span>
                     </button>
-                    <div class="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 hidden -translate-x-1/2 transform rounded-lg border border-zinc-700 bg-black px-3 py-2 text-sm whitespace-nowrap text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 sm:block c-1u7mu3r">
+                    <div class="apple-popover pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 hidden -translate-x-1/2 rounded-xl px-3 py-1.5 text-xs font-medium whitespace-nowrap opacity-0 transition-opacity duration-200 group-hover:opacity-100 sm:block">
                       {{ theaterMode ? 'Disable Theater Mode' : 'Enable Theater Mode' }}
-                      <div class="absolute top-full left-1/2 h-0 w-0 -translate-x-1/2 transform border-t-4 border-r-4 border-l-4 border-transparent border-t-zinc-700 c-1u7mu3r"></div>
                     </div>
                   </div>
 
-                  <div class="group relative hidden xl:block c-av2l7s">
-                    <button aria-label="Keyboard Shortcuts" class="bg-card-background hover:bg-card-background/80 flex items-center justify-center gap-1 rounded-md px-2 py-1 transition-colors sm:px-2.5 xl:px-2.5 2xl:px-3 c-av2l7s" type="button">
-                      <svg aria-hidden="true" class="lucide-icon lucide lucide-keyboard h-3.5 w-3.5 sm:size-4 c-av2l7s" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M10 8h.01"></path><path d="M12 12h.01"></path><path d="M14 8h.01"></path><path d="M16 12h.01"></path><path d="M18 8h.01"></path><path d="M6 8h.01"></path><path d="M7 16h10"></path><path d="M8 12h.01"></path><rect width="20" height="16" x="2" y="4" rx="2"></rect></svg>
-                      <span class="hidden text-[11px] leading-none font-semibold tracking-tight uppercase 2xl:inline 2xl:text-[0.75rem] c-av2l7s">Keys</span>
+                  <div class="group relative hidden xl:block">
+                    <button aria-label="Keyboard Shortcuts" class="apple-pill flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold" type="button">
+                      <svg aria-hidden="true" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M10 8h.01"></path><path d="M12 12h.01"></path><path d="M14 8h.01"></path><path d="M16 12h.01"></path><path d="M18 8h.01"></path><path d="M6 8h.01"></path><path d="M7 16h10"></path><path d="M8 12h.01"></path><rect width="20" height="16" x="2" y="4" rx="2"></rect></svg>
+                      <span class="hidden 2xl:inline">Keys</span>
                     </button>
-                    <div class="pointer-events-none absolute right-0 bottom-full z-50 mb-2 rounded-lg border border-zinc-700 bg-black p-4 text-left opacity-0 transition-opacity duration-200 group-focus-within:opacity-100 group-hover:opacity-100 c-av2l7s">
-                      <p class="mb-2 text-[10px] font-semibold tracking-wider text-zinc-500 uppercase c-av2l7s">Keyboard Shortcuts</p>
-                      <div class="text-xs whitespace-nowrap text-zinc-300 c-av2l7s" style="display:grid; grid-template-columns:auto 1fr; column-gap:1rem; row-gap:8px; align-items:center;">
-                        <span class="c-av2l7s" style="display:flex; align-items:center; gap:4px;"><kbd class="kbd-chip c-av2l7s">Space</kbd><kbd class="kbd-chip c-av2l7s">K</kbd></span><span class="c-av2l7s">Play / Pause</span>
-                        <span class="c-av2l7s" style="display:flex; align-items:center; gap:4px;"><kbd class="kbd-chip c-av2l7s">←</kbd><kbd class="kbd-chip c-av2l7s">→</kbd></span><span class="c-av2l7s">Seek 5s</span>
-                        <span class="c-av2l7s" style="display:flex; align-items:center; gap:4px;"><kbd class="kbd-chip c-av2l7s">J</kbd><kbd class="kbd-chip c-av2l7s">L</kbd></span><span class="c-av2l7s">Seek 10s</span>
-                        <span class="c-av2l7s" style="display:flex; align-items:center; gap:4px;"><kbd class="kbd-chip c-av2l7s">0</kbd>–<kbd class="kbd-chip c-av2l7s">9</kbd></span><span class="c-av2l7s">Jump to 0–90%</span>
-                        <span class="c-av2l7s" style="display:flex; align-items:center; gap:4px;"><kbd class="kbd-chip c-av2l7s">F</kbd></span><span class="c-av2l7s">Fullscreen</span>
-                        <span class="c-av2l7s" style="display:flex; align-items:center; gap:4px;"><kbd class="kbd-chip c-av2l7s">T</kbd></span><span class="c-av2l7s">Theater mode</span>
-                        <span class="c-av2l7s" style="display:flex; align-items:center; gap:4px;"><kbd class="kbd-chip c-av2l7s">N</kbd><kbd class="kbd-chip c-av2l7s">P</kbd></span><span class="c-av2l7s">Next / Previous episode</span>
+                    <div class="apple-popover pointer-events-none absolute right-0 bottom-full z-50 mb-2 rounded-2xl p-4 text-left opacity-0 transition-opacity duration-200 group-focus-within:opacity-100 group-hover:opacity-100">
+                      <p class="mb-2 text-[10px] font-bold tracking-wider text-[var(--muted-foreground)] uppercase">Keyboard Shortcuts</p>
+                      <div class="text-xs whitespace-nowrap text-[var(--foreground)]" style="display:grid; grid-template-columns:auto 1fr; column-gap:1rem; row-gap:8px; align-items:center;">
+                        <span style="display:flex; align-items:center; gap:4px;"><kbd class="kbd-chip">Space</kbd><kbd class="kbd-chip">K</kbd></span><span>Play / Pause</span>
+                        <span style="display:flex; align-items:center; gap:4px;"><kbd class="kbd-chip">←</kbd><kbd class="kbd-chip">→</kbd></span><span>Seek 5s</span>
+                        <span style="display:flex; align-items:center; gap:4px;"><kbd class="kbd-chip">J</kbd><kbd class="kbd-chip">L</kbd></span><span>Seek 10s</span>
+                        <span style="display:flex; align-items:center; gap:4px;"><kbd class="kbd-chip">0</kbd>–<kbd class="kbd-chip">9</kbd></span><span>Jump to 0–90%</span>
+                        <span style="display:flex; align-items:center; gap:4px;"><kbd class="kbd-chip">F</kbd></span><span>Fullscreen</span>
+                        <span style="display:flex; align-items:center; gap:4px;"><kbd class="kbd-chip">T</kbd></span><span>Theater mode</span>
+                        <span style="display:flex; align-items:center; gap:4px;"><kbd class="kbd-chip">N</kbd><kbd class="kbd-chip">P</kbd></span><span>Next / Prev episode</span>
                       </div>
-                      <p class="mt-4 max-w-[230px] text-[10px] leading-snug whitespace-normal text-zinc-500 c-av2l7s">Shortcuts pause after clicking inside the player — click anywhere on the page to get them back.</p>
-                      <div class="absolute top-full right-4 h-0 w-0 border-t-4 border-r-4 border-l-4 border-transparent border-t-zinc-700 c-av2l7s"></div>
                     </div>
                   </div>
 
-                  <div class="group relative c-1u7mu3r">
-                    <button aria-label="Auto Play" class="bg-card-background flex items-center justify-center gap-1 rounded-md px-2 py-1 transition-colors sm:px-2.5 xl:px-2.5 2xl:px-3 hover:bg-card-background/80 c-1u7mu3r" :class="{ 'text-primary': autoPlay }" type="button" @click="toggleAutoPlay">
-                      <svg class="h-3.5 w-3.5 sm:size-4 c-1u7mu3r" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path class="c-1u7mu3r" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 0 1 0 1.971l-11.54 6.347a1.125 1.125 0 0 1-1.667-.985V5.653z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-                      <span class="hidden text-[11px] leading-none font-semibold tracking-tight uppercase 2xl:inline 2xl:text-[0.75rem] c-1u7mu3r">Auto Play</span>
+                  <div class="group relative">
+                    <button
+                      aria-label="Auto Play"
+                      class="apple-pill flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold"
+                      :class="{ '!border-primary/40 !bg-primary/15 text-primary': autoPlay }"
+                      type="button"
+                      @click="toggleAutoPlay"
+                    >
+                      <svg class="size-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 0 1 0 1.971l-11.54 6.347a1.125 1.125 0 0 1-1.667-.985V5.653z" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                      <span class="hidden 2xl:inline">Auto Play</span>
                     </button>
-                    <div class="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 hidden -translate-x-1/2 transform rounded-lg border border-zinc-700 bg-black px-3 py-2 text-sm whitespace-nowrap text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 sm:block c-1u7mu3r">
+                    <div class="apple-popover pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 hidden -translate-x-1/2 rounded-xl px-3 py-1.5 text-xs font-medium whitespace-nowrap opacity-0 transition-opacity duration-200 group-hover:opacity-100 sm:block">
                       {{ autoPlay ? 'Disable Auto Play' : 'Enable Auto Play' }}
-                      <div class="absolute top-full left-1/2 h-0 w-0 -translate-x-1/2 transform border-t-4 border-r-4 border-l-4 border-transparent border-t-zinc-700 c-1u7mu3r"></div>
                     </div>
                   </div>
 
-                  <div class="group relative c-1u7mu3r">
-                    <button aria-label="Auto Next" class="bg-card-background flex items-center justify-center gap-1 rounded-md px-2 py-1 transition-colors sm:px-2.5 xl:px-2.5 2xl:px-3 c-1u7mu3r" :class="autoNext ? 'text-primary' : 'hover:bg-card-background/80'" type="button" @click="toggleAutoNext">
-                      <svg class="h-3.5 w-3.5 sm:size-4 c-1u7mu3r" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path class="c-1u7mu3r" d="M3 5v14l12-7L3 5zM21 5v14" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-                      <span class="hidden text-[11px] leading-none font-semibold tracking-tight uppercase 2xl:inline 2xl:text-[0.75rem] c-1u7mu3r">Auto Next</span>
+                  <div class="group relative">
+                    <button
+                      aria-label="Auto Next"
+                      class="apple-pill flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold"
+                      :class="{ '!border-primary/40 !bg-primary/15 text-primary': autoNext }"
+                      type="button"
+                      @click="toggleAutoNext"
+                    >
+                      <svg class="size-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 5v14l12-7L3 5zM21 5v14" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+                      <span class="hidden 2xl:inline">Auto Next</span>
                     </button>
-                    <div class="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 hidden -translate-x-1/2 transform rounded-lg border border-zinc-700 bg-black px-3 py-2 text-sm whitespace-nowrap text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 sm:block c-1u7mu3r">
+                    <div class="apple-popover pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 hidden -translate-x-1/2 rounded-xl px-3 py-1.5 text-xs font-medium whitespace-nowrap opacity-0 transition-opacity duration-200 group-hover:opacity-100 sm:block">
                       {{ autoNext ? 'Disable Auto Next' : 'Enable Auto Next' }}
-                      <div class="absolute top-full left-1/2 h-0 w-0 -translate-x-1/2 transform border-t-4 border-r-4 border-l-4 border-transparent border-t-zinc-700 c-1u7mu3r"></div>
                     </div>
                   </div>
 
-                  <div class="group relative c-1u7mu3r">
-                    <button aria-label="Auto Skip Intro" class="bg-card-background flex items-center justify-center gap-1 rounded-md px-2 py-1 transition-colors sm:px-2.5 xl:px-2.5 2xl:px-3 hover:bg-card-background/80 c-1u7mu3r" :class="{ 'text-primary': autoSkipIntro }" type="button" @click="toggleAutoSkipIntro">
-                      <svg class="h-3.5 w-3.5 sm:size-4 c-1u7mu3r" fill="currentColor" height="24" viewBox="0 -960 960 960" width="24" xmlns="http://www.w3.org/2000/svg" transform="scale(-1, 1)"><path class="c-1u7mu3r" d="M760-120 480-400l-94 94q8 15 11 32t3 34q0 66-47 113T240-80q-66 0-113-47T80-240q0-66 47-113t113-47q17 0 34 3t32 11l94-94-94-94q-15 8-32 11t-34 3q-66 0-113-47T80-720q0-66 47-113t113-47q66 0 113 47t47 113q0 17-3 34t-11 32l494 494v40H760ZM600-520l-80-80 240-240h120v40L600-520ZM240-640q33 0 56.5-23.5T320-720q0-33-23.5-56.5T240-800q-33 0-56.5 23.5T160-720q0 33 23.5 56.5T240-640Zm240 180q8 0 14-6t6-14q0-8-6-14t-14-6q-8 0-14 6t-6 14q0 8 6 14t14 6ZM240-160q33 0 56.5-23.5T320-240q0-33-23.5-56.5T240-320q-33 0-56.5 23.5T160-240q0 33 23.5 56.5T240-160Z"></path></svg>
-                      <span class="hidden text-[11px] leading-none font-semibold tracking-tight uppercase 2xl:inline 2xl:text-[0.75rem] c-1u7mu3r">Skip Intro</span>
+                  <div class="group relative">
+                    <button
+                      aria-label="Auto Skip Intro"
+                      class="apple-pill flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold"
+                      :class="{ '!border-primary/40 !bg-primary/15 text-primary': autoSkipIntro }"
+                      type="button"
+                      @click="toggleAutoSkipIntro"
+                    >
+                      <svg class="size-3.5" fill="currentColor" viewBox="0 -960 960 960" transform="scale(-1, 1)"><path d="M760-120 480-400l-94 94q8 15 11 32t3 34q0 66-47 113T240-80q-66 0-113-47T80-240q0-66 47-113t113-47q17 0 34 3t32 11l94-94-94-94q-15 8-32 11t-34 3q-66 0-113-47T80-720q0-66 47-113t113-47q66 0 113 47t47 113q0 17-3 34t-11 32l494 494v40H760ZM600-520l-80-80 240-240h120v40L600-520ZM240-640q33 0 56.5-23.5T320-720q0-33-23.5-56.5T240-800q-33 0-56.5 23.5T160-720q0 33 23.5 56.5T240-640Zm240 180q8 0 14-6t6-14q0-8-6-14t-14-6q-8 0-14 6t-6 14q0 8 6 14t14 6ZM240-160q33 0 56.5-23.5T320-240q0-33-23.5-56.5T240-320q-33 0-56.5 23.5T160-240q0 33 23.5 56.5T240-160Z"></path></svg>
+                      <span class="hidden 2xl:inline">Skip Intro</span>
                     </button>
-                    <div class="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 hidden -translate-x-1/2 transform rounded-lg border border-zinc-700 bg-black px-3 py-2 text-sm whitespace-nowrap text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 sm:block c-1u7mu3r">
+                    <div class="apple-popover pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 hidden -translate-x-1/2 rounded-xl px-3 py-1.5 text-xs font-medium whitespace-nowrap opacity-0 transition-opacity duration-200 group-hover:opacity-100 sm:block">
                       {{ autoSkipIntro ? 'Disable Auto Skip Intro' : 'Enable Auto Skip Intro' }}
-                      <div class="absolute top-full left-1/2 h-0 w-0 -translate-x-1/2 transform border-t-4 border-r-4 border-l-4 border-transparent border-t-zinc-700 c-1u7mu3r"></div>
                     </div>
                   </div>
 
-                  <div class="group relative c-1u7mu3r">
-                    <button aria-label="Auto Skip Outro" class="bg-card-background flex items-center justify-center gap-1 rounded-md px-2 py-1 transition-colors sm:px-2.5 xl:px-2.5 2xl:px-3 hover:bg-card-background/80 c-1u7mu3r" :class="{ 'text-primary': autoSkip }" type="button" @click="toggleAutoSkip">
-                      <svg class="h-3.5 w-3.5 sm:size-4 c-1u7mu3r" fill="currentColor" height="24" viewBox="0 -960 960 960" width="24" xmlns="http://www.w3.org/2000/svg"><path class="c-1u7mu3r" d="M760-120 480-400l-94 94q8 15 11 32t3 34q0 66-47 113T240-80q-66 0-113-47T80-240q0-66 47-113t113-47q17 0 34 3t32 11l94-94-94-94q-15 8-32 11t-34 3q-66 0-113-47T80-720q0-66 47-113t113-47q66 0 113 47t47 113q0 17-3 34t-11 32l494 494v40H760ZM600-520l-80-80 240-240h120v40L600-520ZM240-640q33 0 56.5-23.5T320-720q0-33-23.5-56.5T240-800q-33 0-56.5 23.5T160-720q0 33 23.5 56.5T240-640Zm240 180q8 0 14-6t6-14q0-8-6-14t-14-6q-8 0-14 6t-6 14q0 8 6 14t14 6ZM240-160q33 0 56.5-23.5T320-240q0-33-23.5-56.5T240-320q-33 0-56.5 23.5T160-240q0 33 23.5 56.5T240-160Z"></path></svg>
-                      <span class="hidden text-[11px] leading-none font-semibold tracking-tight uppercase 2xl:inline 2xl:text-[0.75rem] c-1u7mu3r">Skip Outro</span>
+                  <div class="group relative">
+                    <button
+                      aria-label="Auto Skip Outro"
+                      class="apple-pill flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold"
+                      :class="{ '!border-primary/40 !bg-primary/15 text-primary': autoSkip }"
+                      type="button"
+                      @click="toggleAutoSkip"
+                    >
+                      <svg class="size-3.5" fill="currentColor" viewBox="0 -960 960 960"><path d="M760-120 480-400l-94 94q8 15 11 32t3 34q0 66-47 113T240-80q-66 0-113-47T80-240q0-66 47-113t113-47q17 0 34 3t32 11l94-94-94-94q-15 8-32 11t-34 3q-66 0-113-47T80-720q0-66 47-113t113-47q66 0 113 47t47 113q0 17-3 34t-11 32l494 494v40H760ZM600-520l-80-80 240-240h120v40L600-520ZM240-640q33 0 56.5-23.5T320-720q0-33-23.5-56.5T240-800q-33 0-56.5 23.5T160-720q0 33 23.5 56.5T240-640Zm240 180q8 0 14-6t6-14q0-8-6-14t-14-6q-8 0-14 6t-6 14q0 8 6 14t14 6ZM240-160q33 0 56.5-23.5T320-240q0-33-23.5-56.5T240-320q-33 0-56.5 23.5T160-240q0 33 23.5 56.5T240-160Z"></path></svg>
+                      <span class="hidden 2xl:inline">Skip Outro</span>
                     </button>
-                    <div class="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 hidden -translate-x-1/2 transform rounded-lg border border-zinc-700 bg-black px-3 py-2 text-sm whitespace-nowrap text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 sm:block c-1u7mu3r">
+                    <div class="apple-popover pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 hidden -translate-x-1/2 rounded-xl px-3 py-1.5 text-xs font-medium whitespace-nowrap opacity-0 transition-opacity duration-200 group-hover:opacity-100 sm:block">
                       {{ autoSkip ? 'Disable Auto Skip Outro' : 'Enable Auto Skip Outro' }}
-                      <div class="absolute top-full left-1/2 h-0 w-0 -translate-x-1/2 transform border-t-4 border-r-4 border-l-4 border-transparent border-t-zinc-700 c-1u7mu3r"></div>
                     </div>
                   </div>
 
-                  <WatchlistDropdown v-if="anime" :media="anime" variant="minimal" class="c-1u7mu3r" />
+                  <WatchlistDropdown v-if="anime" :media="anime" variant="minimal" />
                 </div>
               </div>
 
-              <div class="my-3 border-t border-solid border-gray-300/10 c-1u7mu3r"></div>
+              <div class="border-t border-[var(--border)]"></div>
 
               <!-- Watch info + server switcher -->
-              <div class="watch-servers-enter flex h-full flex-col items-start gap-3 rounded-lg xl:flex-row xl:items-stretch xl:gap-2 c-1u7mu3r">
-                <div class="bg-card-background hidden h-full w-full flex-col items-center justify-center rounded-lg p-4 xl:flex xl:w-2/6 c-1u7mu3r">
-                  <span class="text-xs text-zinc-400 xl:text-sm c-1u7mu3r">You are Watching</span>
-                  <span class="mt-0.5 text-sm font-medium md:text-white c-1u7mu3r">Episode {{ currentEpisodeNumber }}</span>
-                  <span class="mt-1 flex flex-col items-center justify-center text-center text-xs !leading-tight text-zinc-500 xl:text-sm c-1u7mu3r">If current server doesn't work please try other servers beside.</span>
+              <div class="watch-servers-enter flex h-full flex-col items-start gap-3 xl:flex-row xl:items-stretch">
+                <div class="apple-sheet hidden h-full w-full flex-col items-center justify-center rounded-[20px] p-4 xl:flex xl:w-2/6 text-center">
+                  <span class="text-xs font-medium text-[var(--muted-foreground)]">You are watching</span>
+                  <span class="mt-0.5 text-sm font-bold text-[var(--foreground)]">Episode {{ currentEpisodeNumber }}</span>
+                  <span class="mt-1 text-xs leading-tight text-[var(--muted-foreground)]">If current server stalls, try another server beside.</span>
                 </div>
 
-                <div class="w-full flex-1 c-1u7mu3r">
-                  <div v-if="streamPending" class="bg-card-background flex w-full flex-col gap-3 rounded-lg px-4 py-3 sm:px-5 sm:py-4 c-1u7mu3r">
-                    <div class="flex w-full flex-col gap-1.5 c-1u7mu3r">
-                      <div class="h-3 w-16 animate-pulse rounded bg-white/10 c-1u7mu3r"></div>
-                      <div class="flex gap-2 c-1u7mu3r">
-                        <div class="h-7 w-16 animate-pulse rounded-md bg-white/10 c-1u7mu3r"></div>
-                        <div class="h-7 w-16 animate-pulse rounded-md bg-white/10 c-1u7mu3r"></div>
-                        <div class="h-7 w-16 animate-pulse rounded-md bg-white/10 c-1u7mu3r"></div>
+                <div class="w-full flex-1">
+                  <div v-if="streamPending" class="apple-sheet flex w-full flex-col gap-3 rounded-[20px] px-4 py-4 sm:px-5">
+                    <div class="flex w-full flex-col gap-2">
+                      <div class="h-3 w-20 animate-pulse rounded bg-[var(--apple-fill)]"></div>
+                      <div class="flex gap-2">
+                        <div class="h-8 w-20 animate-pulse rounded-full bg-[var(--apple-fill)]"></div>
+                        <div class="h-8 w-20 animate-pulse rounded-full bg-[var(--apple-fill)]"></div>
+                        <div class="h-8 w-20 animate-pulse rounded-full bg-[var(--apple-fill)]"></div>
                       </div>
                     </div>
                   </div>
-                  <div v-else-if="displayCategories.length" class="bg-card-background flex h-full w-full flex-col justify-center gap-2.5 rounded-lg px-4 py-3 sm:px-5 sm:py-4 c-1u7mu3r">
-                    <div class="flex flex-col items-center gap-1 pb-0.5 text-center xl:hidden c-1u7mu3r">
-                      <span class="text-sm font-bold text-white c-1u7mu3r">You are watching <span class="text-primary c-1u7mu3r">Episode {{ currentEpisodeNumber }}</span></span>
-                      <span class="text-center text-[11px] leading-relaxed text-zinc-500 c-1u7mu3r">If the current server is not working, please try switching to other servers.</span>
+
+                  <div v-else-if="displayCategories.length" class="apple-sheet flex h-full w-full flex-col justify-center gap-3 rounded-[20px] px-4 py-3.5 sm:px-5 sm:py-4">
+                    <div class="flex flex-col items-center gap-0.5 pb-1 text-center xl:hidden">
+                      <span class="text-sm font-bold text-[var(--foreground)]">Watching <span class="text-primary">Episode {{ currentEpisodeNumber }}</span></span>
+                      <span class="text-[11px] text-[var(--muted-foreground)]">If playback stalls, switch servers below.</span>
                     </div>
 
-                    <div class="flex w-full flex-row items-center gap-3 c-1u7mu3r">
-                      <span class="flex w-[70px] flex-shrink-0 flex-row items-center gap-1.5 text-xs font-bold tracking-wider text-zinc-400 c-1u7mu3r">
-                        <svg viewBox="0 0 32 32" class="h-4 w-4 c-1u7mu3r" fill="none" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.6661 6.66699C4.29791 6.66699 3.99943 6.96547 3.99943 7.33366V24.667C3.99943 25.0352 4.29791 25.3337 4.6661 25.3337H27.3328C27.701 25.3337 27.9994 25.0352 27.9994 24.667V7.33366C27.9994 6.96547 27.701 6.66699 27.3328 6.66699H4.6661ZM8.66667 21.3333C8.29848 21.3333 8 21.0349 8 20.6667V11.3333C8 10.9651 8.29848 10.6667 8.66667 10.6667H14C14.3682 10.6667 14.6667 10.9651 14.6667 11.3333V12.6667C14.6667 13.0349 14.3682 13.3333 14 13.3333H10.8C10.7264 13.3333 10.6667 13.393 10.6667 13.4667V18.5333C10.6667 18.607 10.7264 18.6667 10.8 18.6667H14C14.3682 18.6667 14.6667 18.9651 14.6667 19.3333V20.6667C14.6667 21.0349 14.3682 21.3333 14 21.3333H8.66667ZM18 21.3333C17.6318 21.3333 17.3333 21.0349 17.3333 20.6667V11.3333C17.3333 10.9651 17.6318 10.6667 18 10.6667H23.3333C23.7015 10.6667 24 10.9651 24 11.3333V12.6667C24 13.0349 23.7015 13.3333 23.3333 13.3333H20.1333C20.0597 13.3333 20 13.393 20 13.4667V18.5333C20 18.607 20.0597 18.6667 20.1333 18.6667H23.3333C23.7015 18.6667 24 18.9651 24 19.3333V20.6667C24 21.0349 23.7015 21.3333 23.3333 21.3333H18Z" fill="currentColor" class="c-1u7mu3r"></path></svg>
+                    <div class="flex w-full flex-row items-center gap-3">
+                      <span class="flex w-[86px] flex-shrink-0 flex-row items-center gap-1.5 text-xs font-semibold text-[var(--muted-foreground)]">
+                        <svg viewBox="0 0 32 32" class="h-4 w-4 shrink-0" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M4.6661 6.66699C4.29791 6.66699 3.99943 6.96547 3.99943 7.33366V24.667C3.99943 25.0352 4.29791 25.3337 4.6661 25.3337H27.3328C27.701 25.3337 27.9994 25.0352 27.9994 24.667V7.33366C27.9994 6.96547 27.701 6.66699 27.3328 6.66699H4.6661ZM8.66667 21.3333C8.29848 21.3333 8 21.0349 8 20.6667V11.3333C8 10.9651 8.29848 10.6667 8.66667 10.6667H14C14.3682 10.6667 14.6667 10.9651 14.6667 11.3333V12.6667C14.6667 13.0349 14.3682 13.3333 14 13.3333H10.8C10.7264 13.3333 10.6667 13.393 10.6667 13.4667V18.5333C10.6667 18.607 10.7264 18.6667 10.8 18.6667H14C14.3682 18.6667 14.6667 18.9651 14.6667 19.3333V20.6667C14.6667 21.0349 14.3682 21.3333 14 21.3333H8.66667ZM18 21.3333C17.6318 21.3333 17.3333 21.0349 17.3333 20.6667V11.3333C17.3333 10.9651 17.6318 10.6667 18 10.6667H23.3333C23.7015 10.6667 24 10.9651 24 11.3333V12.6667C24 13.0349 23.7015 13.3333 23.3333 13.3333H20.1333C20.0597 13.3333 20 13.393 20 13.4667V18.5333C20 18.607 20.0597 18.6667 20.1333 18.6667H23.3333C23.7015 18.6667 24 18.9651 24 19.3333V20.6667C24 21.0349 23.7015 21.3333 23.3333 21.3333H18Z" fill="currentColor"></path></svg>
                         Category:
                       </span>
-                      <div class="flex flex-1 flex-wrap items-center gap-2 c-1u7mu3r">
+                      <div class="flex flex-1 flex-wrap items-center gap-2">
                         <button
                           v-for="category in displayCategories"
                           :key="`cat-tab-${category}`"
                           type="button"
                           :aria-label="`Switch to ${categoryLabel(category)} servers`"
-                          class="server-btn-enhanced cursor-pointer rounded-md border px-5 py-1.5 text-xs font-semibold tracking-wide whitespace-nowrap transition-all duration-200 c-1u7mu3r"
-                          :class="activeCategory === category ? 'border-primary/50 bg-primary text-white shadow-md' : 'border-white/5 bg-white/[0.06] text-zinc-400 hover:bg-white/10 hover:text-white'"
+                          class="cursor-pointer rounded-full border px-4 py-1.5 text-xs font-semibold whitespace-nowrap transition-all"
+                          :class="activeCategory === category ? 'border-primary bg-primary text-white shadow-sm shadow-primary/25' : 'apple-pill'"
                           @click="selectServer(category, activeServerIndexByCategory[category] || 0)"
                         >
                           {{ categoryLabel(category) }}
@@ -1320,19 +1352,19 @@ const recommendations = computed(() => {
                       </div>
                     </div>
 
-                    <div v-if="categoryServerLabels(activeCategory).length" class="flex w-full flex-row items-center gap-3 c-1u7mu3r">
-                      <span class="flex w-[70px] flex-shrink-0 flex-row items-center gap-1.5 text-xs font-bold tracking-wider text-zinc-400 c-1u7mu3r">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 c-1u7mu3r" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3m7 9c0 3.53-2.61 6.44-6 6.93V21h-2v-3.07c-3.39-.49-6-3.4-6-6.93h2a5 5 0 0 0 5 5a5 5 0 0 0 5-5z" class="c-1u7mu3r"></path></svg>
+                    <div v-if="categoryServerLabels(activeCategory).length" class="flex w-full flex-row items-center gap-3">
+                      <span class="flex w-[86px] flex-shrink-0 flex-row items-center gap-1.5 text-xs font-semibold text-[var(--muted-foreground)]">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 shrink-0" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3m7 9c0 3.53-2.61 6.44-6 6.93V21h-2v-3.07c-3.39-.49-6-3.4-6-6.93h2a5 5 0 0 0 5 5a5 5 0 0 0 5-5z"></path></svg>
                         {{ categoryLabel(activeCategory) }}:
                       </span>
-                      <div class="flex flex-1 flex-wrap items-center gap-2 c-1u7mu3r">
+                      <div class="flex flex-1 flex-wrap items-center gap-2">
                         <button
                           v-for="(label, idx) in categoryServerLabels(activeCategory)"
                           :key="`${activeCategory}-${idx}`"
                           type="button"
                           :aria-label="`Switch to ${label} server`"
-                          class="server-btn-enhanced cursor-pointer rounded-md border px-5 py-1.5 text-xs font-semibold tracking-wide whitespace-nowrap transition-all duration-200 c-1u7mu3r"
-                          :class="(activeServerIndexByCategory[activeCategory] || 0) === idx ? 'border-primary/50 bg-primary text-white shadow-md' : 'border-white/5 bg-white/[0.06] text-zinc-400 hover:bg-white/10 hover:text-white'"
+                          class="cursor-pointer rounded-full border px-4 py-1.5 text-xs font-semibold whitespace-nowrap transition-all"
+                          :class="(activeServerIndexByCategory[activeCategory] || 0) === idx ? 'border-primary bg-primary text-white shadow-sm shadow-primary/25' : 'apple-pill'"
                           @click="selectServer(activeCategory, idx)"
                         >
                           {{ label }}
@@ -1344,46 +1376,45 @@ const recommendations = computed(() => {
               </div>
 
               <!-- Next-episode countdown -->
-              <div v-if="nextEpisodeAiringAtMs" class="watch-servers-enter flex w-full flex-col rounded-xl px-5 py-4 c-a8yjwc" style="background: color-mix(in oklch, var(--primary) 10%, black)">
-                <div class="flex w-full flex-col items-center justify-between gap-3 sm:flex-row sm:gap-4 c-a8yjwc">
-                  <div class="flex flex-col items-center gap-1 text-center sm:flex-row sm:gap-2.5 sm:text-left c-1u7mu3r">
-                    <svg aria-hidden="true" class="lucide-icon lucide lucide-calendar-clock hidden h-5 w-5 flex-shrink-0 text-primary sm:block" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M16 14v2.2l1.6 1"></path><path d="M16 2v4"></path><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"></path><path d="M3 10h5"></path><path d="M8 2v4"></path><circle cx="16" cy="16" r="6"></circle></svg>
-                    <div class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-1.5 c-a8yjwc">
-                      <span class="text-xs font-medium text-zinc-400 sm:text-sm c-a8yjwc">The next episode is expected to be released on</span>
-                      <span class="text-sm font-bold tracking-wide text-white c-a8yjwc">{{ nextEpisodeDateLabel }}</span>
+              <div v-if="nextEpisodeAiringAtMs" class="apple-sheet flex w-full flex-col rounded-2xl border-primary/25 bg-primary/10 px-5 py-3.5">
+                <div class="flex w-full flex-col items-center justify-between gap-2 sm:flex-row sm:gap-4">
+                  <div class="flex flex-col items-center gap-1 text-center sm:flex-row sm:gap-2.5 sm:text-left">
+                    <svg aria-hidden="true" class="hidden h-5 w-5 flex-shrink-0 text-primary sm:block" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M16 14v2.2l1.6 1"></path><path d="M16 2v4"></path><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5"></path><path d="M3 10h5"></path><path d="M8 2v4"></path><circle cx="16" cy="16" r="6"></circle></svg>
+                    <div class="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:gap-1.5">
+                      <span class="text-xs font-medium text-[var(--muted-foreground)] sm:text-sm">Next episode expected on</span>
+                      <span class="text-sm font-bold text-[var(--foreground)]">{{ nextEpisodeDateLabel }}</span>
                     </div>
                   </div>
-                  <span class="text-center text-[13px] font-medium text-primary sm:text-right sm:text-sm c-a8yjwc">{{ nextEpisodeCountdownLabel }}</span>
+                  <span class="text-center text-xs font-semibold text-primary sm:text-right sm:text-sm">{{ nextEpisodeCountdownLabel }}</span>
                 </div>
               </div>
 
               <!-- Mobile: related seasons/entries strip -->
-              <div ref="mobileSeasonsRef" class="mt-0.5 scroll-mt-4 lg:hidden c-1u7mu3r" v-if="relationEdges.length">
-                <div class="mb-3 flex items-center justify-between c-1u7mu3r">
-                  <h3 class="text-[10px] font-bold tracking-[0.22em] text-zinc-500 uppercase c-1u7mu3r">Watch more seasons of this anime</h3>
-                  <span class="text-[9px] font-semibold text-zinc-500 c-1u7mu3r">{{ relationEdges.length }} ENTRIES</span>
+              <div ref="mobileSeasonsRef" class="mt-0.5 scroll-mt-4 lg:hidden" v-if="relationEdges.length">
+                <div class="mb-3 flex items-center justify-between">
+                  <h3 class="text-xs font-bold tracking-wider text-[var(--muted-foreground)] uppercase">Watch more seasons</h3>
+                  <span class="apple-chip text-[10px]">{{ relationEdges.length }} entries</span>
                 </div>
-                <div class="flex flex-wrap gap-2.5 c-1u7mu3r">
+                <div class="flex flex-wrap gap-2.5">
                   <NuxtLink
                     v-for="edge in visibleMobileSeasons"
                     :key="`mobile-${edge.node.id}`"
-                    class="group relative flex h-[75px] w-[calc(50%-5px)] items-center justify-center overflow-hidden rounded-[10px] transition-all duration-300 hover:scale-[1.02] focus:z-10 focus:scale-[1.02] focus:ring-2 focus:ring-primary focus:outline-none border border-zinc-800 c-1u7mu3r"
+                    class="group relative flex h-[76px] w-[calc(50%-5px)] items-center justify-center overflow-hidden rounded-2xl border border-[var(--border)] bg-[#0b0b0f] transition-all hover:scale-[1.02]"
                     :to="`/anime/${edge.node.id}/1`"
                   >
-                    <div class="absolute inset-0 z-0 c-1u7mu3r">
-                      <img :alt="edge.node.title.english || edge.node.title.romaji" class="h-full w-full object-cover blur-[2px] brightness-[0.45] transition-all duration-300 group-hover:brightness-[0.55] c-1u7mu3r" loading="lazy" referrerpolicy="no-referrer" :src="edge.node.coverImage?.large" />
+                    <div class="absolute inset-0 z-0">
+                      <img :alt="edge.node.title.english || edge.node.title.romaji" class="h-full w-full object-cover blur-[2px] brightness-[0.45]" loading="lazy" referrerpolicy="no-referrer" :src="edge.node.coverImage?.large" />
                     </div>
-                    <div class="pointer-events-none absolute inset-0 z-10 opacity-40 transition-opacity duration-300 group-hover:opacity-50 c-1u7mu3r" style="background-image: radial-gradient(circle, #ffffff33 1.2px, transparent 1.2px); background-size: 6px 6px"></div>
-                    <div class="pointer-events-none relative z-20 w-full max-w-full overflow-hidden px-2.5 text-center c-1u7mu3r">
-                      <span class="block truncate text-[8px] font-bold tracking-widest text-primary drop-shadow-lg c-1u7mu3r" style="text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9)">{{ edge.node.format }}</span>
-                      <h4 class="mt-0.5 line-clamp-1 text-[10px] font-semibold tracking-wide text-zinc-100 drop-shadow-lg transition-colors duration-300 group-hover:text-white c-1u7mu3r" style="text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8)">{{ edge.node.title.english || edge.node.title.romaji }}</h4>
-                      <div class="mt-0.5 flex items-center justify-center gap-1 text-[8px] font-medium text-zinc-400 c-1u7mu3r" style="text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9)">
-                        <span class="c-1u7mu3r">{{ edge.node.format }}</span><span class="c-1u7mu3r">•</span><span class="c-1u7mu3r">{{ relationLabel(edge.relationType) }}</span>
+                    <div class="pointer-events-none relative z-20 w-full px-2.5 text-center">
+                      <span class="block truncate text-[9px] font-bold tracking-widest text-primary">{{ edge.node.format }}</span>
+                      <h4 class="mt-0.5 line-clamp-1 text-[11px] font-semibold text-white">{{ edge.node.title.english || edge.node.title.romaji }}</h4>
+                      <div class="mt-0.5 flex items-center justify-center gap-1 text-[9px] text-white/75">
+                        <span>{{ edge.node.format }}</span><span>•</span><span>{{ relationLabel(edge.relationType) }}</span>
                       </div>
                     </div>
                   </NuxtLink>
                 </div>
-                <button v-if="showMobileSeasonsToggle" type="button" class="mt-3 w-full rounded-lg border border-zinc-800/80 bg-zinc-900/30 py-2.5 text-xs font-semibold tracking-wide text-zinc-300 transition-colors hover:bg-zinc-800 hover:text-white c-1u7mu3r" @click="toggleMobileSeasons">
+                <button v-if="showMobileSeasonsToggle" type="button" class="apple-btn-secondary mt-3 w-full rounded-xl py-2.5 text-xs font-semibold" @click="toggleMobileSeasons">
                   {{ showAllMobileSeasons ? 'Show Less' : `Show ${hiddenMobileSeasonsCount} More` }}
                 </button>
               </div>
@@ -1441,7 +1472,7 @@ const recommendations = computed(() => {
           />
         </div>
 
-        <div class="my-5 border-t border-solid border-gray-300/10 c-1u7mu3r"></div>
+        <div class="my-6 border-t border-[var(--border)]"></div>
 
         <WatchBottomSection
           :show-comments="showComments"
@@ -1455,7 +1486,7 @@ const recommendations = computed(() => {
         />
       </template>
 
-      <div v-else-if="error" class="flex min-h-[300px] w-full items-center justify-center text-sm text-red-400 c-1u7mu3r">Failed to load anime.</div>
+      <div v-else-if="error" class="flex min-h-[300px] w-full items-center justify-center text-sm text-red-500">Failed to load anime.</div>
     </div>
   </main>
 </template>
