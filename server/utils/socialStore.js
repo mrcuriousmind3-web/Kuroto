@@ -101,6 +101,9 @@ export function resolveRoomId(rawRoom, viewerUsername = null) {
   if (VALID_CHANNEL_IDS.has(raw)) {
     return { ok: true, roomId: raw, isDm: false, peer: null }
   }
+  if (/^anime:[0-9]{1,10}(:[0-9]{1,5})?$/.test(raw)) {
+    return { ok: true, roomId: raw, isDm: false, peer: null }
+  }
   if (raw.startsWith('dm:')) {
     if (!viewerUsername) {
       return { ok: false, error: 'Sign in with your Kuroto account to open Direct Messages.' }
