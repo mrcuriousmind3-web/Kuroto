@@ -66,12 +66,12 @@ watch(() => route.query.q, (val) => {
 </script>
 
 <template>
-  <div class="min-h-screen bg-black pt-24 pb-16 px-4 sm:px-8 text-white">
+  <div class="min-h-screen bg-[var(--background)] pt-24 pb-16 px-4 sm:px-8 text-[var(--foreground)]">
     <div class="mx-auto max-w-7xl">
       <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Manga Search</h1>
-          <p v-if="query.trim()" class="mt-1 text-sm text-zinc-400">
+          <p v-if="query.trim()" class="mt-1 text-sm text-[var(--muted-foreground)]">
             Found {{ found }} matches for <span class="text-primary font-semibold">"{{ query }}"</span>
           </p>
         </div>
@@ -81,23 +81,23 @@ watch(() => route.query.q, (val) => {
             v-model="query"
             type="text"
             placeholder="Search manga titles..."
-            class="flex-1 rounded-lg border border-white/15 bg-zinc-950 px-4 py-2 text-sm text-white placeholder-zinc-500 focus:border-primary/60"
+            class="apple-input flex-1 rounded-full px-5 py-2.5 text-sm"
           />
-          <button type="submit" class="rounded-lg bg-primary px-5 py-2 text-sm font-semibold text-white transition hover:bg-primary/90">
+          <button type="submit" class="apple-btn-primary rounded-full px-6 py-2.5 text-sm font-semibold">
             Search
           </button>
         </form>
       </div>
 
       <div v-if="loading" class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-        <div v-for="i in 12" :key="i" class="aspect-[3/4] animate-pulse rounded-lg bg-zinc-900" />
+        <div v-for="i in 12" :key="i" class="aspect-[3/4] animate-pulse rounded-2xl bg-[var(--apple-fill)]" />
       </div>
 
       <div v-else-if="cards.length" class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
         <MediaCard v-for="card in cards" :key="card.id" :media="card" />
       </div>
 
-      <div v-else class="py-20 text-center text-zinc-500">
+      <div v-else class="py-20 text-center text-[var(--muted-foreground)]">
         {{ query.trim() ? 'No manga matched your search.' : 'Enter a manga title above to search.' }}
       </div>
     </div>

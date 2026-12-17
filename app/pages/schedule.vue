@@ -1,25 +1,25 @@
 <template>
-  <div style="background-color: #000">
+  <div class="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
     <div style="padding-top:65px" class="schedule-page min-h-screen w-full">
       <div class="relative -mt-16 h-56 w-full overflow-visible pt-16 sm:h-64">
         <div class="pointer-events-none absolute inset-0 -bottom-32 z-0 overflow-hidden">
-          <div class="hero-blur-layer absolute inset-0 transition-opacity duration-700 ease-in-out c-69m9mo" :style="{ backgroundImage: bgA.cover1 ? `url(${bgA.cover1})` : 'none', opacity: bgA.visible && bgA.cover1 ? 0.15 : 0 }"></div>
-          <div class="hero-blur-layer absolute inset-0 transition-opacity duration-700 ease-in-out c-69m9mo" :style="{ backgroundImage: bgA.cover2 ? `url(${bgA.cover2})` : 'none', opacity: bgA.visible && bgA.cover2 ? 0.15 : 0 }"></div>
-          <div class="hero-blur-layer absolute inset-0 transition-opacity duration-700 ease-in-out c-69m9mo" :style="{ backgroundImage: bgB.cover1 ? `url(${bgB.cover1})` : 'none', opacity: bgB.visible && bgB.cover1 ? 0.15 : 0 }"></div>
-          <div class="hero-blur-layer absolute inset-0 transition-opacity duration-700 ease-in-out c-69m9mo" :style="{ backgroundImage: bgB.cover2 ? `url(${bgB.cover2})` : 'none', opacity: bgB.visible && bgB.cover2 ? 0.15 : 0 }"></div>
-          <div class="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent"></div>
+          <div class="hero-blur-layer absolute inset-0 transition-opacity duration-700 ease-in-out c-69m9mo" :style="{ backgroundImage: bgA.cover1 ? `url(${bgA.cover1})` : 'none', opacity: bgA.visible && bgA.cover1 ? 0.14 : 0 }"></div>
+          <div class="hero-blur-layer absolute inset-0 transition-opacity duration-700 ease-in-out c-69m9mo" :style="{ backgroundImage: bgA.cover2 ? `url(${bgA.cover2})` : 'none', opacity: bgA.visible && bgA.cover2 ? 0.14 : 0 }"></div>
+          <div class="hero-blur-layer absolute inset-0 transition-opacity duration-700 ease-in-out c-69m9mo" :style="{ backgroundImage: bgB.cover1 ? `url(${bgB.cover1})` : 'none', opacity: bgB.visible && bgB.cover1 ? 0.14 : 0 }"></div>
+          <div class="hero-blur-layer absolute inset-0 transition-opacity duration-700 ease-in-out c-69m9mo" :style="{ backgroundImage: bgB.cover2 ? `url(${bgB.cover2})` : 'none', opacity: bgB.visible && bgB.cover2 ? 0.14 : 0 }"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-[var(--background)] via-[var(--background)]/70 to-transparent"></div>
         </div>
 
         <div class="absolute inset-x-0 bottom-0 z-10 flex items-end justify-center px-4 pb-8">
           <div class="text-center">
-            <h1 class="animate-fade-in-up mb-2 text-4xl font-extrabold tracking-tight text-white drop-shadow-md md:text-5xl" style="animation-delay: 0ms;">Weekly Schedule</h1>
-            <p class="animate-fade-in-up text-sm font-medium text-gray-400" style="animation-delay: 80ms;">Keep track of your favorite anime airing times</p>
+            <h1 class="animate-fade-in-up mb-1.5 text-3xl font-bold tracking-tight text-[var(--foreground)] md:text-5xl" style="animation-delay: 0ms;">Weekly Schedule</h1>
+            <p class="animate-fade-in-up text-sm font-medium text-[var(--muted-foreground)]" style="animation-delay: 80ms;">Keep track of your favorite anime airing times</p>
           </div>
         </div>
       </div>
 
       <div class="px-4 py-8 md:py-12">
-        <div v-if="error" class="text-center py-12 text-red-400">{{ error }}</div>
+        <div v-if="error" class="text-center py-12 text-red-500">{{ error }}</div>
         <div v-else>
           <div class="animate-fade-in-up tabs-container -mx-4 -mt-4 mb-16 no-scrollbar flex items-center justify-start gap-2 overflow-x-auto pt-4 pr-4 pb-4 pl-[12px] md:justify-center md:px-4 c-69m9mo" role="tablist" style="animation-delay: 160ms;">
             <button
@@ -38,9 +38,9 @@
 
           <div class="timeline-container animate-fade-in relative mx-auto w-full max-w-7xl md:px-10" style="animation-delay: 100ms;">
             <div class="relative flex flex-col gap-12 pb-20">
-              <div class="timeline-line absolute top-4 bottom-0 left-[28px] z-0 w-[1px] bg-white/[0.08] md:left-[50%] md:-translate-x-1/2"></div>
+              <div class="timeline-line absolute top-4 bottom-0 left-[28px] z-0 w-[1px] bg-[var(--border)] md:left-[50%] md:-translate-x-1/2"></div>
 
-              <div v-if="filteredSchedules.length === 0" class="text-center py-12 text-gray-500">No anime scheduled for this day.</div>
+              <div v-if="filteredSchedules.length === 0" class="text-center py-12 text-[var(--muted-foreground)]">No anime scheduled for this day.</div>
 
               <div
                 v-for="(item, index) in filteredSchedules"
