@@ -13,32 +13,47 @@ const handleError = () => clearError({ redirect: '/' })
 
 <template>
   <NuxtLayout name="error">
-    <div
-      class="flex w-full min-h-screen flex-col items-center justify-center bg-black text-white px-4"
-      style="font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
-    >
-      <div class="text-center">
-        <div class="flex items-center justify-center">
-          <h1 class="m-0 mr-5 inline-block border-r border-primary/40 pr-6 align-top text-2xl leading-[49px] font-bold tracking-tight text-primary">
-            {{ error?.statusCode || 500 }}
-          </h1>
-          <div class="inline-block h-[49px] text-left align-middle leading-[49px]">
-            <h2 class="m-0 text-sm leading-[49px] font-semibold text-zinc-200">
-              {{
-                error?.statusCode === 404
-                  ? "We couldn't find the page you're looking for, please try again later."
-                  : (error?.statusMessage || "An unexpected error occurred.")
-              }}
-            </h2>
-          </div>
+    <div class="flex w-full min-h-screen flex-col items-center justify-center bg-[var(--background)] text-[var(--foreground)] px-4 py-24">
+      <div class="apple-sheet rounded-[28px] p-8 sm:p-10 max-w-lg w-full text-center space-y-6">
+        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[rgba(var(--primary-rgb),0.12)] border border-[rgba(var(--primary-rgb),0.25)]">
+          <img src="/kuroto-bunny.svg" alt="Kuroto" class="h-9 w-9" />
         </div>
-        <button
-          type="button"
-          class="mt-6 rounded-lg bg-primary px-5 py-2 text-xs font-bold text-white transition hover:bg-primary/90"
-          @click="handleError"
-        >
-          Back to Kuroto
-        </button>
+
+        <div class="space-y-2">
+          <div class="inline-flex items-center justify-center rounded-full bg-[rgba(var(--primary-rgb),0.12)] px-3.5 py-1 text-xs font-bold tracking-wide text-[var(--primary)]">
+            Error {{ error?.statusCode || 500 }}
+          </div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
+            {{
+              error?.statusCode === 404
+                ? 'Page Not Found'
+                : 'Something went wrong'
+            }}
+          </h1>
+          <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">
+            {{
+              error?.statusCode === 404
+                ? "We couldn't find the page you're looking for. Please check the URL or head back home."
+                : (error?.statusMessage || 'An unexpected error occurred.')
+            }}
+          </p>
+        </div>
+
+        <div class="flex items-center justify-center gap-3 pt-1">
+          <button
+            type="button"
+            class="apple-btn-primary px-6 py-2.5 text-sm font-semibold"
+            @click="handleError"
+          >
+            Back to Kuroto
+          </button>
+          <NuxtLink
+            to="/home"
+            class="apple-btn-secondary px-5 py-2.5 text-sm font-semibold"
+          >
+            Home Feed
+          </NuxtLink>
+        </div>
       </div>
     </div>
   </NuxtLayout>

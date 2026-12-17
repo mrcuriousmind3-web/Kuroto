@@ -11,7 +11,7 @@
     @after-enter="$emit('after-enter')"
   >
     <div v-if="showSettings" class="rpage-modal-overlay">
-      <div class="rpage-settings__panel" role="dialog" aria-label="Reader settings">
+      <div class="rpage-settings__panel apple-popover" role="dialog" aria-label="Reader settings">
         <header class="rpage-modal__head">
           <h3 class="rpage-modal__title">Settings</h3>
           <button type="button" class="rpage-modal__close" aria-label="Close settings" @click="$emit('close')">
@@ -152,7 +152,7 @@
     @after-enter="$emit('after-enter')"
   >
     <div v-if="showChapters" class="rpage-modal-overlay">
-      <div class="rpage-settings__panel rpage-chapters__panel" role="dialog" aria-label="Chapter list">
+      <div class="rpage-settings__panel rpage-chapters__panel apple-popover" role="dialog" aria-label="Chapter list">
         <header class="rpage-modal__head">
           <h3 class="rpage-modal__title">Chapters</h3>
           <button type="button" class="rpage-modal__close" aria-label="Close chapter list" @click="$emit('close')">
@@ -161,21 +161,21 @@
         </header>
         <div class="rpage-chapters__header" v-if="availableScanlators.length">
           <div class="rpage-chapters__providers">
-            <button 
+            <button
               type="button"
               @click="$emit('update:activeScanId', allProvidersKey)"
               class="rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all"
-              :class="effectiveScanId === allProvidersKey ? 'bg-primary text-white' : 'bg-white/5 text-gray-400 hover:text-white'"
+              :class="effectiveScanId === allProvidersKey ? 'bg-[var(--primary)] text-white shadow-sm' : 'bg-[var(--apple-fill)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'"
             >
               All Providers
             </button>
-            <button 
-              v-for="group in availableScanlators" 
+            <button
+              v-for="group in availableScanlators"
               :key="group.scanId"
               type="button"
               @click="$emit('update:activeScanId', group.scanId)"
               class="rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all"
-              :class="effectiveScanId === group.scanId ? 'bg-primary text-white' : 'bg-white/5 text-gray-400 hover:text-white'"
+              :class="effectiveScanId === group.scanId ? 'bg-[var(--primary)] text-white shadow-sm' : 'bg-[var(--apple-fill)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'"
             >
               {{ group.name }}
             </button>
@@ -201,9 +201,9 @@
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6l-12 12"></path></svg>
               </button>
             </div>
-            <button 
+            <button
               @click="$emit('toggle-sort')"
-              class="inline-flex h-9 w-9 items-center justify-center whitespace-nowrap rounded-md border border-zinc-700 bg-zinc-800/50 text-sm font-medium text-white shadow-sm transition-colors hover:bg-zinc-700 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary disabled:pointer-events-none disabled:opacity-50 flex-shrink-0"
+              class="apple-pill inline-flex h-9 w-9 items-center justify-center rounded-xl text-[var(--foreground)] flex-shrink-0"
               :title="sortOrder === 'desc' ? 'Sort Ascending' : 'Sort Descending'"
             >
               <svg v-if="sortOrder === 'desc'" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide-icon lucide lucide-arrow-down-up h-4 w-4">
@@ -266,7 +266,7 @@
     @after-enter="$emit('after-enter')"
   >
     <div v-if="showHelp" class="rpage-modal-overlay">
-      <div class="rpage-settings__panel rpage-help__panel" role="dialog" aria-label="Help">
+      <div class="rpage-settings__panel rpage-help__panel apple-popover" role="dialog" aria-label="Help">
         <header class="rpage-modal__head">
           <h3 class="rpage-modal__title">Shortcuts</h3>
           <button type="button" class="rpage-modal__close" aria-label="Close help" @click="$emit('close')">
