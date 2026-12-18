@@ -31,11 +31,12 @@ async function copyCloudflareLink() {
 </script>
 
 <template>
-  <footer class="relative mt-12 border-t border-[var(--border)] bg-[var(--apple-surface-subtle)] pb-[calc(5.5rem+env(safe-area-inset-bottom))] backdrop-blur-2xl lg:pb-8">
+  <footer class="relative mt-12 border-t border-[var(--border)] bg-[var(--apple-surface-subtle)] pb-[calc(5.5rem+env(safe-area-inset-bottom))] backdrop-blur-2xl lg:pb-8 lg:pl-[90px]">
     <div class="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
         <div class="max-w-xl">
-          <img src="/logo.svg" alt="Kuroto" class="mb-2 h-10 w-auto sm:h-12">
+          <img src="/logo.svg" alt="Kuroto" class="kuroto-logo-dark mb-2 h-10 w-auto sm:h-12">
+          <img src="/logo-light.svg" alt="Kuroto" class="kuroto-logo-light mb-2 h-10 w-auto sm:h-12">
           <p class="mt-2.5 text-xs leading-relaxed text-[var(--muted-foreground)] sm:text-sm">
             Ad-free HD anime streaming &amp; manga reader powered by open-source APIs, designed with adaptive Cupertino glass across Dark &amp; Light appearances.
           </p>

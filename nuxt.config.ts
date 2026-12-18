@@ -34,7 +34,7 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      htmlAttrs: { class: 'dark', lang: 'en' },
+      htmlAttrs: { lang: 'en' },
       title: 'Kuroto — Ad-Free HD Anime Streaming & Manga Reader',
       titleTemplate: '%s | Kuroto',
       script: [

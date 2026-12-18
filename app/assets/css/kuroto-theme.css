@@ -149,6 +149,17 @@ html.light {
   }
 }
 
+/* Adaptive Light/Dark Wordmark SVG Swap */
+img.kuroto-logo-light {
+  display: none !important;
+}
+html.light img.kuroto-logo-light {
+  display: block !important;
+}
+html.light img.kuroto-logo-dark {
+  display: none !important;
+}
+
 /* ============================================================================
    APPLE MAPS TOPOGRAPHIC MESH & SEASONAL ATMOSPHERE (DARK + LIGHT)
    ============================================================================ */
@@ -179,7 +190,6 @@ html.light body::before {
   background-size: 100% 100%, 100% 100%, 100% 100%, 56px 56px, 56px 56px;
 }
 
-/* Dark Seasonal Overlays */
 html.dark[data-season="christmas"] body::before {
   background-image:
     radial-gradient(ellipse 68% 58% at 14% 10%, rgba(220, 38, 38, 0.26), transparent 60%),
@@ -234,7 +244,6 @@ html.dark[data-season="back-to-school"] body::before {
     linear-gradient(to bottom, var(--apple-grid) 1px, transparent 1px);
 }
 
-/* Light Seasonal Overlays — Soft Pastel Apple Maps Palette */
 html.light[data-season="christmas"] body::before {
   background-image:
     radial-gradient(ellipse 70% 56% at 12% 10%, rgba(248, 113, 113, 0.25), transparent 60%),
@@ -452,7 +461,6 @@ html.light[data-season="back-to-school"] body::before {
   -webkit-backdrop-filter: blur(24px) saturate(180%);
 }
 
-/* Native inputs match current theme automatically */
 input,
 textarea,
 select {

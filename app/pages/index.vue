@@ -18,7 +18,12 @@
         <img
           src="/logo.svg"
           alt="Kuroto Logo"
-          class="animate-fade-in mb-7 h-16 w-auto md:h-20 lg:h-24 drop-shadow-[0_10px_28px_rgba(220,38,38,0.22)]"
+          class="kuroto-logo-dark animate-fade-in mb-7 h-16 w-auto md:h-20 lg:h-24 drop-shadow-[0_10px_28px_rgba(220,38,38,0.22)]"
+        >
+        <img
+          src="/logo-light.svg"
+          alt="Kuroto Logo"
+          class="kuroto-logo-light animate-fade-in mb-7 h-16 w-auto md:h-20 lg:h-24 drop-shadow-[0_10px_28px_rgba(220,38,38,0.18)]"
         >
 
         <h1 class="animate-slide-up mb-3 text-center text-3xl font-bold tracking-tight text-[var(--foreground)] md:text-5xl" style="animation-delay: 0.08s;">

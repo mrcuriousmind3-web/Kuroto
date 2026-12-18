@@ -383,7 +383,7 @@ watch(activeTab, async () => {
       </aside>
 
       <!-- MAIN CONFIGURATION CONTENT -->
-      <main class="settings-main">
+      <div class="settings-main">
         <div class="settings-pages" :style="{ height: pagesHeight }">
 
         <!-- SECTION: PREFERENCES -->
@@ -396,7 +396,13 @@ watch(activeTab, async () => {
           :inert="activeTab !== 'preferences'"
         >
           <div class="section-inner">
-            <h2 class="section-heading">Preferences</h2>
+            <div class="mb-5 flex items-center justify-between gap-3">
+              <h2 class="section-heading !mb-0">Preferences</h2>
+              <div class="apple-segmented lg:hidden">
+                <button type="button" class="apple-segment" :class="{ 'is-active': activeTab === 'preferences' }" @click="setActiveTab('preferences')">Prefs</button>
+                <button type="button" class="apple-segment" :class="{ 'is-active': activeTab === 'sync' }" @click="setActiveTab('sync')">Sync</button>
+              </div>
+            </div>
 
             <!-- macOS Appearance & Seasonal Effects Banner -->
             <div class="apple-sheet mb-5 rounded-[22px] p-5">
@@ -563,7 +569,13 @@ watch(activeTab, async () => {
           :inert="activeTab !== 'sync'"
         >
           <div class="section-inner">
-            <h2 class="section-heading">Sync &amp; Account</h2>
+            <div class="mb-5 flex items-center justify-between gap-3">
+              <h2 class="section-heading !mb-0">Sync &amp; Account</h2>
+              <div class="apple-segmented lg:hidden">
+                <button type="button" class="apple-segment" :class="{ 'is-active': activeTab === 'preferences' }" @click="setActiveTab('preferences')">Prefs</button>
+                <button type="button" class="apple-segment" :class="{ 'is-active': activeTab === 'sync' }" @click="setActiveTab('sync')">Sync</button>
+              </div>
+            </div>
 
             <div class="sync-grid animate-fade-in-up" style="animation-delay: 150ms;">
               <!-- Kuroto Account + Free Profile Studio -->
@@ -757,7 +769,7 @@ watch(activeTab, async () => {
           </div>
         </section>
         </div>
-      </main>
+      </div>
     </div>
   </main>
 </template>

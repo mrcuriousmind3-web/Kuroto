@@ -22,8 +22,8 @@ const channels = ref([
   { id: 'channel:watchparty', slug: 'watch-party', name: 'Watch Party', topic: 'Drop episode links & watch together' }
 ])
 
-const activeView = ref('channel:general') // 'friends' | 'channel:*' | 'dm:*'
-const friendSubTab = ref('all') // 'all' | 'pending' | 'discover'
+const activeView = ref('channel:general')
+const friendSubTab = ref('all')
 const mobileSidebarOpen = ref(false)
 
 const friends = ref([])
@@ -518,8 +518,8 @@ watch(localLoggedIn, (val) => {
                 Send Friend Request
               </button>
             </form>
-            <p v-if="friendFeedback" class="mt-2 text-xs font-semibold text-emerald-600 dark:text-emerald-400">{{ friendFeedback }}</p>
-            <p v-if="friendError" class="mt-2 text-xs font-semibold text-red-500">{{ friendError }}</p>
+            <p v-if="friendFeedback" class="mt-2 text-xs font-semibold text-emerald-700 dark:text-emerald-400">{{ friendFeedback }}</p>
+            <p v-if="friendError" class="mt-2 text-xs font-semibold text-red-600 dark:text-red-400">{{ friendError }}</p>
           </div>
 
           <div class="apple-segmented inline-flex">
@@ -570,7 +570,7 @@ watch(localLoggedIn, (val) => {
               No pending friend requests right now.
             </div>
             <div v-if="incoming.length" class="space-y-2">
-              <p class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Incoming Requests</p>
+              <p class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Incoming Requests</p>
               <div
                 v-for="req in incoming"
                 :key="req.username"
@@ -628,8 +628,8 @@ watch(localLoggedIn, (val) => {
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-1.5">
                     <p class="truncate text-sm font-bold text-[var(--foreground)]">{{ u.name || u.username }}</p>
-                    <span v-if="u.role === 'creator'" class="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-300">👑 Creator</span>
-                    <span v-else-if="u.role === 'dev'" class="rounded-full bg-cyan-500/15 px-2 py-0.5 text-[10px] font-bold text-cyan-700 dark:text-cyan-300">💻 Dev</span>
+                    <span v-if="u.role === 'creator'" class="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-300">👑 Creator</span>
+                    <span v-else-if="u.role === 'dev'" class="rounded-full bg-cyan-500/15 px-2 py-0.5 text-[10px] font-bold text-cyan-800 dark:text-cyan-300">💻 Dev</span>
                   </div>
                   <p class="truncate text-xs text-[var(--muted-foreground)]">@{{ u.username }}</p>
                   <p v-if="u.profile?.bio" class="mt-1 line-clamp-2 text-xs text-[var(--foreground)]/80">{{ u.profile.bio }}</p>
@@ -716,13 +716,13 @@ watch(localLoggedIn, (val) => {
                   <button
                     type="button"
                     class="text-sm font-bold hover:underline"
-                    :class="msg.authorRole === 'creator' ? 'text-amber-600 dark:text-amber-300' : msg.authorRole === 'dev' ? 'text-cyan-700 dark:text-cyan-300' : 'text-[var(--foreground)]'"
+                    :class="msg.authorRole === 'creator' ? 'text-amber-700 dark:text-amber-300' : msg.authorRole === 'dev' ? 'text-cyan-800 dark:text-cyan-300' : 'text-[var(--foreground)]'"
                     @click="inspectUser = msg.authorCard"
                   >
                     {{ msg.authorName || msg.author }}
                   </button>
-                  <span v-if="msg.authorRole === 'creator'" class="rounded-full bg-amber-500/15 px-2 py-0.5 text-[9px] font-bold text-amber-600 dark:text-amber-300">👑 CREATOR</span>
-                  <span v-else-if="msg.authorRole === 'dev'" class="rounded-full bg-cyan-500/15 px-2 py-0.5 text-[9px] font-bold text-cyan-700 dark:text-cyan-300">💻 DEV</span>
+                  <span v-if="msg.authorRole === 'creator'" class="rounded-full bg-amber-500/15 px-2 py-0.5 text-[9px] font-bold text-amber-800 dark:text-amber-300">👑 CREATOR</span>
+                  <span v-else-if="msg.authorRole === 'dev'" class="rounded-full bg-cyan-500/15 px-2 py-0.5 text-[9px] font-bold text-cyan-800 dark:text-cyan-300">💻 DEV</span>
                   <span class="text-[10px] text-[var(--muted-foreground)]">{{ formatTime(msg.createdAt) }}</span>
                 </div>
 
@@ -864,7 +864,7 @@ watch(localLoggedIn, (val) => {
             <div class="min-w-0 flex-1">
               <p
                 class="truncate text-xs font-bold"
-                :class="m.role === 'creator' ? 'text-amber-600 dark:text-amber-300' : m.role === 'dev' ? 'text-cyan-700 dark:text-cyan-300' : 'text-[var(--foreground)]'"
+                :class="m.role === 'creator' ? 'text-amber-700 dark:text-amber-300' : m.role === 'dev' ? 'text-cyan-800 dark:text-cyan-300' : 'text-[var(--foreground)]'"
               >
                 {{ m.name || m.username }}
               </p>
@@ -918,8 +918,8 @@ watch(localLoggedIn, (val) => {
 
           <div class="flex items-center gap-2">
             <h3 class="text-lg font-bold text-[var(--foreground)]">{{ inspectUser.name || inspectUser.username }}</h3>
-            <span v-if="inspectUser.role === 'creator'" class="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-300">👑 Creator</span>
-            <span v-else-if="inspectUser.role === 'dev'" class="rounded-full bg-cyan-500/15 px-2 py-0.5 text-[10px] font-bold text-cyan-700 dark:text-cyan-300">💻 Dev</span>
+            <span v-if="inspectUser.role === 'creator'" class="rounded-full bg-amber-500/15 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:text-amber-300">👑 Creator</span>
+            <span v-else-if="inspectUser.role === 'dev'" class="rounded-full bg-cyan-500/15 px-2 py-0.5 text-[10px] font-bold text-cyan-800 dark:text-cyan-300">💻 Dev</span>
           </div>
           <p class="text-xs text-[var(--muted-foreground)]">@{{ inspectUser.username }}</p>
 

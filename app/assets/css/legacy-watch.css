@@ -1,6 +1,6 @@
 /* Apple Maps Place Inspector & Apple TV Episode Cards (Dark & Light) */
 
-.anime-rating.c-8446c5 {
+.anime-rating {
   position: relative;
   overflow: hidden;
   border-radius: 18px;
@@ -10,14 +10,14 @@
   box-shadow: var(--apple-specular);
 }
 
-.ar-arc.c-8446c5,
-.ar-dots.c-8446c5,
-.ep-arc.c-a8yjwc,
-.ep-notch.c-a8yjwc {
+.ar-arc,
+.ar-dots,
+.ep-arc,
+.ep-notch {
   display: none;
 }
 
-.ar-head.c-8446c5 {
+.ar-head {
   position: relative;
   display: flex;
   align-items: center;
@@ -25,14 +25,14 @@
   margin-bottom: 0.55rem;
 }
 
-.ar-side.c-8446c5 {
+.ar-side {
   position: absolute;
   right: 0;
   top: 50%;
   transform: translateY(-50%);
 }
 
-.ar-tag.c-8446c5 {
+.ar-tag {
   display: inline-flex;
   align-items: center;
   padding: 0.25rem 0.7rem;
@@ -43,12 +43,12 @@
   color: var(--primary);
 }
 
-.anime-rating.is-rated.c-8446c5 .ar-tag.c-8446c5 {
+.anime-rating.is-rated .ar-tag {
   background: var(--primary);
   color: #ffffff;
 }
 
-.ar-clear.c-8446c5 {
+.ar-clear {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -60,49 +60,57 @@
   transition: all 0.2s ease;
 }
 
-.ar-clear.c-8446c5:hover {
+.ar-clear:hover {
   color: var(--foreground);
   background: var(--apple-fill-hover);
 }
 
-.ar-stars.c-8446c5 {
+.ar-stars {
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
 }
 
-.ar-star.c-8446c5 {
+.ar-star {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.ar-star.c-8446c5:hover {
+.ar-star:hover {
   transform: translateY(-1px) scale(1.12);
 }
 
-.ar-fill.c-8446c5 {
+.ar-fill {
   position: absolute;
   inset: 0;
   display: block;
 }
 
-.ar-fill-half.c-8446c5 {
+.ar-fill-half {
   width: 50%;
   overflow: hidden;
 }
 
-.ar-zone.c-8446c5 {
+.ar-zone {
   position: absolute;
   top: 0;
   bottom: 0;
   width: 50%;
+  cursor: pointer;
 }
 
-.ar-zone-l.c-8446c5 { left: 0; }
-.ar-zone-r.c-8446c5 { right: 0; }
+.ar-zone-l { left: 0; }
+.ar-zone-r { right: 0; }
 
-.ar-caption.c-8446c5 {
+.ar-caption {
   margin-top: 0.5rem;
   display: flex;
   align-items: center;
@@ -113,12 +121,12 @@
   color: var(--muted-foreground);
 }
 
-.ar-avg.c-8446c5 {
+.ar-avg {
   font-weight: 700;
   color: var(--foreground);
 }
 
-.hud-panel.c-1asbupe {
+.hud-panel {
   position: relative;
   overflow: hidden;
   border-radius: 22px;
@@ -131,8 +139,7 @@
   box-shadow: var(--apple-specular), var(--apple-shadow) !important;
 }
 
-.kbd-chip.c-av2l7s,
-.kbd-chip.c-a8yjwc {
+.kbd-chip {
   display: inline-block;
   border-radius: 7px;
   border: 1px solid var(--border);
@@ -146,17 +153,17 @@
 }
 
 /* Episode List Cards — Clean Apple Maps Row Cards */
-.ep-collapse.c-a8yjwc {
+.ep-collapse {
   display: grid;
   grid-template-rows: 1fr;
 }
 
-.ep-collapse-inner.c-a8yjwc {
+.ep-collapse-inner {
   min-height: 0;
   overflow: hidden;
 }
 
-.ep-card.c-a8yjwc {
+.ep-card {
   position: relative;
   display: flex;
   overflow: hidden;
@@ -167,30 +174,30 @@
   transition: all 0.2s ease;
 }
 
-.ep-card.c-a8yjwc:hover {
+.ep-card:hover {
   background: var(--apple-fill);
   border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
 }
 
-.ep-card.is-playing.c-a8yjwc {
+.ep-card.is-playing {
   background: var(--accent);
   border-color: color-mix(in srgb, var(--primary) 55%, var(--border));
 }
 
-.ep-card.is-watched.c-a8yjwc {
+.ep-card.is-watched {
   opacity: 0.65;
 }
 
-.ep-card.is-watched.c-a8yjwc:hover {
+.ep-card.is-watched:hover {
   opacity: 1;
 }
 
-.ep-bg.c-a8yjwc,
-.ep-scrim.c-a8yjwc {
+.ep-bg,
+.ep-scrim {
   display: none;
 }
 
-.ep-inner.c-a8yjwc {
+.ep-inner {
   position: relative;
   z-index: 3;
   display: flex;
@@ -200,7 +207,7 @@
   padding: 0.55rem 0.65rem;
 }
 
-.ep-thumb.c-a8yjwc {
+.ep-thumb {
   position: relative;
   flex-shrink: 0;
   align-self: center;
@@ -212,7 +219,7 @@
   background: var(--apple-fill);
 }
 
-.ep-play.c-a8yjwc {
+.ep-play {
   position: absolute;
   inset: 0;
   display: flex;
@@ -223,12 +230,12 @@
   transition: opacity 0.2s ease;
 }
 
-.ep-card.c-a8yjwc:hover .ep-play.c-a8yjwc,
-.ep-card.is-playing.c-a8yjwc .ep-play.c-a8yjwc {
+.ep-card:hover .ep-play,
+.ep-card.is-playing .ep-play {
   opacity: 1;
 }
 
-.ep-play-chip.c-a8yjwc {
+.ep-play-chip {
   display: flex;
   height: 1.9rem;
   width: 1.9rem;
@@ -240,7 +247,7 @@
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
-.ep-progress.c-a8yjwc {
+.ep-progress {
   position: absolute;
   right: 0;
   bottom: 0;
@@ -249,36 +256,36 @@
   background: rgba(255, 255, 255, 0.25);
 }
 
-.ep-progress-fill.c-a8yjwc {
+.ep-progress-fill {
   height: 100%;
   background: var(--primary);
 }
 
-.ep-info.c-a8yjwc {
+.ep-info {
   display: flex;
   flex: 1;
   min-width: 0;
   flex-direction: column;
 }
 
-.ep-head.c-a8yjwc {
+.ep-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.ep-num.c-a8yjwc {
+.ep-num {
   font-family: var(--font-mono);
   font-size: 0.68rem;
   font-weight: 700;
   color: var(--muted-foreground);
 }
 
-.ep-card.is-playing.c-a8yjwc .ep-num.c-a8yjwc {
+.ep-card.is-playing .ep-num {
   color: var(--primary);
 }
 
-.ep-title.c-a8yjwc {
+.ep-title {
   margin-top: 0.15rem;
   font-size: 0.84rem;
   font-weight: 600;
@@ -291,11 +298,11 @@
   overflow: hidden;
 }
 
-.ep-card.is-playing.c-a8yjwc .ep-title.c-a8yjwc {
+.ep-card.is-playing .ep-title {
   color: var(--primary);
 }
 
-.ep-foot.c-a8yjwc {
+.ep-foot {
   margin-top: auto;
   display: flex;
   align-items: center;
@@ -304,13 +311,13 @@
   padding-top: 0.35rem;
 }
 
-.ep-tags.c-a8yjwc {
+.ep-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 0.3rem;
 }
 
-.ep-tag.c-a8yjwc {
+.ep-tag {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
@@ -320,35 +327,32 @@
   font-weight: 600;
 }
 
-.ep-tag.sub.c-a8yjwc {
+.ep-tag.sub {
   background: var(--apple-fill);
   color: var(--foreground);
 }
 
-.ep-tag.dub.c-a8yjwc {
+.ep-tag.dub {
   background: var(--primary);
   color: #ffffff;
 }
 
-.ep-tag.filler.c-a8yjwc {
+.ep-tag.filler {
   background: #f59e0b;
   color: #18181b;
 }
 
-.ep-aired.c-a8yjwc {
+.ep-aired {
   font-size: 0.64rem;
   font-weight: 500;
   color: var(--muted-foreground);
   white-space: nowrap;
 }
 
-.grid-ep-hover.c-a8yjwc,
-.grid-ep-hover.c-1u7mu3r,
-.grid-ep-hover.c-av2l7s {
+.grid-ep-hover {
   transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease, border-color 0.18s ease;
 }
 
-.grid-ep-hover.c-a8yjwc:hover,
-.grid-ep-hover.c-1u7mu3r:hover {
+.grid-ep-hover:hover {
   transform: translateY(-1px) scale(1.04);
 }

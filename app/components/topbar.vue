@@ -138,8 +138,8 @@ onUnmounted(() => {
     class="fixed top-0 left-0 right-0 z-[9999] border-b transition-colors duration-200 c-ow202j"
     :style="{
       backgroundColor: themeMode === 'light'
-        ? `rgba(255, 255, 255, ${0.68 + scrollRatio * 0.2})`
-        : `rgba(14, 14, 18, ${0.6 + scrollRatio * 0.24})`,
+        ? `rgba(255, 255, 255, ${0.72 + scrollRatio * 0.18})`
+        : `rgba(14, 14, 18, ${0.64 + scrollRatio * 0.22})`,
       borderColor: themeMode === 'light'
         ? `rgba(60, 60, 67, ${0.1 + scrollRatio * 0.06})`
         : `rgba(255, 255, 255, ${0.09 + scrollRatio * 0.05})`,
@@ -147,9 +147,9 @@ onUnmounted(() => {
       webkitBackdropFilter: `blur(${22 + scrollRatio * 12}px) saturate(190%)`
     }"
   >
-    <div class="relative z-10 flex w-full items-center justify-between px-3.5 py-2.5 sm:px-6 c-ow202j">
-      <!-- Left: Menu Button, Logo & Apple Spotlight Search Bar -->
-      <div class="flex items-center gap-2.5 sm:gap-3 c-ow202j">
+    <div class="relative z-10 flex w-full items-center justify-between gap-2 px-3.5 py-2.5 sm:px-6 c-ow202j">
+      <!-- Left: Menu Button, Dual-Mode Logo & Apple Spotlight Search Bar -->
+      <div class="flex min-w-0 items-center gap-2 sm:gap-3 c-ow202j">
         <div ref="navigationMenuRef" class="relative shrink-0 c-ow202j">
           <button
             @click="isMenuOpen = !isMenuOpen"
@@ -218,7 +218,7 @@ onUnmounted(() => {
               </NuxtLink>
               <button type="button" class="hud-menu-item c-ow202j w-full text-left" @click="toggleThemeMode">
                 <span class="hud-menu-icon c-ow202j">{{ themeMode === 'light' ? '🌙' : '☀️' }}</span>
-                <span class="hud-menu-label c-ow202j">{{ themeMode === 'light' ? 'Dark Mode' : 'Light Mode' }}</span>
+                <span class="hud-menu-label c-ow202j">{{ themeMode === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode' }}</span>
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="hud-menu-chev size-3.5"><path d="m9 18 6-6-6-6"></path></svg>
               </button>
               <button type="button" class="hud-menu-item c-ow202j w-full text-left" @click="openPowerTools">
@@ -269,10 +269,13 @@ onUnmounted(() => {
           <img
             src="/logo.svg"
             alt="Kuroto"
-            class="h-9 w-auto rounded-lg transition-transform duration-300 group-hover:scale-105 sm:h-11 c-ow202j"
-            :class="themeMode === 'light' ? 'drop-shadow-[0_2px_8px_rgba(220,38,38,0.18)]' : ''"
+            class="kuroto-logo-dark h-9 w-auto rounded-lg transition-transform duration-300 group-hover:scale-105 sm:h-10 c-ow202j"
           >
-          <!-- Santa Christmas Cap on Bunny Girl Logo during Christmas -->
+          <img
+            src="/logo-light.svg"
+            alt="Kuroto"
+            class="kuroto-logo-light h-9 w-auto rounded-lg transition-transform duration-300 group-hover:scale-105 sm:h-10 c-ow202j"
+          >
           <svg
             v-if="activeSeason === 'christmas'"
             viewBox="0 0 64 48"
@@ -285,14 +288,14 @@ onUnmounted(() => {
           </svg>
         </NuxtLink>
 
-        <!-- Apple Maps Spotlight Search Trigger Pill -->
+        <!-- Apple Maps Spotlight Search Trigger Pill (responsive width to avoid overlap at ~860px) -->
         <button
           @click="isSearchOpen = true"
-          class="apple-pill hidden min-w-[210px] items-center gap-2.5 px-3.5 py-2 text-left transition-all sm:flex xl:min-w-[270px] c-ow202j"
+          class="apple-pill hidden w-40 items-center gap-2 px-3 py-1.5 text-left transition-all md:flex lg:w-56 xl:w-72 c-ow202j"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="size-4 shrink-0 text-[var(--muted-foreground)]"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
-          <span class="text-sm font-medium text-[var(--muted-foreground)] c-ow202j">Search Kuroto...</span>
-          <div class="ml-auto flex items-center gap-1 text-[11px] font-semibold text-[var(--muted-foreground)] c-ow202j">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="size-4 shrink-0 text-[var(--muted-foreground)]"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
+          <span class="truncate text-sm font-medium text-[var(--muted-foreground)] c-ow202j">Search Kuroto...</span>
+          <div class="ml-auto hidden items-center gap-1 text-[11px] font-semibold text-[var(--muted-foreground)] lg:flex c-ow202j">
             <kbd class="rounded-md border border-[var(--border)] bg-[var(--apple-fill)] px-1.5 py-0.5 text-[11px] text-[var(--foreground)]">⌘</kbd>
             <kbd class="rounded-md border border-[var(--border)] bg-[var(--apple-fill)] px-1.5 py-0.5 text-[11px] text-[var(--foreground)]">S</kbd>
           </div>
@@ -300,10 +303,10 @@ onUnmounted(() => {
       </div>
 
       <!-- Right: Apple Maps Utility Capsules & Account -->
-      <div class="flex items-center gap-1.5 sm:gap-2 c-ow202j">
+      <div class="flex shrink-0 items-center gap-1.5 sm:gap-2 c-ow202j">
         <button
           @click="isSearchOpen = true"
-          class="apple-pill flex size-9 items-center justify-center sm:hidden c-ow202j"
+          class="apple-pill flex size-9 items-center justify-center md:hidden c-ow202j"
           aria-label="Search"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
@@ -311,7 +314,7 @@ onUnmounted(() => {
 
         <button
           type="button"
-          class="apple-pill flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold"
+          class="apple-pill flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold sm:px-3"
           :title="`Season Effect: ${activeMeta.label} (Click to switch)`"
           @click="cycleSeasonMode"
         >
@@ -321,7 +324,7 @@ onUnmounted(() => {
 
         <button
           type="button"
-          class="apple-pill flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold"
+          class="apple-pill flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold sm:px-3"
           :title="themeMode === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'"
           @click="toggleThemeMode"
         >
@@ -332,21 +335,21 @@ onUnmounted(() => {
         <button
           type="button"
           :disabled="rollingRandom"
-          class="apple-pill flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold disabled:opacity-60"
+          class="apple-pill flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold disabled:opacity-60 sm:px-3"
           title="Random Anime"
           @click="goToRandomAnime"
         >
           <span>🎲</span>
-          <span class="hidden md:inline">{{ rollingRandom ? 'Rolling...' : 'Random' }}</span>
+          <span class="hidden xl:inline">{{ rollingRandom ? 'Rolling...' : 'Random' }}</span>
         </button>
 
         <NuxtLink
           to="/chat"
-          class="apple-pill flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold"
+          class="apple-pill flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold sm:px-3"
           title="Friends & Chat"
         >
           <span>💬</span>
-          <span class="hidden sm:inline">Chat</span>
+          <span class="hidden lg:inline">Chat</span>
         </NuxtLink>
 
         <button
@@ -490,7 +493,7 @@ onUnmounted(() => {
             />
             <span>Profile</span>
           </NuxtLink>
-          <button @click="openLoginModal()" class="apple-btn-primary px-4 py-1.5 text-xs sm:text-sm">Sign In</button>
+          <button @click="openLoginModal()" class="apple-btn-primary px-3.5 py-1.5 text-xs sm:px-4 sm:text-sm">Sign In</button>
         </template>
       </div>
     </div>

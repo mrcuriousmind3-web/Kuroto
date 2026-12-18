@@ -1,104 +1,143 @@
 <template>
-  <div class="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
-    <div style="padding-top:65px" class="schedule-page min-h-screen w-full">
-      <div class="relative -mt-16 h-56 w-full overflow-visible pt-16 sm:h-64">
-        <div class="pointer-events-none absolute inset-0 -bottom-32 z-0 overflow-hidden">
-          <div class="hero-blur-layer absolute inset-0 transition-opacity duration-700 ease-in-out c-69m9mo" :style="{ backgroundImage: bgA.cover1 ? `url(${bgA.cover1})` : 'none', opacity: bgA.visible && bgA.cover1 ? 0.14 : 0 }"></div>
-          <div class="hero-blur-layer absolute inset-0 transition-opacity duration-700 ease-in-out c-69m9mo" :style="{ backgroundImage: bgA.cover2 ? `url(${bgA.cover2})` : 'none', opacity: bgA.visible && bgA.cover2 ? 0.14 : 0 }"></div>
-          <div class="hero-blur-layer absolute inset-0 transition-opacity duration-700 ease-in-out c-69m9mo" :style="{ backgroundImage: bgB.cover1 ? `url(${bgB.cover1})` : 'none', opacity: bgB.visible && bgB.cover1 ? 0.14 : 0 }"></div>
-          <div class="hero-blur-layer absolute inset-0 transition-opacity duration-700 ease-in-out c-69m9mo" :style="{ backgroundImage: bgB.cover2 ? `url(${bgB.cover2})` : 'none', opacity: bgB.visible && bgB.cover2 ? 0.14 : 0 }"></div>
-          <div class="absolute inset-0 bg-gradient-to-t from-[var(--background)] via-[var(--background)]/70 to-transparent"></div>
-        </div>
-
-        <div class="absolute inset-x-0 bottom-0 z-10 flex items-end justify-center px-4 pb-8">
-          <div class="text-center">
-            <h1 class="animate-fade-in-up mb-1.5 text-3xl font-bold tracking-tight text-[var(--foreground)] md:text-5xl" style="animation-delay: 0ms;">Weekly Schedule</h1>
-            <p class="animate-fade-in-up text-sm font-medium text-[var(--muted-foreground)]" style="animation-delay: 80ms;">Keep track of your favorite anime airing times</p>
-          </div>
-        </div>
+  <div class="min-h-screen bg-[var(--background)] pt-20 pb-24 text-[var(--foreground)]">
+    <!-- Ambient Blurred Banner Header -->
+    <div class="relative overflow-hidden border-b border-[var(--border)] bg-[var(--apple-surface-subtle)] py-12 backdrop-blur-2xl sm:py-16">
+      <div class="pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          class="absolute inset-0 scale-110 bg-cover bg-center blur-3xl transition-opacity duration-700"
+          :style="{ backgroundImage: bgA.cover1 ? `url(${bgA.cover1})` : 'none', opacity: bgA.visible && bgA.cover1 ? 0.16 : 0 }"
+        />
+        <div
+          class="absolute inset-0 scale-110 bg-cover bg-center blur-3xl transition-opacity duration-700"
+          :style="{ backgroundImage: bgB.cover1 ? `url(${bgB.cover1})` : 'none', opacity: bgB.visible && bgB.cover1 ? 0.16 : 0 }"
+        />
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-[var(--background)]/60 to-[var(--background)]" />
       </div>
 
-      <div class="px-4 py-8 md:py-12">
-        <div v-if="error" class="text-center py-12 text-red-500">{{ error }}</div>
-        <div v-else>
-          <div class="animate-fade-in-up tabs-container -mx-4 -mt-4 mb-16 no-scrollbar flex items-center justify-start gap-2 overflow-x-auto pt-4 pr-4 pb-4 pl-[12px] md:justify-center md:px-4 c-69m9mo" role="tablist" style="animation-delay: 160ms;">
-            <button
-              v-for="day in weekDays"
-              :key="day.dateString"
-              :aria-label="day.dateString"
-              class="tab-btn c-69m9mo"
-              :class="{ 'is-active': activeDateString === day.dateString }"
-              @click="activeDateString = day.dateString"
+      <div class="relative z-10 mx-auto max-w-5xl px-4 text-center sm:px-6">
+        <div class="mb-2 inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-3 py-1 text-[11px] font-bold tracking-wider text-primary uppercase">
+          Weekly Calendar
+        </div>
+        <h1 class="text-3xl font-bold tracking-tight text-[var(--foreground)] sm:text-5xl">
+          Weekly Schedule
+        </h1>
+        <p class="mt-2 text-sm font-medium text-[var(--muted-foreground)] sm:text-base">
+          Keep track of your favorite anime airing times in your local timezone
+        </p>
+      </div>
+    </div>
+
+    <div class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <div v-if="error" class="apple-sheet rounded-2xl p-8 text-center text-sm font-semibold text-red-500">
+        {{ error }}
+      </div>
+
+      <div v-else>
+        <!-- Apple Calendar Day Strip -->
+        <div
+          class="mb-10 flex items-center justify-start gap-2.5 overflow-x-auto no-scrollbar pb-2 md:justify-center"
+          role="tablist"
+        >
+          <button
+            v-for="day in weekDays"
+            :key="day.dateString"
+            :aria-label="day.dateString"
+            role="tab"
+            :aria-selected="activeDateString === day.dateString"
+            class="relative flex min-w-[74px] flex-col items-center justify-center gap-0.5 rounded-2xl border px-4 py-3 transition-all duration-200 cursor-pointer"
+            :class="activeDateString === day.dateString
+              ? 'border-primary bg-primary text-white shadow-[0_10px_24px_-6px_rgba(var(--primary-rgb),0.45)] scale-[1.03]'
+              : 'border-[var(--border)] bg-[var(--apple-surface)] text-[var(--foreground)] hover:bg-[var(--apple-surface-strong)] hover:border-primary/40'"
+            @click="activeDateString = day.dateString"
+          >
+            <span
+              v-if="day.isToday"
+              aria-hidden="true"
+              class="absolute top-2 right-2 size-1.5 rounded-full"
+              :class="activeDateString === day.dateString ? 'bg-white' : 'bg-primary'"
+            />
+            <span
+              class="text-[11px] font-bold tracking-wider uppercase"
+              :class="activeDateString === day.dateString ? 'text-white/90' : 'text-[var(--muted-foreground)]'"
             >
-              <span v-if="day.isToday" aria-hidden="true" class="tab-today c-69m9mo"></span>
-              <span class="tab-day c-69m9mo">{{ day.dayName }}</span>
-              <span class="tab-date c-69m9mo">{{ day.dayOfMonth }}</span>
-            </button>
-          </div>
+              {{ day.dayName }}
+            </span>
+            <span class="text-lg font-extrabold tracking-tight">
+              {{ day.dayOfMonth }}
+            </span>
+          </button>
+        </div>
 
-          <div class="timeline-container animate-fade-in relative mx-auto w-full max-w-7xl md:px-10" style="animation-delay: 100ms;">
-            <div class="relative flex flex-col gap-12 pb-20">
-              <div class="timeline-line absolute top-4 bottom-0 left-[28px] z-0 w-[1px] bg-[var(--border)] md:left-[50%] md:-translate-x-1/2"></div>
+        <!-- Schedule List -->
+        <div v-if="filteredSchedules.length === 0" class="apple-sheet rounded-[24px] p-12 text-center text-sm font-medium text-[var(--muted-foreground)]">
+          No anime scheduled for this day.
+        </div>
 
-              <div v-if="filteredSchedules.length === 0" class="text-center py-12 text-[var(--muted-foreground)]">No anime scheduled for this day.</div>
+        <div v-else class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <NuxtLink
+            v-for="item in filteredSchedules"
+            :key="item.id"
+            :to="`/anime/${item.media.id}`"
+            class="apple-sheet group relative flex items-center gap-4 rounded-[22px] p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/45"
+            :class="isNextAiring(item) ? 'ring-2 ring-primary/60' : ''"
+          >
+            <!-- Cover Poster -->
+            <div class="relative h-28 w-20 shrink-0 overflow-hidden rounded-2xl bg-[var(--apple-fill)] shadow-sm">
+              <img
+                :src="item.media.coverImage?.large"
+                :alt="getMediaTitle(item.media)"
+                loading="lazy"
+                class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+              />
+            </div>
 
-              <div
-                v-for="(item, index) in filteredSchedules"
-                :key="item.id"
-                class="animate-fade-in-up relative z-10 w-full"
-                :class="{ 'mt-10 md:mt-2': isNextAiring(item) }"
-                :style="{ animationDelay: `${index * 0.06}s` }"
-              >
-                <div class="absolute top-[34px] left-[20px] z-20 flex flex-col items-center md:top-1/2 md:left-[50%] md:-translate-x-1/2 md:-translate-y-1/2">
-                  <div v-if="isNextAiring(item)" class="absolute bottom-full left-1/2 z-30 mb-1 -translate-x-1/2">
-                    <div class="next-badge c-69m9mo">Airing Next</div>
-                    <div class="next-badge-stem c-69m9mo"></div>
-                  </div>
-                  <div class="relative z-10 py-1">
-                    <div class="node c-69m9mo" :class="{ 'node-next': isNextAiring(item) }">
-                      <span class="node-core c-69m9mo"></span>
-                    </div>
-                  </div>
+            <!-- Metadata -->
+            <div class="flex min-w-0 flex-1 flex-col gap-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="rounded-full bg-[var(--apple-fill)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--foreground)]">
+                    {{ formatTime(item.airingAt) }}
+                  </span>
+                  <span class="text-xs font-semibold text-primary">
+                    EP {{ item.episode }}
+                  </span>
                 </div>
 
-                <div class="timeline-item c-13qhxpu" :class="[index % 2 === 0 ? 'align-right' : 'align-left', { 'is-aired': item.timeUntilAiring < 0, 'is-airing-next': isNextAiring(item) }]">
-                  <div class="time-section c-13qhxpu">
-                    <div class="time-desktop c-13qhxpu" :class="index % 2 === 0 ? 'text-start' : 'text-end'">
-                      <span class="time-value c-13qhxpu">{{ formatTime(item.airingAt) }}</span>
-                      <div class="flex items-center gap-1.5" :class="index % 2 === 0 ? 'justify-start' : 'justify-end'">
-                        <span class="time-episode c-13qhxpu">Episode {{ item.episode }}</span>
-                      </div>
-                    </div>
-                    <div class="time-mobile c-13qhxpu">
-                      <span class="time-value-mobile c-13qhxpu">{{ formatTime(item.airingAt) }}</span>
-                      <span class="time-episode-pill c-13qhxpu">EP {{ item.episode }}</span>
-                    </div>
-                  </div>
+                <span
+                  v-if="isNextAiring(item)"
+                  class="rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase shadow-sm"
+                >
+                  Airing Next
+                </span>
+                <span
+                  v-else
+                  class="rounded-full border border-[var(--border)] bg-[var(--apple-surface-subtle)] px-2 py-0.5 text-[10px] font-semibold"
+                  :class="item.timeUntilAiring < 0 ? 'text-[var(--muted-foreground)]' : 'text-emerald-600 dark:text-emerald-400'"
+                >
+                  {{ getStatusText(item) }}
+                </span>
+              </div>
 
-                  <div class="card-section c-13qhxpu">
-                    <NuxtLink class="card-link c-13qhxpu" :to="`/anime/${item.media.id}`">
-                      <span aria-hidden="true" class="card-arc c-13qhxpu"></span>
-                      <span aria-hidden="true" class="card-dots c-13qhxpu"></span>
-                      <div class="card-inner c-13qhxpu">
-                        <div class="thumbnail-wrap c-13qhxpu">
-                          <img :alt="getMediaTitle(item.media)" class="thumbnail-img c-13qhxpu loaded" loading="lazy" :src="item.media.coverImage.large" />
-                        </div>
-                        <div class="card-details c-13qhxpu">
-                          <h3 class="card-title c-13qhxpu">{{ getMediaTitle(item.media) }}</h3>
-                          <div class="card-description c-13qhxpu">{{ item.media.description || 'No description available.' }}</div>
-                          <div class="genres-wrap c-13qhxpu">
-                            <span class="genre-tag c-13qhxpu" role="button" tabindex="0">{{ item.media.format }}</span>
-                            <span class="genre-tag c-13qhxpu" role="button" tabindex="0">{{ item.media.status }}</span>
-                          </div>
-                          <div class="status-mobile c-13qhxpu"><span>{{ getStatusText(item) }}</span></div>
-                        </div>
-                      </div>
-                    </NuxtLink>
-                  </div>
-                </div>
+              <h3 class="truncate text-base font-bold text-[var(--foreground)] transition-colors group-hover:text-primary">
+                {{ getMediaTitle(item.media) }}
+              </h3>
+
+              <p
+                v-if="item.media.description"
+                class="line-clamp-2 text-xs leading-relaxed text-[var(--muted-foreground)]"
+                v-text="item.media.description.replace(/<[^>]+>/g, '')"
+              />
+
+              <div class="mt-0.5 flex flex-wrap items-center gap-1.5">
+                <span v-if="item.media.format" class="apple-chip !px-2 !py-0.5 text-[10px]">
+                  {{ item.media.format }}
+                </span>
+                <span v-if="item.media.status" class="apple-chip !px-2 !py-0.5 text-[10px] text-[var(--muted-foreground)]">
+                  {{ item.media.status }}
+                </span>
               </div>
             </div>
-          </div>
+          </NuxtLink>
         </div>
       </div>
     </div>
