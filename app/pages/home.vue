@@ -1,12 +1,12 @@
 <template>
-  <div style="padding-top:65px" class="-mt-16 text-[var(--foreground)]">
+  <div class="pt-20 text-[var(--foreground)]">
     <div v-if="error" class="px-4 py-16 text-center text-sm text-[var(--muted-foreground)] sm:px-6">
       Couldn't load the home feed. Please try again shortly.
     </div>
 
     <template v-else>
       <!-- ================= Hero (Apple TV+ Framed Theater) ================= -->
-      <section class="mx-auto max-w-[1640px] px-3 pt-4 pb-6 sm:px-6">
+      <section class="mx-auto max-w-[1640px] px-3 pt-2 pb-6 sm:px-6">
         <div
           v-if="pending"
           class="h-[62vh] w-full animate-pulse rounded-[28px] bg-[var(--apple-fill)] sm:h-[58vh] lg:h-[66vh]"
@@ -137,8 +137,8 @@
             </div>
           </div>
 
-          <!-- Top-right navigation pills -->
-          <div class="absolute top-5 right-5 z-40 flex gap-2">
+          <!-- Corner Carousel Controls -->
+          <div class="absolute top-4 right-4 z-40 flex gap-2 sm:top-auto sm:bottom-16 sm:right-10">
             <button
               aria-label="Previous slide"
               class="flex size-9 items-center justify-center rounded-full border border-white/20 bg-black/45 text-white backdrop-blur-xl transition-all hover:bg-black/70 active:scale-95"

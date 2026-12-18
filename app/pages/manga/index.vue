@@ -1,12 +1,12 @@
 <template>
-  <div style="padding-top:65px" class="-mt-16 text-[var(--foreground)]">
+  <div class="pt-20 text-[var(--foreground)]">
     <div v-if="error" class="px-4 py-16 text-center text-sm text-[var(--muted-foreground)] sm:px-6">
       Couldn't load the manga feed. Please try again shortly.
     </div>
 
     <template v-else>
       <!-- ================= Hero (Apple Books / TV+ Framed Showcase) ================= -->
-      <section class="mx-auto max-w-[1640px] px-3 pt-4 pb-6 sm:px-6">
+      <section class="mx-auto max-w-[1640px] px-3 pt-2 pb-6 sm:px-6">
         <div
           v-if="pending"
           class="h-[62vh] w-full animate-pulse rounded-[28px] bg-[var(--apple-fill)] sm:h-[58vh] lg:h-[66vh]"
@@ -39,7 +39,7 @@
               <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/65 to-black/25" />
             </div>
 
-            <!-- Desktop / landscape: blurred cover backdrop + sharp centered cover -->
+            <!-- Desktop / landscape: blurred cover backdrop + right-aligned showcase cover -->
             <div
               aria-hidden="true"
               class="absolute inset-0 hidden sm:block"
@@ -53,9 +53,9 @@
                 :style="{ backgroundImage: `url(${getThumbnail(manga)})` }"
               />
               <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent" />
-              <div class="absolute inset-0 bg-gradient-to-r from-black/85 via-black/35 to-transparent" />
+              <div class="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-transparent" />
 
-              <div class="absolute inset-0 hidden items-center justify-center sm:flex">
+              <div class="absolute inset-0 hidden items-center justify-end pr-12 sm:flex lg:pr-24 xl:pr-32">
                 <div class="relative">
                   <div
                     aria-hidden="true"
@@ -67,7 +67,7 @@
                     :alt="getMangaTitle(manga.title)"
                     loading="lazy"
                     decoding="async"
-                    class="relative aspect-[2/3] h-[300px] rounded-2xl object-cover shadow-2xl ring-1 ring-white/15 sm:h-[360px] lg:h-[440px] xl:h-[500px]"
+                    class="relative aspect-[2/3] h-[280px] rounded-2xl object-cover shadow-2xl ring-1 ring-white/15 sm:h-[340px] lg:h-[400px] xl:h-[460px]"
                   />
                 </div>
               </div>
@@ -79,7 +79,7 @@
               v-for="(manga, index) in heroSlides"
               :key="manga.id"
               :aria-hidden="index !== heroActive"
-              class="absolute right-6 bottom-6 left-6 max-w-2xl text-center sm:right-10 sm:bottom-10 sm:left-10 sm:max-w-sm sm:text-left md:max-w-md lg:right-14 lg:bottom-14 lg:left-14 lg:max-w-xl"
+              class="absolute right-6 bottom-6 left-6 max-w-2xl text-center sm:right-auto sm:bottom-10 sm:left-10 sm:max-w-[52%] sm:text-left lg:bottom-14 lg:left-14"
               :style="{
                 opacity: index === heroActive ? 1 : 0,
                 transform: index === heroActive ? 'translateY(0px)' : 'translateY(12px)',
@@ -150,7 +150,7 @@
             </div>
           </div>
 
-          <div class="absolute top-5 right-5 z-40 flex gap-2">
+          <div class="absolute top-4 right-4 z-40 flex gap-2 sm:top-auto sm:bottom-16 sm:right-10">
             <button
               aria-label="Previous slide"
               class="flex size-9 items-center justify-center rounded-full border border-white/20 bg-black/45 text-white backdrop-blur-xl transition-all hover:bg-black/70 active:scale-95"
