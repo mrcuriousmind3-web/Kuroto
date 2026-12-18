@@ -288,14 +288,14 @@ onUnmounted(() => {
           </svg>
         </NuxtLink>
 
-        <!-- Apple Maps Spotlight Search Trigger Pill (responsive width to avoid overlap at ~860px) -->
+        <!-- Apple Maps Spotlight Search Trigger Pill (desktop lg+, icon below lg to prevent tablet overlap) -->
         <button
           @click="isSearchOpen = true"
-          class="apple-pill hidden w-40 items-center gap-2 px-3 py-1.5 text-left transition-all md:flex lg:w-56 xl:w-72 c-ow202j"
+          class="apple-pill hidden w-56 items-center gap-2 px-3.5 py-1.5 text-left transition-all lg:flex xl:w-72 c-ow202j"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="size-4 shrink-0 text-[var(--muted-foreground)]"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
           <span class="truncate text-sm font-medium text-[var(--muted-foreground)] c-ow202j">Search Kuroto...</span>
-          <div class="ml-auto hidden items-center gap-1 text-[11px] font-semibold text-[var(--muted-foreground)] lg:flex c-ow202j">
+          <div class="ml-auto flex items-center gap-1 text-[11px] font-semibold text-[var(--muted-foreground)] c-ow202j">
             <kbd class="rounded-md border border-[var(--border)] bg-[var(--apple-fill)] px-1.5 py-0.5 text-[11px] text-[var(--foreground)]">⌘</kbd>
             <kbd class="rounded-md border border-[var(--border)] bg-[var(--apple-fill)] px-1.5 py-0.5 text-[11px] text-[var(--foreground)]">S</kbd>
           </div>
@@ -306,7 +306,7 @@ onUnmounted(() => {
       <div class="flex shrink-0 items-center gap-1.5 sm:gap-2 c-ow202j">
         <button
           @click="isSearchOpen = true"
-          class="apple-pill flex size-9 items-center justify-center md:hidden c-ow202j"
+          class="apple-pill flex size-9 items-center justify-center lg:hidden c-ow202j"
           aria-label="Search"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
