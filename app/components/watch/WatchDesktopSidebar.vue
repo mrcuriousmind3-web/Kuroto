@@ -2,7 +2,7 @@
   <div class="watch-sidebar-enter relative hidden shrink-0 lg:flex lg:w-[clamp(220px,20vw,320px)] lg:self-stretch">
     <div class="apple-sheet relative flex min-h-full w-full flex-col overflow-hidden rounded-[24px]">
       <div
-        class="absolute inset-x-0 top-0 z-0 h-[320px] scale-110 bg-cover bg-center bg-no-repeat opacity-25 dark:opacity-35 blur-[20px]"
+        class="absolute inset-x-0 top-0 z-0 h-[320px] bg-cover bg-center bg-no-repeat opacity-15 dark:opacity-25"
         :style="{ backgroundImage: `url(&quot;${anime.coverImage?.extraLarge}&quot;)` }"
       ></div>
       <div class="from-transparent via-[var(--apple-surface)] to-[var(--apple-surface)] absolute inset-0 z-0 bg-gradient-to-b"></div>

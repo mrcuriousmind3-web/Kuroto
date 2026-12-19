@@ -203,16 +203,16 @@ const nameplateStyle = computed(() => {
       >
         <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
         <div v-if="!compact" class="absolute top-2.5 right-3 z-10 flex items-center gap-1.5">
-          <span v-if="rolePill" class="rounded-full border px-2.5 py-0.5 text-[10px] font-bold tracking-wider uppercase backdrop-blur-md" :class="rolePill.cls">
+          <span v-if="rolePill" class="rounded-full border px-2.5 py-0.5 text-[10px] font-bold tracking-wider uppercase" :class="rolePill.cls">
             {{ rolePill.label }}
           </span>
-          <span v-else class="rounded-full border border-white/15 bg-black/60 px-2.5 py-0.5 text-[10px] font-bold tracking-wider uppercase backdrop-blur-md">
+          <span v-else class="rounded-full border border-white/15 bg-black/80 px-2.5 py-0.5 text-[10px] font-bold tracking-wider uppercase">
             Nitro Perks • Free
           </span>
           <NuxtLink
             v-if="showEditButton"
             to="/profile"
-            class="rounded-full border border-white/20 bg-black/75 px-2.5 py-0.5 text-[10px] font-bold text-white transition-colors hover:border-primary hover:text-primary backdrop-blur-md"
+            class="rounded-full border border-white/20 bg-black/85 px-2.5 py-0.5 text-[10px] font-bold text-white transition-colors hover:border-primary hover:text-primary"
           >
             Edit Profile
           </NuxtLink>
@@ -234,7 +234,7 @@ const nameplateStyle = computed(() => {
 
           <div
             v-if="p.customStatusText || p.customStatusEmoji"
-            class="mb-1 max-w-[190px] rounded-xl border border-white/10 bg-[#0d0d10]/90 px-2.5 py-1.5 text-[11px] leading-tight text-zinc-200 shadow-lg backdrop-blur-md"
+            class="mb-1 max-w-[190px] rounded-xl border border-white/10 bg-[#0d0d10]/95 px-2.5 py-1.5 text-[11px] leading-tight text-zinc-200 shadow-lg"
           >
             <span v-if="p.customStatusEmoji" class="mr-1">{{ p.customStatusEmoji }}</span>
             <span class="break-words">{{ p.customStatusText }}</span>
@@ -270,7 +270,7 @@ const nameplateStyle = computed(() => {
           <!-- Badges Pill Bar -->
           <div
             v-if="activeBadges.length"
-            class="flex flex-wrap items-center gap-1 rounded-lg border border-white/10 bg-black/55 px-1.5 py-1 backdrop-blur-md"
+            class="flex flex-wrap items-center gap-1 rounded-lg border border-white/10 bg-black/75 px-1.5 py-1"
           >
             <span
               v-for="badge in activeBadges"
@@ -285,7 +285,7 @@ const nameplateStyle = computed(() => {
         </div>
 
         <!-- Full Card Details -->
-        <div v-if="!compact" class="mt-3.5 space-y-3 rounded-xl border border-white/10 bg-black/55 p-3.5 backdrop-blur-md">
+        <div v-if="!compact" class="mt-3.5 space-y-3 rounded-xl border border-white/10 bg-black/70 p-3.5">
           <div v-if="p.bio">
             <div class="mb-1 text-[10px] font-bold tracking-wider text-zinc-400 uppercase">About Me</div>
             <p class="whitespace-pre-line text-xs leading-relaxed text-zinc-200">{{ p.bio }}</p>
