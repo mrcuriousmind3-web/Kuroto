@@ -8,30 +8,23 @@ import { useProfile } from '~/composables/useProfile'
 import { useWatchlist } from '~/composables/useWatchlist'
 import { useAniListClient } from '~/composables/useAniListClient'
 import { useThemeMode } from '~/composables/useThemeMode'
-import { useSeasonEffects } from '~/composables/useSeasonEffects'
 
 const { user, loggedIn, anilistConnected, openLoginModal, logout, init } = useAuth()
 const { profile, effectiveName, effectiveAvatar } = useProfile()
 const { fetchNotifications } = useAniListClient()
 const { themeMode, toggleThemeMode, initThemeMode } = useThemeMode()
-const { activeSeason, activeMeta, cycleSeasonMode, initSeasonMode } = useSeasonEffects()
 const restatusUrl = useRuntimeConfig().public.restatusUrl || 'https://github.com/mrcuriousmind3-web/Kuroto'
 const router = useRouter()
 
 const isMenuOpen = ref(false)
 const isProfileOpen = ref(false)
 const isNotificationOpen = ref(false)
-const scrollRatio = ref(0)
 const isSearchOpen = ref(false)
 const rollingRandom = ref(false)
 
 const navigationMenuRef = ref(null)
 const profileMenuRef = ref(null)
 const notificationMenuRef = ref(null)
-
-const handleScroll = () => {
-  scrollRatio.value = Math.min(window.scrollY / 180, 1)
-}
 
 const handleKeydown = (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key === 's') {
@@ -118,37 +111,21 @@ const timeAgo = (timestamp) => {
 onMounted(() => {
   init()
   initThemeMode()
-  initSeasonMode()
   hydrateRemote()
-  window.addEventListener('scroll', handleScroll, { passive: true })
   window.addEventListener('keydown', handleKeydown)
   window.addEventListener('click', handleClickOutside)
-  handleScroll()
 })
 
 onUnmounted(() => {
-  window.removeEventListener('scroll', handleScroll)
   window.removeEventListener('keydown', handleKeydown)
   window.removeEventListener('click', handleClickOutside)
 })
 </script>
 
 <template>
-  <header
-    class="fixed top-0 left-0 right-0 z-[9999] border-b transition-colors duration-200 c-ow202j"
-    :style="{
-      backgroundColor: themeMode === 'light'
-        ? `rgba(255, 255, 255, ${0.72 + scrollRatio * 0.18})`
-        : `rgba(14, 14, 18, ${0.64 + scrollRatio * 0.22})`,
-      borderColor: themeMode === 'light'
-        ? `rgba(60, 60, 67, ${0.1 + scrollRatio * 0.06})`
-        : `rgba(255, 255, 255, ${0.09 + scrollRatio * 0.05})`,
-      backdropFilter: `blur(${22 + scrollRatio * 12}px) saturate(190%)`,
-      webkitBackdropFilter: `blur(${22 + scrollRatio * 12}px) saturate(190%)`
-    }"
-  >
+  <header class="kuroto-topbar fixed top-0 left-0 right-0 z-[9999] c-ow202j">
     <div class="relative z-10 flex w-full items-center justify-between gap-2 px-3.5 py-2.5 sm:px-6 c-ow202j">
-      <!-- Left: Menu Button, Dual-Mode Logo & Apple Spotlight Search Bar -->
+      <!-- Left: Menu Button, Dual-Mode Logo & Spotlight Search Bar -->
       <div class="flex min-w-0 items-center gap-2 sm:gap-3 c-ow202j">
         <div ref="navigationMenuRef" class="relative shrink-0 c-ow202j">
           <button
@@ -222,8 +199,8 @@ onUnmounted(() => {
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="hud-menu-chev size-3.5"><path d="m9 18 6-6-6-6"></path></svg>
               </button>
               <button type="button" class="hud-menu-item c-ow202j w-full text-left" @click="openPowerTools">
-                <span class="hud-menu-icon c-ow202j">{{ activeMeta.icon }}</span>
-                <span class="hud-menu-label c-ow202j">Seasons, Shortcuts &amp; Backup</span>
+                <span class="hud-menu-icon c-ow202j">⚡</span>
+                <span class="hud-menu-label c-ow202j">Shortcuts &amp; Backup</span>
                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="hud-menu-chev size-3.5"><path d="m9 18 6-6-6-6"></path></svg>
               </button>
               <NuxtLink to="/watchlist" active-class="is-active" class="hud-menu-item c-ow202j">
@@ -269,26 +246,16 @@ onUnmounted(() => {
           <img
             src="/logo.svg"
             alt="Kuroto"
-            class="kuroto-logo-dark h-9 w-auto rounded-lg transition-transform duration-300 group-hover:scale-105 sm:h-10 c-ow202j"
+            class="kuroto-logo-dark h-9 w-auto rounded-lg transition-transform duration-200 group-hover:scale-105 sm:h-10 c-ow202j"
           >
           <img
             src="/logo-light.svg"
             alt="Kuroto"
-            class="kuroto-logo-light h-9 w-auto rounded-lg transition-transform duration-300 group-hover:scale-105 sm:h-10 c-ow202j"
+            class="kuroto-logo-light h-9 w-auto rounded-lg transition-transform duration-200 group-hover:scale-105 sm:h-10 c-ow202j"
           >
-          <svg
-            v-if="activeSeason === 'christmas'"
-            viewBox="0 0 64 48"
-            class="pointer-events-none absolute -top-2 -left-1 z-20 size-7 -rotate-12 drop-shadow-[0_2px_6px_rgba(220,38,38,0.65)] sm:size-8"
-            aria-hidden="true"
-          >
-            <path d="M10 34 C14 14 34 6 50 16 C42 20 38 28 38 34 Z" fill="#dc2626" stroke="#991b1b" stroke-width="2"/>
-            <rect x="6" y="31" width="36" height="8" rx="4" fill="#ffffff" stroke="#fecaca" stroke-width="1"/>
-            <circle cx="52" cy="17" r="5.5" fill="#ffffff" stroke="#fecaca" stroke-width="1"/>
-          </svg>
         </NuxtLink>
 
-        <!-- Apple Maps Spotlight Search Trigger Pill (desktop lg+, icon below lg to prevent tablet overlap) -->
+        <!-- Spotlight Search Trigger Pill -->
         <button
           @click="isSearchOpen = true"
           class="apple-pill hidden w-56 items-center gap-2 px-3.5 py-1.5 text-left transition-all lg:flex xl:w-72 c-ow202j"
@@ -302,7 +269,7 @@ onUnmounted(() => {
         </button>
       </div>
 
-      <!-- Right: Apple Maps Utility Capsules & Account -->
+      <!-- Right: Utility Capsules & Account -->
       <div class="flex shrink-0 items-center gap-1.5 sm:gap-2 c-ow202j">
         <button
           @click="isSearchOpen = true"
@@ -310,16 +277,6 @@ onUnmounted(() => {
           aria-label="Search"
         >
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
-        </button>
-
-        <button
-          type="button"
-          class="apple-pill flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold sm:px-3"
-          :title="`Season Effect: ${activeMeta.label} (Click to switch)`"
-          @click="cycleSeasonMode"
-        >
-          <span>{{ activeMeta.icon }}</span>
-          <span class="hidden xl:inline">{{ activeMeta.label }}</span>
         </button>
 
         <button
@@ -355,7 +312,7 @@ onUnmounted(() => {
         <button
           type="button"
           class="apple-pill hidden size-8 items-center justify-center text-xs font-bold md:inline-flex"
-          title="Control Center, Seasons & Shortcuts (?)"
+          title="Control Center & Shortcuts (?)"
           @click="openPowerTools"
         >
           ?
@@ -373,10 +330,10 @@ onUnmounted(() => {
             </button>
 
             <Transition
-              enter-active-class="transition duration-200 ease-out"
+              enter-active-class="transition duration-150 ease-out"
               enter-from-class="opacity-0 scale-95 -translate-y-2"
               enter-to-class="opacity-100 scale-100 translate-y-0"
-              leave-active-class="transition duration-150 ease-in"
+              leave-active-class="transition duration-100 ease-in"
               leave-from-class="opacity-100 scale-100 translate-y-0"
               leave-to-class="opacity-0 scale-95 -translate-y-2"
             >
@@ -385,7 +342,7 @@ onUnmounted(() => {
                 class="apple-popover absolute top-[calc(100%+10px)] -right-2 z-50 flex w-72 origin-top-right flex-col overflow-hidden rounded-[22px] outline-none c-ow202j"
               >
                 <div class="scrollbar-thin max-h-[350px] min-h-[150px] overflow-y-auto relative">
-                  <div v-if="loadingNotifications" class="absolute inset-0 flex items-center justify-center bg-[var(--popover)] backdrop-blur-sm z-10">
+                  <div v-if="loadingNotifications" class="absolute inset-0 flex items-center justify-center bg-[var(--popover)] z-10">
                     <svg class="size-6 animate-spin text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
                   </div>
                   <div v-if="!loadingNotifications && notifications.length === 0" class="flex flex-col items-center justify-center p-8 text-center text-[var(--muted-foreground)]">
@@ -434,10 +391,10 @@ onUnmounted(() => {
             </button>
 
             <Transition
-              enter-active-class="transition duration-200 ease-out"
+              enter-active-class="transition duration-150 ease-out"
               enter-from-class="opacity-0 scale-95 -translate-y-2"
               enter-to-class="opacity-100 scale-100 translate-y-0"
-              leave-active-class="transition duration-150 ease-in"
+              leave-active-class="transition duration-100 ease-in"
               leave-from-class="opacity-100 scale-100 translate-y-0"
               leave-to-class="opacity-0 scale-95 -translate-y-2"
             >
@@ -456,7 +413,7 @@ onUnmounted(() => {
                     <span class="rounded-full bg-[var(--accent)] px-2 py-0.5 text-[10px] font-bold">Free</span>
                   </NuxtLink>
                   <button type="button" class="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--apple-fill)]" @click="openPowerTools">
-                    <span>Control Center &amp; Seasons</span>
+                    <span>Control Center &amp; Backup</span>
                     <kbd class="rounded-md border border-[var(--border)] bg-[var(--apple-fill)] px-1.5 py-0.5 text-[10px] font-mono text-[var(--muted-foreground)]">?</kbd>
                   </button>
                   <NuxtLink to="/settings" active-class="is-active" class="flex w-full items-center rounded-xl px-3 py-2 text-sm font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--apple-fill)]">
@@ -500,10 +457,10 @@ onUnmounted(() => {
   </header>
 
   <Transition
-    enter-active-class="transition duration-300 ease-out"
+    enter-active-class="transition duration-200 ease-out"
     enter-from-class="opacity-0 -translate-y-4 scale-95"
     enter-to-class="opacity-100 translate-y-0 scale-100"
-    leave-active-class="transition duration-150 ease-in"
+    leave-active-class="transition duration-100 ease-in"
     leave-from-class="opacity-100 scale-100"
     leave-to-class="opacity-0 scale-95"
   >

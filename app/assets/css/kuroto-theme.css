@@ -34,7 +34,7 @@
 }
 
 /* ============================================================================
-   KUROTO CUPERTINO / APPLE MAPS MATERIAL DESIGN SYSTEM (DARK & LIGHT)
+   KUROTO LIGHTWEIGHT CUPERTINO DESIGN SYSTEM (IPAD / WEBKIT OPTIMIZED)
    ============================================================================ */
 
 :root,
@@ -42,9 +42,9 @@ html.dark {
   --radius: 1rem;
   --background: #0b0b0f;
   --foreground: #f5f5f7;
-  --card: rgba(28, 28, 34, 0.74);
+  --card: #16161b;
   --card-foreground: #f5f5f7;
-  --popover: rgba(34, 34, 42, 0.88);
+  --popover: #1c1c22;
   --popover-foreground: #f5f5f7;
   --primary: #ef4444;
   --primary-rgb: 239, 68, 68;
@@ -53,10 +53,10 @@ html.dark {
   --secondary-foreground: #f5f5f7;
   --muted: rgba(120, 120, 128, 0.18);
   --muted-foreground: #aeaeb2;
-  --accent: rgba(239, 68, 68, 0.16);
+  --accent: rgba(239, 68, 68, 0.15);
   --accent-foreground: #fecaca;
   --destructive: #ff453a;
-  --border: rgba(255, 255, 255, 0.11);
+  --border: rgba(255, 255, 255, 0.10);
   --input: rgba(120, 120, 128, 0.22);
   --ring: #ef4444;
   --chart-1: #ef4444;
@@ -64,36 +64,35 @@ html.dark {
   --chart-3: #991b1b;
   --chart-4: #f87171;
   --chart-5: #7f1d1d;
-  --sidebar: rgba(24, 24, 30, 0.76);
+  --sidebar: #141419;
   --sidebar-foreground: #f5f5f7;
   --sidebar-primary: #ef4444;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: rgba(239, 68, 68, 0.18);
   --sidebar-accent-foreground: #f5f5f7;
-  --sidebar-border: rgba(255, 255, 255, 0.11);
+  --sidebar-border: rgba(255, 255, 255, 0.10);
   --sidebar-ring: #ef4444;
 
   --apple-canvas-elevated: #16161b;
-  --apple-surface: rgba(28, 28, 34, 0.72);
-  --apple-surface-strong: rgba(34, 34, 42, 0.88);
-  --apple-surface-subtle: rgba(24, 24, 30, 0.56);
-  --apple-fill: rgba(120, 120, 128, 0.22);
-  --apple-fill-hover: rgba(120, 120, 128, 0.34);
-  --apple-chip: rgba(44, 44, 52, 0.84);
-  --apple-shadow: 0 18px 44px -10px rgba(0, 0, 0, 0.62), 0 2px 8px rgba(0, 0, 0, 0.28);
-  --apple-shadow-popover: 0 24px 64px -12px rgba(0, 0, 0, 0.80), 0 2px 10px rgba(0, 0, 0, 0.38);
-  --apple-specular: inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  --apple-grid: rgba(255, 255, 255, 0.028);
-  --apple-scrim-strong: rgba(11, 11, 15, 0.88);
+  --apple-surface: #15151a;
+  --apple-surface-strong: rgba(22, 22, 28, 0.94);
+  --apple-surface-subtle: #1c1c23;
+  --apple-fill: rgba(120, 120, 128, 0.20);
+  --apple-fill-hover: rgba(120, 120, 128, 0.30);
+  --apple-chip: #22222a;
+  --apple-shadow: 0 6px 20px -6px rgba(0, 0, 0, 0.48);
+  --apple-shadow-popover: 0 14px 36px -8px rgba(0, 0, 0, 0.65);
+  --apple-specular: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --apple-scrim-strong: rgba(11, 11, 15, 0.90);
 }
 
 html.light {
   --radius: 1rem;
   --background: #f2f2f7;
   --foreground: #1d1d1f;
-  --card: rgba(255, 255, 255, 0.80);
+  --card: #ffffff;
   --card-foreground: #1d1d1f;
-  --popover: rgba(255, 255, 255, 0.90);
+  --popover: #ffffff;
   --popover-foreground: #1d1d1f;
   --primary: #dc2626;
   --primary-rgb: 220, 38, 38;
@@ -102,13 +101,13 @@ html.light {
   --secondary-foreground: #1d1d1f;
   --muted: rgba(118, 118, 128, 0.10);
   --muted-foreground: #636366;
-  --accent: rgba(220, 38, 38, 0.11);
+  --accent: rgba(220, 38, 38, 0.10);
   --accent-foreground: #b91c1c;
   --destructive: #ff3b30;
   --border: rgba(60, 60, 67, 0.12);
   --input: rgba(118, 118, 128, 0.12);
   --ring: #dc2626;
-  --sidebar: rgba(255, 255, 255, 0.82);
+  --sidebar: #ffffff;
   --sidebar-foreground: #1d1d1f;
   --sidebar-primary: #dc2626;
   --sidebar-primary-foreground: #ffffff;
@@ -118,17 +117,16 @@ html.light {
   --sidebar-ring: #dc2626;
 
   --apple-canvas-elevated: #ffffff;
-  --apple-surface: rgba(255, 255, 255, 0.78);
-  --apple-surface-strong: rgba(255, 255, 255, 0.92);
-  --apple-surface-subtle: rgba(255, 255, 255, 0.62);
-  --apple-fill: rgba(118, 118, 128, 0.11);
-  --apple-fill-hover: rgba(118, 118, 128, 0.18);
-  --apple-chip: rgba(255, 255, 255, 0.88);
-  --apple-shadow: 0 12px 34px -8px rgba(15, 23, 42, 0.10), 0 2px 6px rgba(15, 23, 42, 0.04);
-  --apple-shadow-popover: 0 22px 52px -12px rgba(15, 23, 42, 0.18), 0 2px 10px rgba(15, 23, 42, 0.06);
-  --apple-specular: inset 0 1px 0 rgba(255, 255, 255, 0.96);
-  --apple-grid: rgba(15, 23, 42, 0.042);
-  --apple-scrim-strong: rgba(242, 242, 247, 0.92);
+  --apple-surface: #ffffff;
+  --apple-surface-strong: rgba(255, 255, 255, 0.94);
+  --apple-surface-subtle: #f7f7fa;
+  --apple-fill: rgba(118, 118, 128, 0.10);
+  --apple-fill-hover: rgba(118, 118, 128, 0.17);
+  --apple-chip: #f2f2f7;
+  --apple-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --apple-shadow-popover: 0 14px 36px -8px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.05);
+  --apple-specular: inset 0 1px 0 rgba(255, 255, 255, 0.90);
+  --apple-scrim-strong: rgba(242, 242, 247, 0.94);
 }
 
 :focus-visible {
@@ -145,7 +143,6 @@ html.light {
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    transition: background-color 0.25s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease;
   }
 }
 
@@ -160,160 +157,27 @@ html.light img.kuroto-logo-dark {
   display: none !important;
 }
 
-/* ============================================================================
-   APPLE MAPS TOPOGRAPHIC MESH & SEASONAL ATMOSPHERE (DARK + LIGHT)
-   ============================================================================ */
-
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image:
-    radial-gradient(ellipse 68% 55% at 12% 8%, rgba(239, 68, 68, 0.18), transparent 62%),
-    radial-gradient(ellipse 58% 50% at 88% 16%, rgba(225, 29, 72, 0.12), transparent 60%),
-    radial-gradient(ellipse 65% 52% at 50% 96%, rgba(153, 27, 27, 0.14), transparent 65%),
-    linear-gradient(to right, var(--apple-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--apple-grid) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 56px 56px, 56px 56px;
-  transition: background-image 0.4s ease, opacity 0.3s ease;
-}
-
-html.light body::before {
-  background-image:
-    radial-gradient(ellipse 70% 58% at 10% 8%, rgba(248, 113, 113, 0.22), transparent 62%),
-    radial-gradient(ellipse 60% 50% at 90% 14%, rgba(56, 189, 248, 0.14), transparent 60%),
-    radial-gradient(ellipse 64% 54% at 50% 95%, rgba(251, 113, 133, 0.15), transparent 65%),
-    linear-gradient(to right, var(--apple-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--apple-grid) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 56px 56px, 56px 56px;
-}
-
-html.dark[data-season="christmas"] body::before {
-  background-image:
-    radial-gradient(ellipse 68% 58% at 14% 10%, rgba(220, 38, 38, 0.26), transparent 60%),
-    radial-gradient(ellipse 58% 52% at 88% 16%, rgba(16, 185, 129, 0.15), transparent 58%),
-    radial-gradient(ellipse 65% 55% at 50% 92%, rgba(239, 68, 68, 0.18), transparent 64%),
-    linear-gradient(to right, var(--apple-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--apple-grid) 1px, transparent 1px);
-}
-
-html.dark[data-season="winter"] body::before {
-  background-image:
-    radial-gradient(ellipse 65% 55% at 14% 12%, rgba(56, 189, 248, 0.18), transparent 60%),
-    radial-gradient(ellipse 55% 48% at 86% 20%, rgba(239, 68, 68, 0.14), transparent 58%),
-    radial-gradient(ellipse 60% 50% at 50% 92%, rgba(147, 197, 253, 0.14), transparent 64%),
-    linear-gradient(to right, var(--apple-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--apple-grid) 1px, transparent 1px);
-}
-
-html.dark[data-season="spring"] body::before {
-  background-image:
-    radial-gradient(ellipse 65% 55% at 14% 12%, rgba(244, 114, 182, 0.22), transparent 60%),
-    radial-gradient(ellipse 55% 48% at 88% 20%, rgba(239, 68, 68, 0.15), transparent 58%),
-    radial-gradient(ellipse 60% 50% at 50% 92%, rgba(251, 207, 232, 0.14), transparent 64%),
-    linear-gradient(to right, var(--apple-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--apple-grid) 1px, transparent 1px);
-}
-
-html.dark[data-season="summer"] body::before {
-  background-image:
-    radial-gradient(ellipse 65% 55% at 16% 10%, rgba(251, 146, 60, 0.22), transparent 60%),
-    radial-gradient(ellipse 55% 48% at 88% 18%, rgba(239, 68, 68, 0.16), transparent 58%),
-    radial-gradient(ellipse 60% 50% at 50% 92%, rgba(250, 204, 21, 0.14), transparent 64%),
-    linear-gradient(to right, var(--apple-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--apple-grid) 1px, transparent 1px);
-}
-
-html.dark[data-season="autumn"] body::before {
-  background-image:
-    radial-gradient(ellipse 65% 55% at 14% 12%, rgba(234, 88, 12, 0.22), transparent 60%),
-    radial-gradient(ellipse 55% 48% at 88% 18%, rgba(185, 28, 28, 0.18), transparent 58%),
-    radial-gradient(ellipse 60% 50% at 50% 92%, rgba(217, 119, 6, 0.15), transparent 64%),
-    linear-gradient(to right, var(--apple-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--apple-grid) 1px, transparent 1px);
-}
-
-html.dark[data-season="back-to-school"] body::before {
-  background-image:
-    radial-gradient(ellipse 65% 55% at 14% 12%, rgba(99, 102, 241, 0.20), transparent 60%),
-    radial-gradient(ellipse 55% 48% at 88% 18%, rgba(239, 68, 68, 0.18), transparent 58%),
-    radial-gradient(ellipse 60% 50% at 50% 92%, rgba(244, 114, 182, 0.14), transparent 64%),
-    linear-gradient(to right, var(--apple-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--apple-grid) 1px, transparent 1px);
-}
-
-html.light[data-season="christmas"] body::before {
-  background-image:
-    radial-gradient(ellipse 70% 56% at 12% 10%, rgba(248, 113, 113, 0.25), transparent 60%),
-    radial-gradient(ellipse 58% 52% at 88% 16%, rgba(52, 211, 153, 0.18), transparent 58%),
-    radial-gradient(ellipse 65% 55% at 50% 92%, rgba(254, 202, 202, 0.28), transparent 64%),
-    linear-gradient(to right, var(--apple-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--apple-grid) 1px, transparent 1px);
-}
-
-html.light[data-season="winter"] body::before {
-  background-image:
-    radial-gradient(ellipse 68% 55% at 14% 12%, rgba(56, 189, 248, 0.22), transparent 60%),
-    radial-gradient(ellipse 55% 48% at 86% 20%, rgba(248, 113, 113, 0.15), transparent 58%),
-    radial-gradient(ellipse 60% 50% at 50% 92%, rgba(191, 219, 254, 0.30), transparent 64%),
-    linear-gradient(to right, var(--apple-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--apple-grid) 1px, transparent 1px);
-}
-
-html.light[data-season="spring"] body::before {
-  background-image:
-    radial-gradient(ellipse 68% 55% at 14% 12%, rgba(244, 114, 182, 0.24), transparent 60%),
-    radial-gradient(ellipse 55% 48% at 88% 20%, rgba(251, 113, 133, 0.16), transparent 58%),
-    radial-gradient(ellipse 60% 50% at 50% 92%, rgba(252, 231, 243, 0.35), transparent 64%),
-    linear-gradient(to right, var(--apple-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--apple-grid) 1px, transparent 1px);
-}
-
-html.light[data-season="summer"] body::before {
-  background-image:
-    radial-gradient(ellipse 68% 55% at 16% 10%, rgba(251, 191, 36, 0.22), transparent 60%),
-    radial-gradient(ellipse 55% 48% at 88% 18%, rgba(56, 189, 248, 0.18), transparent 58%),
-    radial-gradient(ellipse 60% 50% at 50% 92%, rgba(254, 215, 170, 0.28), transparent 64%),
-    linear-gradient(to right, var(--apple-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--apple-grid) 1px, transparent 1px);
-}
-
-html.light[data-season="autumn"] body::before {
-  background-image:
-    radial-gradient(ellipse 68% 55% at 14% 12%, rgba(251, 146, 60, 0.22), transparent 60%),
-    radial-gradient(ellipse 55% 48% at 88% 18%, rgba(248, 113, 113, 0.18), transparent 58%),
-    radial-gradient(ellipse 60% 50% at 50% 92%, rgba(253, 230, 138, 0.28), transparent 64%),
-    linear-gradient(to right, var(--apple-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--apple-grid) 1px, transparent 1px);
-}
-
-html.light[data-season="back-to-school"] body::before {
-  background-image:
-    radial-gradient(ellipse 68% 55% at 14% 12%, rgba(129, 140, 248, 0.22), transparent 60%),
-    radial-gradient(ellipse 55% 48% at 88% 18%, rgba(248, 113, 113, 0.18), transparent 58%),
-    radial-gradient(ellipse 60% 50% at 50% 92%, rgba(196, 181, 253, 0.26), transparent 64%),
-    linear-gradient(to right, var(--apple-grid) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--apple-grid) 1px, transparent 1px);
-}
-
 #__nuxt {
   position: relative;
   z-index: 1;
 }
 
 /* ============================================================================
-   APPLE MAPS FLOATING SURFACES & CONTROLS
+   LIGHTWEIGHT APPLE SURFACES & CONTROLS (NO REPEATED BACKDROP-FILTER LAYERS)
    ============================================================================ */
+
+.kuroto-topbar {
+  background: var(--apple-surface-strong);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
 
 .apple-sheet,
 .kuroto-glass {
   background: var(--apple-surface) !important;
   color: var(--foreground);
   border: 1px solid var(--border) !important;
-  backdrop-filter: blur(28px) saturate(185%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(185%) !important;
   box-shadow: var(--apple-specular), var(--apple-shadow) !important;
 }
 
@@ -321,8 +185,6 @@ html.light[data-season="back-to-school"] body::before {
   background: var(--popover) !important;
   color: var(--popover-foreground);
   border: 1px solid var(--border) !important;
-  backdrop-filter: blur(36px) saturate(195%) !important;
-  -webkit-backdrop-filter: blur(36px) saturate(195%) !important;
   box-shadow: var(--apple-specular), var(--apple-shadow-popover) !important;
 }
 
@@ -330,15 +192,13 @@ html.light[data-season="back-to-school"] body::before {
   background: var(--apple-surface-subtle);
   color: var(--foreground);
   border: 1px solid var(--border);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
   box-shadow: var(--apple-specular);
   border-radius: 9999px;
-  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, color 0.2s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 .apple-pill:hover {
-  background: var(--apple-surface-strong);
+  background: var(--apple-fill-hover);
   border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
 }
 
@@ -353,7 +213,7 @@ html.light[data-season="back-to-school"] body::before {
   color: var(--foreground);
   border: 1px solid var(--border);
   border-radius: 14px;
-  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .apple-input::placeholder {
@@ -361,9 +221,9 @@ html.light[data-season="back-to-school"] body::before {
 }
 
 .apple-input:focus {
-  background: var(--apple-surface-strong);
+  background: var(--apple-surface);
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
   outline: none;
 }
 
@@ -382,14 +242,14 @@ html.light[data-season="back-to-school"] body::before {
   font-size: 12px;
   font-weight: 600;
   color: var(--muted-foreground);
-  transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: background-color 0.18s ease, color 0.18s ease;
   cursor: pointer;
 }
 
 .apple-segment.is-active {
-  background: var(--apple-surface-strong);
+  background: var(--apple-surface);
   color: var(--foreground);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12), var(--apple-specular);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
 }
 
 .apple-chip {
@@ -403,7 +263,7 @@ html.light[data-season="back-to-school"] body::before {
   padding: 4px 12px;
   font-size: 12px;
   font-weight: 600;
-  transition: all 0.18s ease;
+  transition: border-color 0.15s ease, color 0.15s ease;
 }
 
 .apple-chip:hover {
@@ -420,14 +280,13 @@ html.light[data-season="back-to-school"] body::before {
   background: var(--primary);
   color: #ffffff;
   font-weight: 600;
-  box-shadow: 0 6px 20px -4px rgba(var(--primary-rgb), 0.42);
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease, box-shadow 0.2s ease;
+  box-shadow: 0 4px 14px -4px rgba(var(--primary-rgb), 0.38);
+  transition: filter 0.15s ease, transform 0.15s ease;
 }
 
 .apple-btn-primary:hover:not(:disabled) {
   filter: brightness(1.06);
   transform: translateY(-1px);
-  box-shadow: 0 10px 26px -4px rgba(var(--primary-rgb), 0.5);
 }
 
 .apple-btn-primary:active:not(:disabled) {
@@ -440,12 +299,11 @@ html.light[data-season="back-to-school"] body::before {
   justify-content: center;
   gap: 8px;
   border-radius: 9999px;
-  background: var(--apple-surface-strong);
+  background: var(--apple-surface);
   color: var(--foreground);
   border: 1px solid var(--border);
-  box-shadow: var(--apple-specular), 0 4px 14px rgba(0, 0, 0, 0.08);
   font-weight: 600;
-  transition: all 0.2s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .apple-btn-secondary:hover:not(:disabled) {
@@ -457,8 +315,6 @@ html.light[data-season="back-to-school"] body::before {
   background: var(--apple-surface);
   color: var(--foreground);
   border-color: var(--border);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
 }
 
 input,
@@ -506,7 +362,7 @@ option {
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeIn 0.3s ease-out both;
 }
 
 .no-scrollbar {

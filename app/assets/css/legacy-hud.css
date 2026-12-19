@@ -1,4 +1,4 @@
-/* Apple Maps & Cupertino HUD / Timeline / Editorial Rules (Light & Dark Adaptive) */
+/* Lightweight HUD / Notice / Editorial CSS Rules (iPad-optimized) */
 
 .hud-corner,
 .hud-vents,
@@ -16,8 +16,6 @@
   border-radius: 18px;
   background: var(--apple-surface);
   border: 1px solid var(--border);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
   box-shadow: var(--apple-specular), var(--apple-shadow);
 }
 
@@ -29,7 +27,7 @@
   gap: 0.75rem;
   padding: 0.75rem 1rem;
   text-decoration: none;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.15s ease;
 }
 
 .notice-link:hover {
@@ -83,7 +81,7 @@
   border-radius: 9999px;
   color: var(--muted-foreground);
   background: var(--apple-fill);
-  transition: all 0.2s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 .notice-dismiss:hover {
@@ -109,7 +107,7 @@
   font-size: 0.72rem;
   font-weight: 600;
   color: var(--muted-foreground);
-  transition: all 0.2s ease;
+  transition: color 0.15s ease, background-color 0.15s ease;
 }
 
 .top-tab:hover:not(:disabled) {
@@ -119,7 +117,6 @@
 .top-tab.is-active {
   color: #ffffff;
   background: var(--primary);
-  box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.35);
 }
 
 .h-badge {
@@ -137,7 +134,7 @@
 
 .sched-row {
   border-radius: 12px;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.15s ease;
 }
 
 .sched-row:hover {

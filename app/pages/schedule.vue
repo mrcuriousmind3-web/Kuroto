@@ -1,20 +1,8 @@
 <template>
   <div class="min-h-screen bg-[var(--background)] pt-20 pb-24 text-[var(--foreground)]">
-    <!-- Ambient Blurred Banner Header -->
-    <div class="relative overflow-hidden border-b border-[var(--border)] bg-[var(--apple-surface-subtle)] py-12 backdrop-blur-2xl sm:py-16">
-      <div class="pointer-events-none absolute inset-0 overflow-hidden">
-        <div
-          class="absolute inset-0 scale-110 bg-cover bg-center blur-3xl transition-opacity duration-700"
-          :style="{ backgroundImage: bgA.cover1 ? `url(${bgA.cover1})` : 'none', opacity: bgA.visible && bgA.cover1 ? 0.16 : 0 }"
-        />
-        <div
-          class="absolute inset-0 scale-110 bg-cover bg-center blur-3xl transition-opacity duration-700"
-          :style="{ backgroundImage: bgB.cover1 ? `url(${bgB.cover1})` : 'none', opacity: bgB.visible && bgB.cover1 ? 0.16 : 0 }"
-        />
-        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-[var(--background)]/60 to-[var(--background)]" />
-      </div>
-
-      <div class="relative z-10 mx-auto max-w-5xl px-4 text-center sm:px-6">
+    <!-- Clean Header -->
+    <div class="border-b border-[var(--border)] bg-[var(--apple-surface)] py-10 sm:py-14">
+      <div class="mx-auto max-w-5xl px-4 text-center sm:px-6">
         <div class="mb-2 inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-3 py-1 text-[11px] font-bold tracking-wider text-primary uppercase">
           Weekly Calendar
         </div>
@@ -33,7 +21,7 @@
       </div>
 
       <div v-else>
-        <!-- Apple Calendar Day Strip -->
+        <!-- Calendar Day Strip -->
         <div
           class="mb-10 flex items-center justify-start gap-2.5 overflow-x-auto no-scrollbar pb-2 md:justify-center"
           role="tablist"
@@ -44,10 +32,10 @@
             :aria-label="day.dateString"
             role="tab"
             :aria-selected="activeDateString === day.dateString"
-            class="relative flex min-w-[74px] flex-col items-center justify-center gap-0.5 rounded-2xl border px-4 py-3 transition-all duration-200 cursor-pointer"
+            class="relative flex min-w-[74px] flex-col items-center justify-center gap-0.5 rounded-2xl border px-4 py-3 transition-colors duration-150 cursor-pointer"
             :class="activeDateString === day.dateString
-              ? 'border-primary bg-primary text-white shadow-[0_10px_24px_-6px_rgba(var(--primary-rgb),0.45)] scale-[1.03]'
-              : 'border-[var(--border)] bg-[var(--apple-surface)] text-[var(--foreground)] hover:bg-[var(--apple-surface-strong)] hover:border-primary/40'"
+              ? 'border-primary bg-primary text-white shadow-sm'
+              : 'border-[var(--border)] bg-[var(--apple-surface)] text-[var(--foreground)] hover:border-primary/40'"
             @click="activeDateString = day.dateString"
           >
             <span
@@ -78,7 +66,7 @@
             v-for="item in filteredSchedules"
             :key="item.id"
             :to="`/anime/${item.media.id}`"
-            class="apple-sheet group relative flex items-center gap-4 rounded-[22px] p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-primary/45"
+            class="apple-sheet group relative flex items-center gap-4 rounded-[22px] p-3.5 transition-colors duration-150 hover:border-primary/45"
             :class="isNextAiring(item) ? 'ring-2 ring-primary/60' : ''"
           >
             <!-- Cover Poster -->
@@ -87,7 +75,7 @@
                 :src="item.media.coverImage?.large"
                 :alt="getMediaTitle(item.media)"
                 loading="lazy"
-                class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                class="h-full w-full object-cover"
               />
             </div>
 
@@ -145,7 +133,7 @@
 </template>
 
 <script setup>
-import { ref, computed, watch } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 
 const activeDateString = ref('')
 
@@ -160,6 +148,10 @@ const { data: apiResponse, error } = await useFetch('/api/schedule')
 const schedules = computed(() => (apiResponse.value?.success ? apiResponse.value.schedules : []))
 
 activeDateString.value = formatDateString(new Date())
+
+onMounted(() => {
+  activeDateString.value = formatDateString(new Date())
+})
 
 const weekDays = computed(() => {
   const today = new Date()
@@ -197,28 +189,6 @@ const airingNextItem = computed(() => {
 })
 
 const isNextAiring = (item) => airingNextItem.value && airingNextItem.value.id === item.id
-const heroCover1 = computed(() => filteredSchedules.value[0]?.media?.coverImage?.large || '')
-const heroCover2 = computed(() => filteredSchedules.value[1]?.media?.coverImage?.large || '')
-
-const bgA = ref({ cover1: '', cover2: '', visible: false })
-const bgB = ref({ cover1: '', cover2: '', visible: false })
-const useBgA = ref(true)
-
-watch(
-  () => [heroCover1.value, heroCover2.value],
-  ([newCover1, newCover2]) => {
-    if (useBgA.value) {
-      bgA.value = { cover1: newCover1, cover2: newCover2, visible: true }
-      bgB.value.visible = false
-    } else {
-      bgB.value = { cover1: newCover1, cover2: newCover2, visible: true }
-      bgA.value.visible = false
-    }
-    useBgA.value = !useBgA.value
-  },
-  { immediate: true }
-)
-
 const getMediaTitle = (media) => media.title.english || media.title.userPreferred || media.title.romaji
 const formatTime = (timestamp) => new Date(timestamp * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: true })
 const getStatusText = (item) => {

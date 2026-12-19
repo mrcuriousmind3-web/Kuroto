@@ -8,10 +8,8 @@ import AvatarWithDecoration from '~/components/AvatarWithDecoration.vue'
 import { useAuth } from '~/composables/useAuth'
 import { useProfile } from '~/composables/useProfile'
 import { useThemeMode } from '~/composables/useThemeMode'
-import { useSeasonEffects } from '~/composables/useSeasonEffects'
 
 const { themeMode, setThemeMode } = useThemeMode()
-const { seasonSetting, activeMeta: activeSeasonMeta, SEASON_OPTIONS, setSeasonMode } = useSeasonEffects()
 
 const config = useRuntimeConfig()
 const primarySiteUrl = 'https://kuroto.vercel.app'
@@ -63,7 +61,7 @@ const moveSettingsSection = (delta) => {
   if (!next) return
   wheelLock = true
   setActiveTab(next.id)
-  window.setTimeout(() => { wheelLock = false }, 620)
+  window.setTimeout(() => { wheelLock = false }, 420)
 }
 
 const {
@@ -337,7 +335,7 @@ watch(activeTab, async () => {
       </div>
 
       <!-- SIDEBAR -->
-      <aside ref="sidebarEl" class="settings-sidebar animate-fade-in" style="animation-delay: 50ms;">
+      <aside ref="sidebarEl" class="settings-sidebar animate-fade-in">
         <div>
           <h2 class="sidebar-label">Settings</h2>
           <nav class="sidebar-nav">
@@ -404,12 +402,12 @@ watch(activeTab, async () => {
               </div>
             </div>
 
-            <!-- macOS Appearance & Seasonal Effects Banner -->
+            <!-- Appearance Card -->
             <div class="apple-sheet mb-5 rounded-[22px] p-5">
               <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                   <h3 class="text-sm font-bold text-[var(--foreground)]">Appearance</h3>
-                  <p class="mt-0.5 text-xs text-[var(--muted-foreground)]">Switch smoothly between bright Apple Maps daylight and obsidian Dark Mode.</p>
+                  <p class="mt-0.5 text-xs text-[var(--muted-foreground)]">Switch smoothly between clean daylight and obsidian Dark Mode.</p>
                 </div>
                 <div class="apple-segmented self-start sm:self-auto">
                   <button
@@ -427,28 +425,6 @@ watch(activeTab, async () => {
                     @click="setThemeMode('dark')"
                   >
                     🌙 Dark
-                  </button>
-                </div>
-              </div>
-
-              <div class="mt-4 border-t border-[var(--border)] pt-4">
-                <div class="mb-2.5 flex items-center justify-between">
-                  <span class="text-xs font-bold text-[var(--foreground)]">Seasonal Effects</span>
-                  <span class="text-xs font-semibold text-primary">{{ activeSeasonMeta.icon }} {{ activeSeasonMeta.label }}</span>
-                </div>
-                <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                  <button
-                    v-for="opt in SEASON_OPTIONS"
-                    :key="opt.id"
-                    type="button"
-                    class="flex items-center gap-2 rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-all"
-                    :class="seasonSetting === opt.id
-                      ? 'border-primary/40 bg-primary/12 text-primary'
-                      : 'border-[var(--border)] bg-[var(--apple-fill)] text-[var(--foreground)] hover:bg-[var(--apple-fill-hover)]'"
-                    @click="setSeasonMode(opt.id)"
-                  >
-                    <span>{{ opt.icon }}</span>
-                    <span class="truncate">{{ opt.label }}</span>
                   </button>
                 </div>
               </div>
@@ -577,7 +553,7 @@ watch(activeTab, async () => {
               </div>
             </div>
 
-            <div class="sync-grid animate-fade-in-up" style="animation-delay: 150ms;">
+            <div class="sync-grid">
               <!-- Kuroto Account + Free Profile Studio -->
               <div :class="['anilist-integrator', { 'is-connected': localLoggedIn }]">
                 <div class="integrator-header">
@@ -611,7 +587,6 @@ watch(activeTab, async () => {
                     <template v-if="aniListConnected">
                       <div class="integrator-avatar-wrapper">
                         <img class="integrator-avatar" :src="aniListUser.avatar || '/avatar-fallback.svg'" :alt="aniListUser.name">
-                        <div class="integrator-pulse-ring"></div>
                         <div class="integrator-badge">
                           <svg viewBox="0 0 24 24" fill="currentColor" class="anilist-check">
                             <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"></path>
@@ -702,7 +677,7 @@ watch(activeTab, async () => {
                 </div>
                 <p class="data-col-desc" style="margin-bottom: 24px;">Export your watchlist for backup or migrate your data by importing it into Kuroto.</p>
 
-                <div class="format-cards-grid animate-fade-in">
+                <div class="format-cards-grid">
                   <!-- Native JSON Layout -->
                   <div class="format-card">
                     <div class="fc-header">
@@ -785,7 +760,7 @@ watch(activeTab, async () => {
   position: relative;
   align-items: center;
   padding: 2px;
-  transition: background-color 0.22s ease, border-color 0.22s ease;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
 }
 .toggle-switch.active {
   background: var(--primary, #dc2626);
@@ -796,8 +771,8 @@ watch(activeTab, async () => {
   height: 20px;
   background: #ffffff;
   border-radius: 50%;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.24);
-  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  transition: transform 0.18s ease;
 }
 .toggle-thumb.active {
   transform: translateX(18px);
@@ -823,7 +798,6 @@ watch(activeTab, async () => {
   border-radius: 999px;
   outline: none;
   cursor: pointer;
-  transition: background 0.15s ease;
 }
 .sync-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
@@ -834,7 +808,6 @@ watch(activeTab, async () => {
   background: #ffffff;
   border: 2px solid var(--primary, #dc2626);
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
 }
 .sync-slider::-moz-range-thumb {
   width: 18px;
@@ -873,21 +846,21 @@ watch(activeTab, async () => {
   border: 0;
   border-radius: 999px;
   background: var(--border);
-  transition: transform .2s, background .2s, height .2s;
+  transition: transform .15s, background .15s, height .15s;
 }
 .scroll-dot.active { background: var(--primary, #dc2626); height: 22px; transform: scaleX(1.2); }
 
 .settings-pages {
   position: relative;
   overflow: hidden;
-  transition: height 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+  transition: height 0.35s ease;
 }
 .settings-section {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
-  transition: transform 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+  transition: transform 0.35s ease;
   pointer-events: none;
 }
 .settings-section.is-active {

@@ -1,43 +1,29 @@
 <template>
-  <div class="min-h-[100dvh] bg-[var(--background)] text-[var(--foreground)] transition-colors duration-300">
+  <div class="min-h-[100dvh] bg-[var(--background)] text-[var(--foreground)]">
     <div class="flex min-h-[100dvh] flex-col">
       <main class="relative z-[100] mx-auto mt-[6vh] flex w-full max-w-4xl flex-1 flex-col items-center justify-center px-6 pt-24 pb-16">
-        <!-- Soft Apple Maps style ambient poster blur -->
-        <div
-          class="animate-fade-in pointer-events-none absolute inset-0 z-[-1] opacity-35 dark:opacity-50 select-none"
-          style="mask-image: radial-gradient(ellipse at center, black 0%, transparent 74%); -webkit-mask-image: radial-gradient(ellipse at center, black 0%, transparent 74%);"
-        >
-          <img
-            src="/collage.svg"
-            alt="Search background"
-            class="h-full w-full scale-110 object-cover blur-[16px] opacity-65 dark:opacity-85"
-          >
-          <div class="absolute inset-0 bg-[var(--background)]/45"></div>
-        </div>
-
         <img
           src="/logo.svg"
           alt="Kuroto Logo"
-          class="kuroto-logo-dark animate-fade-in mb-7 h-16 w-auto md:h-20 lg:h-24 drop-shadow-[0_10px_28px_rgba(220,38,38,0.22)]"
+          class="kuroto-logo-dark mb-7 h-16 w-auto md:h-20 lg:h-24"
         >
         <img
           src="/logo-light.svg"
           alt="Kuroto Logo"
-          class="kuroto-logo-light animate-fade-in mb-7 h-16 w-auto md:h-20 lg:h-24 drop-shadow-[0_10px_28px_rgba(220,38,38,0.18)]"
+          class="kuroto-logo-light mb-7 h-16 w-auto md:h-20 lg:h-24"
         >
 
-        <h1 class="animate-slide-up mb-3 text-center text-3xl font-bold tracking-tight text-[var(--foreground)] md:text-5xl" style="animation-delay: 0.08s;">
+        <h1 class="mb-3 text-center text-3xl font-bold tracking-tight text-[var(--foreground)] md:text-5xl">
           Watch Free Anime Online
         </h1>
-        <p class="animate-slide-up mb-8 max-w-xl text-center text-sm text-[var(--muted-foreground)] sm:text-base" style="animation-delay: 0.12s;">
+        <p class="mb-8 max-w-xl text-center text-sm text-[var(--muted-foreground)] sm:text-base">
           Clean streaming, zero pop-ups, built-in sources, and synced anime &amp; manga tracking.
         </p>
 
-        <!-- Apple Maps / Spotlight Search Bar -->
+        <!-- Spotlight Search Bar -->
         <div
           v-click-outside="closeSearchPanel"
-          class="animate-slide-up relative z-50 mb-6 w-full max-w-2xl"
-          style="animation-delay: 0.15s;"
+          class="relative z-50 mb-6 w-full max-w-2xl"
         >
           <form @submit.prevent="handleViewAllRedirect" class="relative w-full">
             <div class="apple-popover relative flex items-center overflow-hidden rounded-2xl p-1.5 transition-all focus-within:ring-2 focus-within:ring-primary/30">
@@ -128,7 +114,7 @@
         </div>
 
         <!-- Trending chips -->
-        <div class="animate-slide-up mb-8 flex max-w-xl flex-wrap items-center justify-center gap-1.5 text-xs text-[var(--muted-foreground)]" style="animation-delay: 0.2s;">
+        <div class="mb-8 flex max-w-xl flex-wrap items-center justify-center gap-1.5 text-xs text-[var(--muted-foreground)]">
           <span class="mr-1 font-medium">Trending:</span>
           <NuxtLink to="/search?q=One Piece" class="apple-chip hover:border-primary/40 hover:text-primary transition-colors">One Piece</NuxtLink>
           <NuxtLink to="/search?q=Solo Leveling" class="apple-chip hover:border-primary/40 hover:text-primary transition-colors">Solo Leveling</NuxtLink>
@@ -137,8 +123,8 @@
           <NuxtLink to="/search?q=Mashle" class="apple-chip hover:border-primary/40 hover:text-primary transition-colors">Mashle</NuxtLink>
         </div>
 
-        <!-- Apple CTAs -->
-        <div class="animate-slide-up flex w-full flex-row items-center justify-center gap-3 px-2 sm:gap-4" style="animation-delay: 0.25s;">
+        <!-- CTAs -->
+        <div class="flex w-full flex-row items-center justify-center gap-3 px-2 sm:gap-4">
           <NuxtLink to="/home" class="apple-btn-primary max-w-[175px] flex-1 rounded-full px-5 py-3 text-sm sm:max-w-none sm:flex-none sm:px-8 sm:py-3.5 sm:text-base">
             <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="shrink-0">
               <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path>
@@ -156,7 +142,7 @@
       </main>
 
       <!-- About Section -->
-      <section class="animate-slide-up relative z-10 mx-auto w-full max-w-5xl px-6 py-16 lg:py-24" style="animation-delay: 0.3s;">
+      <section class="relative z-10 mx-auto w-full max-w-5xl px-6 py-16 lg:py-24">
         <div class="grid items-center gap-16 md:grid-cols-[1fr_1fr] lg:gap-24">
           <div>
             <h2 class="mb-3 text-xs font-bold tracking-[0.18em] text-primary uppercase">
@@ -190,17 +176,16 @@
       </section>
 
       <!-- Features Section -->
-      <section class="animate-slide-up relative z-10 mx-auto w-full max-w-5xl px-6 py-16 lg:py-24" style="animation-delay: 0.4s;">
+      <section class="relative z-10 mx-auto w-full max-w-5xl px-6 py-16 lg:py-24">
         <div class="grid items-center gap-16 md:grid-cols-[1fr_1fr] lg:gap-24">
           <div class="relative order-2 mx-auto flex h-[380px] w-full items-center justify-center md:order-1 md:h-[460px]">
-            <div class="absolute inset-0 rounded-full bg-primary/15 opacity-60 blur-[80px]"></div>
-            <div class="apple-sheet absolute z-20 h-[300px] w-[180px] overflow-hidden rounded-[2rem] p-1.5 transition-transform duration-500 hover:scale-105 md:h-[360px] md:w-[220px]">
+            <div class="apple-sheet relative z-20 h-[300px] w-[180px] overflow-hidden rounded-[2rem] p-1.5 transition-transform duration-300 hover:scale-105 md:h-[360px] md:w-[220px]">
               <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx269-d2GmRkJbMopq.png" alt="" class="h-full w-full rounded-[1.6rem] object-cover" loading="lazy">
             </div>
-            <div class="apple-sheet absolute top-[5%] left-4 z-10 h-[170px] w-[130px] overflow-hidden rounded-2xl p-1 opacity-90 transition-transform duration-500 hover:scale-105 hover:opacity-100 md:-left-4" style="transform: rotate(-12deg);">
+            <div class="apple-sheet absolute top-[5%] left-4 z-10 h-[170px] w-[130px] overflow-hidden rounded-2xl p-1 opacity-90 md:-left-4" style="transform: rotate(-12deg);">
               <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx97940-fyh8o7gNbha0.png" alt="" class="h-full w-full rounded-xl object-cover" loading="lazy">
             </div>
-            <div class="apple-sheet absolute right-4 bottom-[5%] z-30 h-[110px] w-[150px] overflow-hidden rounded-2xl p-1 opacity-95 transition-transform duration-500 hover:scale-105 hover:opacity-100 md:-right-4" style="transform: rotate(8deg);">
+            <div class="apple-sheet absolute right-4 bottom-[5%] z-30 h-[110px] w-[150px] overflow-hidden rounded-2xl p-1 opacity-95 md:-right-4" style="transform: rotate(8deg);">
               <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx195600-moI0UFArtOme.jpg" alt="" class="h-full w-full rounded-xl object-cover" loading="lazy">
             </div>
             <div class="apple-popover absolute top-[20%] -right-4 z-40 flex items-center gap-3 rounded-2xl p-3.5 md:-right-10">
@@ -226,8 +211,8 @@
               and pure enjoyment.
             </p>
             <div class="grid gap-3.5">
-              <div class="apple-inset group flex items-start gap-4 rounded-2xl p-4 transition-all hover:bg-[var(--apple-surface)]">
-                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary transition-transform group-hover:scale-105">
+              <div class="apple-inset group flex items-start gap-4 rounded-2xl p-4 transition-colors hover:bg-[var(--apple-surface)]">
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary">
                   <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"></path>
                   </svg>
@@ -238,8 +223,8 @@
                 </div>
               </div>
 
-              <div class="apple-inset group flex items-start gap-4 rounded-2xl p-4 transition-all hover:bg-[var(--apple-surface)]">
-                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary transition-transform group-hover:scale-105">
+              <div class="apple-inset group flex items-start gap-4 rounded-2xl p-4 transition-colors hover:bg-[var(--apple-surface)]">
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary">
                   <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
                   </svg>
@@ -250,8 +235,8 @@
                 </div>
               </div>
 
-              <div class="apple-inset group flex items-start gap-4 rounded-2xl p-4 transition-all hover:bg-[var(--apple-surface)]">
-                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary transition-transform group-hover:scale-105">
+              <div class="apple-inset group flex items-start gap-4 rounded-2xl p-4 transition-colors hover:bg-[var(--apple-surface)]">
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary">
                   <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <line x1="4" x2="20" y1="9" y2="9"></line><line x1="4" x2="20" y1="15" y2="15"></line>
                     <line x1="10" x2="8" y1="3" y2="21"></line><line x1="16" x2="14" y1="3" y2="21"></line>
@@ -263,8 +248,8 @@
                 </div>
               </div>
 
-              <div class="apple-inset group flex items-start gap-4 rounded-2xl p-4 transition-all hover:bg-[var(--apple-surface)]">
-                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary transition-transform group-hover:scale-105">
+              <div class="apple-inset group flex items-start gap-4 rounded-2xl p-4 transition-colors hover:bg-[var(--apple-surface)]">
+                <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/12 text-primary">
                   <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="m17 2-5 5-5-5"></path><rect width="20" height="15" x="2" y="7" rx="2"></rect>
                   </svg>
@@ -280,7 +265,7 @@
       </section>
 
       <!-- Catalog Showcase -->
-      <section class="animate-slide-up relative z-10 mx-auto w-full max-w-5xl px-6 py-16 lg:py-24" style="animation-delay: 0.5s;">
+      <section class="relative z-10 mx-auto w-full max-w-5xl px-6 py-16 lg:py-24">
         <div class="grid items-center gap-16 md:grid-cols-[1fr_1fr] lg:gap-24">
           <div>
             <h2 class="mb-3 text-xs font-bold tracking-[0.18em] text-primary uppercase">
@@ -306,24 +291,24 @@
             <div class="pointer-events-none absolute inset-0 z-10 bg-gradient-to-r from-[var(--background)] via-transparent to-transparent opacity-60"></div>
             <div class="pointer-events-none absolute top-1/2 left-1/2 flex w-[160%] -translate-x-1/2 -translate-y-1/2 rotate-[-12deg] justify-center gap-3 md:gap-4">
               <div class="flex -translate-y-12 flex-col gap-3 md:gap-4">
-                <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg" alt="" class="h-[140px] w-[100px] rounded-xl object-cover opacity-50 grayscale md:h-[180px] md:w-[130px]">
-                <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx178789-hNXjKFzUq7mk.jpg" alt="" class="h-[140px] w-[100px] rounded-xl object-cover opacity-80 shadow-md md:h-[180px] md:w-[130px]">
-                <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx182205-q2AeO1owuQbO.jpg" alt="" class="h-[140px] w-[100px] rounded-xl object-cover opacity-50 grayscale md:h-[180px] md:w-[130px]">
+                <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx21-ELSYx3yMPcKM.jpg" alt="" class="h-[140px] w-[100px] rounded-xl object-cover opacity-50 md:h-[180px] md:w-[130px]" loading="lazy">
+                <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx178789-hNXjKFzUq7mk.jpg" alt="" class="h-[140px] w-[100px] rounded-xl object-cover opacity-80 shadow-md md:h-[180px] md:w-[130px]" loading="lazy">
+                <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx182205-q2AeO1owuQbO.jpg" alt="" class="h-[140px] w-[100px] rounded-xl object-cover opacity-50 md:h-[180px] md:w-[130px]" loading="lazy">
               </div>
               <div class="flex translate-y-8 flex-col gap-3 md:gap-4">
-                <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx269-d2GmRkJbMopq.png" alt="" class="h-[170px] w-[120px] rounded-xl object-cover shadow-xl md:h-[220px] md:w-[160px]">
-                <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx97940-fyh8o7gNbha0.png" alt="" class="z-20 h-[170px] w-[120px] rounded-xl border-2 border-primary/50 object-cover shadow-[0_12px_32px_rgba(var(--primary-rgb),0.28)] md:h-[220px] md:w-[160px]">
-                <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx195600-moI0UFArtOme.jpg" alt="" class="h-[170px] w-[120px] rounded-xl object-cover shadow-xl md:h-[220px] md:w-[160px]">
+                <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx269-d2GmRkJbMopq.png" alt="" class="h-[170px] w-[120px] rounded-xl object-cover shadow-xl md:h-[220px] md:w-[160px]" loading="lazy">
+                <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx97940-fyh8o7gNbha0.png" alt="" class="z-20 h-[170px] w-[120px] rounded-xl border-2 border-primary/50 object-cover md:h-[220px] md:w-[160px]" loading="lazy">
+                <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx195600-moI0UFArtOme.jpg" alt="" class="h-[170px] w-[120px] rounded-xl object-cover shadow-xl md:h-[220px] md:w-[160px]" loading="lazy">
               </div>
               <div class="flex -translate-y-4 flex-col gap-3 md:gap-4">
-                <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx182300-IYkq5KrkQq1V.jpg" alt="" class="h-[140px] w-[100px] rounded-xl object-cover opacity-70 shadow-md md:h-[180px] md:w-[130px]">
-                <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx196187-cXhET893v3Ag.png" alt="" class="h-[140px] w-[100px] rounded-xl object-cover opacity-90 shadow-md md:h-[180px] md:w-[130px]">
-                <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx166873-xO0BRPkmwFll.png" alt="" class="h-[140px] w-[100px] rounded-xl object-cover opacity-50 grayscale md:h-[180px] md:w-[130px]">
+                <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx182300-IYkq5KrkQq1V.jpg" alt="" class="h-[140px] w-[100px] rounded-xl object-cover opacity-70 shadow-md md:h-[180px] md:w-[130px]" loading="lazy">
+                <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx196187-cXhET893v3Ag.png" alt="" class="h-[140px] w-[100px] rounded-xl object-cover opacity-90 shadow-md md:h-[180px] md:w-[130px]" loading="lazy">
+                <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx166873-xO0BRPkmwFll.png" alt="" class="h-[140px] w-[100px] rounded-xl object-cover opacity-50 md:h-[180px] md:w-[130px]" loading="lazy">
               </div>
               <div class="flex translate-y-12 flex-col gap-3 md:gap-4">
-                <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1735-kGfVm0YqCPcu.png" alt="" class="h-[140px] w-[100px] rounded-xl object-cover opacity-40 grayscale md:h-[180px] md:w-[130px]">
-                <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx187538-fXVXKYUA3VV6.jpg" alt="" class="h-[140px] w-[100px] rounded-xl object-cover opacity-65 md:h-[180px] md:w-[130px]">
-                <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20-dE6UHbFFg1A5.jpg" alt="" class="h-[140px] w-[100px] rounded-xl object-cover opacity-40 grayscale md:h-[180px] md:w-[130px]">
+                <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx1735-kGfVm0YqCPcu.png" alt="" class="h-[140px] w-[100px] rounded-xl object-cover opacity-40 md:h-[180px] md:w-[130px]" loading="lazy">
+                <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx187538-fXVXKYUA3VV6.jpg" alt="" class="h-[140px] w-[100px] rounded-xl object-cover opacity-65 md:h-[180px] md:w-[130px]" loading="lazy">
+                <img src="https://s4.anilist.co/file/anilistcdn/media/anime/cover/medium/bx20-dE6UHbFFg1A5.jpg" alt="" class="h-[140px] w-[100px] rounded-xl object-cover opacity-40 md:h-[180px] md:w-[130px]" loading="lazy">
               </div>
             </div>
           </div>
@@ -440,11 +425,11 @@ const vClickOutside = {
 <style scoped>
 .search-panel-enter-active,
 .search-panel-leave-active {
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.15s ease, transform 0.15s ease;
 }
 .search-panel-enter-from,
 .search-panel-leave-to {
   opacity: 0;
-  transform: translateY(-8px) scale(0.995);
+  transform: translateY(-6px);
 }
 </style>

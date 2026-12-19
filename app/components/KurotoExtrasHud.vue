@@ -2,13 +2,11 @@
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useAuth } from '~/composables/useAuth'
 import { useThemeMode } from '~/composables/useThemeMode'
-import { useSeasonEffects } from '~/composables/useSeasonEffects'
 
 const route = useRoute()
 const router = useRouter()
 const { localLoggedIn, openLoginModal } = useAuth()
 const { themeMode, setThemeMode, toggleThemeMode } = useThemeMode()
-const { seasonSetting, activeSeason, SEASON_OPTIONS, setSeasonMode } = useSeasonEffects()
 
 const showShortcuts = ref(false)
 const showEpisodeChat = ref(false)
@@ -112,8 +110,7 @@ function exportBackupJson() {
       'kuroto:watchlist',
       'kuroto:progress',
       'kuroto:ratings',
-      'kuroto:theme-mode',
-      'kuroto:season-mode'
+      'kuroto:theme-mode'
     ]
     const payload = {}
     for (const k of keys) {
@@ -197,7 +194,7 @@ onUnmounted(() => {
     <div v-if="isAnimePage" class="fixed bottom-24 right-4 z-[60] flex items-center gap-2 lg:bottom-5">
       <button
         type="button"
-        class="apple-pill flex items-center gap-2 px-4 py-2 text-xs font-semibold shadow-lg"
+        class="apple-pill flex items-center gap-2 px-4 py-2 text-xs font-semibold shadow-md"
         @click="showEpisodeChat = !showEpisodeChat"
       >
         <span>💬</span>
@@ -205,7 +202,7 @@ onUnmounted(() => {
       </button>
     </div>
 
-    <!-- Apple Messages Style Episode Discussion Drawer -->
+    <!-- Episode Discussion Drawer -->
     <div
       v-if="showEpisodeChat && isAnimePage"
       class="apple-popover fixed inset-y-3 right-3 z-[10001] flex w-[calc(100%-1.5rem)] max-w-sm flex-col rounded-[26px]"
@@ -272,17 +269,17 @@ onUnmounted(() => {
       </form>
     </div>
 
-    <!-- macOS Control Center Power Tools, Appearance & Seasons Sheet -->
+    <!-- Control Center Shortcuts & Backup Sheet -->
     <div
       v-if="showShortcuts"
-      class="fixed inset-0 z-[10002] flex items-center justify-center bg-black/45 p-4 backdrop-blur-md"
+      class="fixed inset-0 z-[10002] flex items-center justify-center bg-black/60 p-4"
       @click.self="showShortcuts = false"
     >
       <div class="apple-popover max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-[28px] p-6">
         <div class="flex items-center justify-between border-b border-[var(--border)] pb-3.5">
           <div>
             <h2 class="text-lg font-bold tracking-tight text-[var(--foreground)]">Kuroto Control Center</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">Appearance, seasonal effects, shortcuts &amp; backup</p>
+            <p class="text-xs text-[var(--muted-foreground)]">Appearance, keyboard shortcuts &amp; backup</p>
           </div>
           <button
             type="button"
@@ -293,11 +290,11 @@ onUnmounted(() => {
           </button>
         </div>
 
-        <!-- Apple Appearance Mode Switcher -->
+        <!-- Appearance Mode Switcher -->
         <div class="mt-4 flex items-center justify-between rounded-2xl border border-[var(--border)] bg-[var(--apple-surface-subtle)] p-3.5">
           <div>
             <p class="text-xs font-bold text-[var(--foreground)]">Appearance</p>
-            <p class="text-[11px] text-[var(--muted-foreground)]">Cupertino translucent material for Light &amp; Dark</p>
+            <p class="text-[11px] text-[var(--muted-foreground)]">Fast native palette for Light &amp; Dark</p>
           </div>
           <div class="apple-segmented">
             <button
@@ -319,45 +316,22 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <!-- Seasonal & Holiday Effects Switcher -->
-        <div class="mt-4">
-          <div class="flex items-center justify-between">
-            <p class="text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">Seasonal &amp; Holiday Effects</p>
-            <span class="rounded-full bg-[var(--accent)] px-2.5 py-0.5 text-[11px] font-bold text-primary capitalize">{{ activeSeason }}</span>
-          </div>
-          <div class="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            <button
-              v-for="opt in SEASON_OPTIONS"
-              :key="opt.id"
-              type="button"
-              class="flex flex-col items-start rounded-2xl border p-2.5 text-left transition-all"
-              :class="seasonSetting === opt.id
-                ? 'border-primary bg-[var(--accent)] text-[var(--foreground)] shadow-sm'
-                : 'border-[var(--border)] bg-[var(--apple-surface-subtle)] text-[var(--foreground)] hover:bg-[var(--apple-fill)]'"
-              @click="setSeasonMode(opt.id)"
-            >
-              <span class="text-lg">{{ opt.icon }}</span>
-              <span class="mt-1 text-xs font-semibold">{{ opt.label }}</span>
-            </button>
-          </div>
-        </div>
-
         <div class="mt-4 grid grid-cols-2 gap-2 text-xs">
           <div class="apple-inset flex items-center justify-between rounded-2xl px-3.5 py-2.5">
             <span class="font-medium text-[var(--foreground)]">Quick Search</span>
-            <kbd class="kbd-chip c-a8yjwc">⌘/Ctrl + S</kbd>
+            <kbd class="kbd-chip">⌘/Ctrl + S</kbd>
           </div>
           <div class="apple-inset flex items-center justify-between rounded-2xl px-3.5 py-2.5">
             <span class="font-medium text-[var(--foreground)]">Control Center</span>
-            <kbd class="kbd-chip c-a8yjwc">?</kbd>
+            <kbd class="kbd-chip">?</kbd>
           </div>
           <div class="apple-inset flex items-center justify-between rounded-2xl px-3.5 py-2.5">
             <span class="font-medium text-[var(--foreground)]">Play / Pause</span>
-            <kbd class="kbd-chip c-a8yjwc">Space / K</kbd>
+            <kbd class="kbd-chip">Space / K</kbd>
           </div>
           <div class="apple-inset flex items-center justify-between rounded-2xl px-3.5 py-2.5">
             <span class="font-medium text-[var(--foreground)]">Fullscreen / Mute</span>
-            <kbd class="kbd-chip c-a8yjwc">F / M</kbd>
+            <kbd class="kbd-chip">F / M</kbd>
           </div>
         </div>
 

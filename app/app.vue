@@ -2,13 +2,14 @@
 import { onMounted, computed } from 'vue'
 import { useAuth } from '~/composables/useAuth'
 import { useThemeMode } from '~/composables/useThemeMode'
-import { useSeasonEffects } from '~/composables/useSeasonEffects'
 
 const route = useRoute()
 onMounted(() => {
   useAuth().init()
   useThemeMode().initThemeMode()
-  useSeasonEffects().initSeasonMode()
+  if (typeof document !== 'undefined') {
+    document.documentElement.removeAttribute('data-season')
+  }
   try {
     window.open = () => null
   } catch {}
@@ -65,7 +66,7 @@ useHead(() => ({ title: pageTitle.value, titleTemplate: '%s' }))
       class="fixed top-0 right-0 left-0 z-[70] h-1 bg-gray-200/10 c-1fpe2v8"
     >
       <div
-        class="h-full bg-gradient-to-r from-primary to-primary/80 shadow-lg shadow-primary/30 transition-all duration-150 ease-out c-1fpe2v8"
+        class="h-full bg-gradient-to-r from-primary to-primary/80 transition-all duration-150 ease-out c-1fpe2v8"
         :style="{ width: `${customProgress}%` }"
       ></div>
     </div>
@@ -76,7 +77,6 @@ useHead(() => ({ title: pageTitle.value, titleTemplate: '%s' }))
       :throttle="0"
       class="loading-progress c-ow202j z-[9999]"
     />
-    <SeasonalEffectsOverlay />
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
