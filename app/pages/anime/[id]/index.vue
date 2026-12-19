@@ -8,7 +8,7 @@
           <div class="absolute inset-0 z-10 h-[280px] w-full bg-gradient-to-t from-[var(--background)] via-[var(--background)]/55 to-transparent"></div>
           <img
             :alt="anime.title.english || anime.title.romaji"
-            class="h-[260px] w-screen object-cover blur-[3px] brightness-[85%] dark:brightness-[75%]"
+            class="h-[260px] w-screen object-cover brightness-[78%] dark:brightness-[68%]"
             :src="anime.bannerImage || anime.coverImage?.extraLarge"
           />
         </div>
@@ -283,7 +283,7 @@
                                   loading="lazy"
                                   :src="relation.node.coverImage.medium || relation.node.coverImage.large"
                                   :alt="relation.node.title.english || relation.node.title.romaji"
-                                  class="h-full w-full object-cover blur-[2px] brightness-[0.45] transition-all duration-300 group-hover:brightness-[0.55]"
+                                  class="h-full w-full object-cover brightness-[0.42] transition-all duration-300 group-hover:brightness-[0.52]"
                                 />
                               </div>
 
@@ -370,7 +370,7 @@
       >
         <div
           v-if="shareDialogOpen"
-          class="fixed inset-0 z-[10001] bg-black/55 backdrop-blur-md"
+          class="fixed inset-0 z-[10001] bg-black/60"
           @click="closeShareDialog"
         ></div>
       </Transition>
@@ -815,7 +815,6 @@ onUnmounted(() => {
 .animate-fade-in-up {
   animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   opacity: 0;
-  will-change: transform, opacity;
 }
 
 .genre-tag {

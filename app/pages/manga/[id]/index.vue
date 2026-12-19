@@ -8,7 +8,7 @@
           <div class="absolute inset-0 z-10 h-[280px] w-full bg-gradient-to-t from-[var(--background)] via-[var(--background)]/55 to-transparent"></div>
           <img
             :alt="manga.title"
-            class="h-[260px] w-screen object-cover blur-[3px] brightness-[85%] dark:brightness-[75%]"
+            class="h-[260px] w-screen object-cover brightness-[78%] dark:brightness-[68%]"
             :src="bannerUrl"
           />
         </div>
@@ -362,7 +362,7 @@
       >
         <div
           v-if="shareDialogOpen"
-          class="fixed inset-0 z-[10001] bg-black/55 backdrop-blur-md"
+          class="fixed inset-0 z-[10001] bg-black/60"
           @click="closeShareDialog"
         ></div>
       </Transition>

@@ -1,12 +1,12 @@
 <template>
-  <div class="pt-20 text-[var(--foreground)]">
+  <div style="padding-top:65px" class="-mt-16 text-[var(--foreground)]">
     <div v-if="error" class="px-4 py-16 text-center text-sm text-[var(--muted-foreground)] sm:px-6">
       Couldn't load the manga feed. Please try again shortly.
     </div>
 
     <template v-else>
       <!-- ================= Hero (Apple Books / TV+ Framed Showcase) ================= -->
-      <section class="mx-auto max-w-[1640px] px-3 pt-2 pb-6 sm:px-6">
+      <section class="mx-auto max-w-[1640px] px-3 pt-4 pb-6 sm:px-6">
         <div
           v-if="pending"
           class="h-[62vh] w-full animate-pulse rounded-[28px] bg-[var(--apple-fill)] sm:h-[58vh] lg:h-[66vh]"
@@ -26,52 +26,47 @@
           @pointerleave="onHeroDragEnd"
         >
           <template v-for="(manga, index) in heroSlides" :key="manga.id">
-            <!-- Mobile: full-bleed cover -->
-            <div
-              aria-hidden="true"
-              class="absolute inset-0 bg-cover bg-top sm:hidden"
-              :style="{
-                backgroundImage: `url(${getThumbnail(manga)})`,
-                opacity: index === heroActive ? 1 : 0,
-                transition: 'opacity 700ms ease-in-out',
-              }"
-            >
-              <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/65 to-black/25" />
-            </div>
-
-            <!-- Desktop / landscape: blurred cover backdrop + right-aligned showcase cover -->
-            <div
-              aria-hidden="true"
-              class="absolute inset-0 hidden sm:block"
-              :style="{
-                opacity: index === heroActive ? 1 : 0,
-                transition: 'opacity 700ms ease-in-out',
-              }"
-            >
+            <template v-if="shouldRenderHeroSlide(index)">
+              <!-- Mobile: full-bleed cover -->
               <div
-                class="absolute inset-0 scale-110 bg-cover bg-center blur-3xl brightness-[0.45]"
-                :style="{ backgroundImage: `url(${getThumbnail(manga)})` }"
-              />
-              <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-transparent" />
-              <div class="absolute inset-0 bg-gradient-to-r from-black/85 via-black/45 to-transparent" />
+                aria-hidden="true"
+                class="absolute inset-0 bg-cover bg-top sm:hidden"
+                :style="{
+                  backgroundImage: `url(${getThumbnail(manga)})`,
+                  opacity: index === heroActive ? 1 : 0,
+                  transition: 'opacity 500ms ease-in-out',
+                }"
+              >
+                <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/65 to-black/25" />
+              </div>
 
-              <div class="absolute inset-0 hidden items-center justify-end pr-12 sm:flex lg:pr-24 xl:pr-32">
-                <div class="relative">
-                  <div
-                    aria-hidden="true"
-                    class="absolute -inset-6 rounded-full opacity-40 blur-3xl"
-                    :style="{ backgroundColor: posterColors[manga.id] || 'var(--primary)' }"
-                  />
+              <!-- Desktop / landscape: crisp dark vignette backdrop + sharp centered cover -->
+              <div
+                aria-hidden="true"
+                class="absolute inset-0 hidden bg-gradient-to-br from-[#1b1419] via-[#121216] to-[#0b0b0f] sm:block"
+                :style="{
+                  opacity: index === heroActive ? 1 : 0,
+                  transition: 'opacity 500ms ease-in-out',
+                }"
+              >
+                <div
+                  class="absolute inset-0"
+                  style="background: radial-gradient(circle at 65% 45%, rgba(220, 38, 38, 0.16), transparent 60%);"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent" />
+                <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/30 to-transparent" />
+
+                <div class="absolute inset-0 hidden items-center justify-center sm:flex">
                   <img
                     :src="getThumbnail(manga)"
                     :alt="getMangaTitle(manga.title)"
                     loading="lazy"
                     decoding="async"
-                    class="relative aspect-[2/3] h-[280px] rounded-2xl object-cover shadow-2xl ring-1 ring-white/15 sm:h-[340px] lg:h-[400px] xl:h-[460px]"
+                    class="relative aspect-[2/3] h-[300px] rounded-2xl object-cover shadow-2xl ring-1 ring-white/15 sm:h-[360px] lg:h-[440px] xl:h-[500px]"
                   />
                 </div>
               </div>
-            </div>
+            </template>
           </template>
 
           <div class="absolute right-0 bottom-0 left-0 p-6 sm:p-10 lg:p-14">
@@ -79,18 +74,18 @@
               v-for="(manga, index) in heroSlides"
               :key="manga.id"
               :aria-hidden="index !== heroActive"
-              class="absolute right-6 bottom-6 left-6 max-w-2xl text-center sm:right-auto sm:bottom-10 sm:left-10 sm:max-w-[52%] sm:text-left lg:bottom-14 lg:left-14"
+              class="absolute right-6 bottom-6 left-6 max-w-2xl text-center sm:right-10 sm:bottom-10 sm:left-10 sm:max-w-sm sm:text-left md:max-w-md lg:right-14 lg:bottom-14 lg:left-14 lg:max-w-xl"
               :style="{
                 opacity: index === heroActive ? 1 : 0,
                 transform: index === heroActive ? 'translateY(0px)' : 'translateY(12px)',
-                transition: 'opacity 500ms ease-out 150ms, transform 500ms ease-out 150ms',
+                transition: 'opacity 400ms ease-out 100ms, transform 400ms ease-out 100ms',
                 pointerEvents: index === heroActive ? 'auto' : 'none',
               }"
             >
               <div class="mb-3 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
                 <span
                   v-if="manga.type"
-                  class="rounded-full border border-white/15 bg-black/55 px-3 py-1 text-xs font-semibold text-white uppercase backdrop-blur-md"
+                  class="rounded-full border border-white/15 bg-black/75 px-3 py-1 text-xs font-semibold text-white uppercase"
                 >
                   {{ manga.type }}
                 </span>
@@ -129,7 +124,7 @@
 
                 <NuxtLink
                   :to="`/manga/${manga.slug || manga.id}`"
-                  class="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-white/15 px-6 py-2.5 text-sm font-semibold text-white backdrop-blur-xl transition-all hover:bg-white/25 active:scale-95 sm:px-7 sm:py-3"
+                  class="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-black/55 px-6 py-2.5 text-sm font-semibold text-white transition-all hover:bg-black/75 active:scale-95 sm:px-7 sm:py-3"
                 >
                   <svg
                     aria-hidden="true"
@@ -150,10 +145,10 @@
             </div>
           </div>
 
-          <div class="absolute top-4 right-4 z-40 flex gap-2 sm:top-auto sm:bottom-16 sm:right-10">
+          <div class="absolute top-5 right-5 z-40 flex gap-2">
             <button
               aria-label="Previous slide"
-              class="flex size-9 items-center justify-center rounded-full border border-white/20 bg-black/45 text-white backdrop-blur-xl transition-all hover:bg-black/70 active:scale-95"
+              class="flex size-9 items-center justify-center rounded-full border border-white/20 bg-black/75 text-white transition-all hover:bg-black/90 active:scale-95"
               @click="heroPrev"
             >
               <svg aria-hidden="true" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
@@ -162,7 +157,7 @@
             </button>
             <button
               aria-label="Next slide"
-              class="flex size-9 items-center justify-center rounded-full border border-white/20 bg-black/45 text-white backdrop-blur-xl transition-all hover:bg-black/70 active:scale-95"
+              class="flex size-9 items-center justify-center rounded-full border border-white/20 bg-black/75 text-white transition-all hover:bg-black/90 active:scale-95"
               @click="heroNext"
             >
               <svg aria-hidden="true" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
@@ -226,20 +221,20 @@
                       >
                       <div class="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
 
-                      <div class="absolute inset-0 flex items-center justify-center bg-black/35 opacity-0 backdrop-blur-[2px] transition-opacity duration-300 group-hover/cw:opacity-100">
+                      <div class="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity duration-200 group-hover/cw:opacity-100">
                         <span class="flex size-11 items-center justify-center rounded-full bg-primary text-white shadow-lg shadow-primary/40">
                           <svg class="h-5 w-5 translate-x-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
                         </span>
                       </div>
 
-                      <div class="absolute top-2 left-2 rounded-full bg-black/60 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-md">
+                      <div class="absolute top-2 left-2 rounded-full bg-black/80 px-2.5 py-0.5 text-[11px] font-semibold text-white">
                         {{ item.ageRating }}
                       </div>
 
                       <button
                         type="button"
                         @click.prevent="removeContinueReading(item)"
-                        class="absolute top-2 right-2 flex size-7 items-center justify-center rounded-full bg-black/60 text-white backdrop-blur-md transition-all duration-200 hover:bg-primary md:opacity-0 md:group-hover/cw:opacity-100"
+                        class="absolute top-2 right-2 flex size-7 items-center justify-center rounded-full bg-black/80 text-white transition-all duration-200 hover:bg-primary md:opacity-0 md:group-hover/cw:opacity-100"
                         aria-label="Remove from continue reading"
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -251,7 +246,7 @@
                         <div class="h-full bg-primary transition-[width] duration-500" :style="{ width: `${item.progressPercentage}%` }"></div>
                       </div>
 
-                      <div class="absolute right-2 bottom-2.5 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white backdrop-blur-md">
+                      <div class="absolute right-2 bottom-2.5 rounded-full bg-black/80 px-2 py-0.5 text-[10px] font-semibold text-white">
                         {{ item.timeString }}
                       </div>
                     </div>
@@ -325,7 +320,6 @@
               <div v-for="(manga, index) in mostBookmarkedList" :key="manga.id">
                 <button
                   class="group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--apple-surface-subtle)] p-2.5 text-left transition-all duration-300 hover:-translate-y-0.5 hover:bg-[var(--apple-surface-strong)] hover:shadow-[var(--apple-shadow)]"
-                  :style="{ '--hover-color': posterColors[manga.id] || 'var(--primary)' }"
                   @click="navigateTo(`/manga/${manga.slug || manga.id}`)"
                 >
                   <div
@@ -403,6 +397,16 @@ const heroSlides = computed(() => (homeData.value?.trending_carousel?.items ?? [
 const heroActive = ref(0)
 const heroPaused = ref(false)
 let heroTimer = null
+
+function shouldRenderHeroSlide(index) {
+  const len = heroSlides.value.length
+  if (len <= 3) return true
+  return (
+    index === heroActive.value ||
+    index === (heroActive.value + 1) % len ||
+    index === (heroActive.value - 1 + len) % len
+  )
+}
 
 function heroNext() {
   if (!heroSlides.value.length) return
@@ -541,142 +545,6 @@ async function removeContinueReading(item) {
 }
 
 const mostBookmarkedList = computed(() => (homeData.value?.most_bookmarked?.items ?? []).slice(0, 10))
-const posterColors = reactive({})
-
-function rgbToHsl(r, g, b) {
-  r /= 255
-  g /= 255
-  b /= 255
-  const max = Math.max(r, g, b)
-  const min = Math.min(r, g, b)
-  const l = (max + min) / 2
-  let h = 0
-  let s = 0
-  const d = max - min
-  if (d !== 0) {
-    s = d / (1 - Math.abs(2 * l - 1))
-    switch (max) {
-      case r:
-        h = ((g - b) / d) % 6
-        break
-      case g:
-        h = (b - r) / d + 2
-        break
-      default:
-        h = (r - g) / d + 4
-    }
-    h *= 60
-    if (h < 0) h += 360
-  }
-  return { h, s, l }
-}
-
-function hslToRgb(h, s, l) {
-  const c = (1 - Math.abs(2 * l - 1)) * s
-  const x = c * (1 - Math.abs(((h / 60) % 2) - 1))
-  const m = l - c / 2
-  let r = 0
-  let g = 0
-  let b = 0
-  if (h < 60) [r, g, b] = [c, x, 0]
-  else if (h < 120) [r, g, b] = [x, c, 0]
-  else if (h < 180) [r, g, b] = [0, c, x]
-  else if (h < 240) [r, g, b] = [0, x, c]
-  else if (h < 300) [r, g, b] = [x, 0, c]
-  else [r, g, b] = [c, 0, x]
-  return {
-    r: Math.round((r + m) * 255),
-    g: Math.round((g + m) * 255),
-    b: Math.round((b + m) * 255),
-  }
-}
-
-function extractDominantColor(imageUrl) {
-  return new Promise((resolve) => {
-    if (!imageUrl || !import.meta.client) {
-      resolve(null)
-      return
-    }
-    const img = new Image()
-    img.crossOrigin = 'anonymous'
-    img.onload = () => {
-      try {
-        const size = 32
-        const canvas = document.createElement('canvas')
-        canvas.width = size
-        canvas.height = size
-        const ctx = canvas.getContext('2d')
-        ctx.drawImage(img, 0, 0, size, size)
-        const { data: pixels } = ctx.getImageData(0, 0, size, size)
-
-        const buckets = new Map()
-        for (let i = 0; i < pixels.length; i += 4) {
-          const r = pixels[i]
-          const g = pixels[i + 1]
-          const b = pixels[i + 2]
-          const a = pixels[i + 3]
-          if (a < 200) continue
-
-          const max = Math.max(r, g, b)
-          const min = Math.min(r, g, b)
-          const lightness = (max + min) / 2
-          if (lightness > 250 || lightness < 90) continue
-
-          const key = `${r >> 4}-${g >> 4}-${b >> 4}`
-          const bucket = buckets.get(key) || { r: 0, g: 0, b: 0, count: 0 }
-          bucket.r += r
-          bucket.g += g
-          bucket.b += b
-          bucket.count += 1
-          buckets.set(key, bucket)
-        }
-
-        let best = null
-        let bestScore = -1
-        for (const bucket of buckets.values()) {
-          if (bucket.count < 3) continue
-          const r = bucket.r / bucket.count
-          const g = bucket.g / bucket.count
-          const b = bucket.b / bucket.count
-          const { s, l } = rgbToHsl(r, g, b)
-          const lightnessWeight = Math.max(0.15, 1 - Math.abs(l - 0.72) * 1.6)
-          const score = bucket.count * Math.pow(s, 1.4) * lightnessWeight
-          if (score > bestScore) {
-            bestScore = score
-            best = { r, g, b }
-          }
-        }
-
-        if (!best) {
-          resolve(null)
-          return
-        }
-
-        const hsl = rgbToHsl(best.r, best.g, best.b)
-        const vibrant = hslToRgb(
-          hsl.h,
-          Math.min(1, hsl.s * 1.15 + 0.2),
-          Math.min(0.82, Math.max(0.62, hsl.l))
-        )
-        resolve(`rgb(${vibrant.r}, ${vibrant.g}, ${vibrant.b})`)
-      } catch {
-        resolve(null)
-      }
-    }
-    img.onerror = () => resolve(null)
-    img.src = imageUrl
-  })
-}
-
-async function ensurePosterColors(list) {
-  for (const manga of list) {
-    if (!manga?.id || manga.id in posterColors) continue
-    const coverUrl = getThumbnail(manga)
-    const color = await extractDominantColor(coverUrl)
-    posterColors[manga.id] = color
-  }
-}
-
 const thumbnailMap = reactive({})
 
 function getThumbnail(item) {
@@ -718,8 +586,6 @@ async function fetchThumbnailForManga(item) {
     const match = json?.data?.items?.find(i => i.id === item.id || i.slug === item.slug || i.id === item.slug)
     if (match?.cover) {
       thumbnailMap[item.id] = match.cover
-      const color = await extractDominantColor(match.cover)
-      if (color) posterColors[item.id] = color
     }
   } catch (e) {}
 }
@@ -756,7 +622,4 @@ watch(homeData, () => {
     resolveAllThumbnails()
   }
 }, { immediate: true })
-
-watch(heroSlides, (list) => ensurePosterColors(list), { immediate: true })
-watch(mostBookmarkedList, (list) => ensurePosterColors(list), { immediate: true })
 </script>
