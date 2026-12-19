@@ -5,13 +5,13 @@
   --rp-bg: var(--background, #000000);
   --rp-text: var(--foreground, #ffffff);
   --rp-muted: var(--muted-foreground, rgba(255, 255, 255, 0.56));
-  --rp-panel-bg: var(--apple-surface-strong, rgba(28, 28, 30, 0.86));
-  --rp-panel-glass: var(--apple-surface, rgba(28, 28, 30, 0.72));
+  --rp-panel-bg: var(--apple-surface-strong, rgba(28, 28, 30, 0.96));
+  --rp-panel-glass: var(--apple-surface, rgba(28, 28, 30, 0.9));
   --rp-panel-subtle: var(--apple-surface-subtle, rgba(255, 255, 255, 0.04));
   --rp-fill: var(--apple-fill, rgba(255, 255, 255, 0.08));
   --rp-fill-hover: var(--apple-fill-hover, rgba(255, 255, 255, 0.14));
   --rp-panel-border: var(--border, rgba(255, 255, 255, 0.12));
-  --rp-shadow: var(--apple-shadow-popover, 0 20px 60px rgba(0, 0, 0, 0.45));
+  --rp-shadow: var(--apple-shadow-popover, 0 12px 32px rgba(0, 0, 0, 0.38));
   --rp-specular: var(--apple-specular, inset 0 1px 0 rgba(255, 255, 255, 0.12));
   position: fixed;
   inset: 0;
@@ -113,7 +113,6 @@
 .rpage-progress {
   position: fixed; z-index: 55; display: flex; gap: 2px;
   background: var(--rp-panel-glass);
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1), height 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   box-sizing: border-box;
   margin: 0; padding: 0;
@@ -136,7 +135,7 @@
 .rpage-progress-current {
   position: fixed; z-index: 56; pointer-events: none;
   top: 20px; left: 20px;
-  background: var(--rp-panel-glass); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);
+  background: var(--rp-panel-bg);
   border: 1px solid var(--rp-panel-border); border-radius: 999px;
   padding: 8px 14px; font-size: 0.8rem; color: var(--rp-text); font-weight: 600;
   box-shadow: var(--rp-shadow), var(--rp-specular);
@@ -147,8 +146,7 @@
 .rpage-zoomctl {
   position: fixed; right: 20px; bottom: 24px; z-index: 60;
   display: flex; align-items: center; gap: 4px;
-  background: var(--rp-panel-glass); backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  background: var(--rp-panel-bg);
   border: 1px solid var(--rp-panel-border); padding: 4px 8px; border-radius: 999px;
   box-shadow: var(--rp-shadow), var(--rp-specular);
   transition: opacity 0.2s ease, transform 0.2s ease;
@@ -174,8 +172,7 @@
 .rpage-floatctl.is-hidden { opacity: 0; transform: translateY(-12px); pointer-events: none; }
 .rpage-floatctl__row, .rpage-floatctl__col {
   display: flex; align-items: center; gap: 6px;
-  background: var(--rp-panel-glass); backdrop-filter: blur(22px) saturate(180%);
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  background: var(--rp-panel-bg);
   border: 1px solid var(--rp-panel-border); padding: 6px; border-radius: 999px;
   box-shadow: var(--rp-shadow), var(--rp-specular);
 }
@@ -203,7 +200,6 @@
   pointer-events: auto;
   background: var(--rp-panel-bg);
   color: var(--rp-text);
-  backdrop-filter: blur(28px) saturate(185%); -webkit-backdrop-filter: blur(28px) saturate(185%);
   border: 1px solid var(--rp-panel-border);
   box-shadow: var(--rp-shadow), var(--rp-specular);
   width: min(360px, calc(100vw - 40px));

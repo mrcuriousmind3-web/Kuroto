@@ -3,7 +3,7 @@
     <div class="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
       <div class="relative -mt-16 h-56 w-full overflow-hidden border-b border-[var(--border)] pt-16 sm:h-64">
         <div class="pointer-events-none absolute inset-0 z-0">
-          <div class="hero-blur-layer absolute inset-0 bg-cover bg-center opacity-15"></div>
+          <div class="absolute inset-0 bg-cover bg-center opacity-15"></div>
           <div class="absolute inset-0 bg-gradient-to-t from-[var(--background)] via-[var(--background)]/75 to-transparent"></div>
         </div>
         <div class="animate-fade-in-up absolute inset-x-0 bottom-0 z-10 mx-auto flex max-w-7xl items-end justify-center p-4 sm:p-6 md:px-8" style="animation-delay: 100ms;">
@@ -181,7 +181,7 @@
           <div v-if="filteredAnimeList.length > 0" class="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
             <div v-for="anime in filteredAnimeList" :key="anime.id" class="group relative mb-6">
               <MediaCard :media="anime" :is-flipped="flippedId === anime.id" @toggle-flip="toggleFlip" />
-              <button @click.prevent="removeFromWatchlist(anime)" class="absolute right-2 bottom-2 z-20 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white/70 opacity-0 backdrop-blur-md transition-all group-hover:opacity-100 hover:bg-red-500 hover:text-white focus:opacity-100" aria-label="Remove from watchlist">
+              <button @click.prevent="removeFromWatchlist(anime)" class="absolute right-2 bottom-2 z-20 flex h-6 w-6 items-center justify-center rounded-full bg-black/80 text-white/85 opacity-0 transition-all group-hover:opacity-100 hover:bg-red-500 hover:text-white focus:opacity-100" aria-label="Remove from watchlist">
                 <svg class="size-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M3 6h18"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
               </button>
             </div>

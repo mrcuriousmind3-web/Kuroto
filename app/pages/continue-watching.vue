@@ -6,7 +6,7 @@
       <div class="relative -mt-16 h-56 w-full overflow-hidden border-b border-[var(--border)] pt-16 sm:h-64">
         <div class="pointer-events-none absolute inset-0 z-0">
           <div
-            class="hero-blur-layer absolute inset-0 bg-cover bg-center opacity-15"
+            class="absolute inset-0 bg-cover bg-center opacity-15"
             :style="{ backgroundImage: `url(${heroBanner})` }"
           ></div>
           <div class="absolute inset-0 bg-gradient-to-t from-[var(--background)] via-[var(--background)]/75 to-transparent"></div>
@@ -251,16 +251,16 @@
                   <div class="absolute inset-0 overflow-hidden rounded-2xl bg-[var(--apple-fill)] shadow-[var(--apple-shadow)] ring-1 ring-black/10 dark:ring-white/10">
                     <img loading="lazy" decoding="async" :src="anime.cover" :alt="anime.title" class="h-full w-full object-cover">
 
-                    <span class="absolute top-2 left-2 flex h-5 items-center gap-1.5 rounded-full bg-black/65 px-2 text-[10px] font-semibold text-white backdrop-blur-md">
+                    <span class="absolute top-2 left-2 flex h-5 items-center gap-1.5 rounded-full bg-black/80 px-2 text-[10px] font-semibold text-white">
                       <span class="tabular-nums">★ {{ anime.rating.toFixed(1) }}</span>
                       <span class="text-white/75 uppercase">{{ anime.ageRating }}</span>
                     </span>
 
-                    <div class="absolute bottom-2.5 left-2 z-10 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-semibold text-white tabular-nums backdrop-blur-md">
+                    <div class="absolute bottom-2.5 left-2 z-10 rounded-full bg-black/80 px-2 py-0.5 text-[10px] font-semibold text-white tabular-nums">
                       {{ anime.currentTime }} / {{ anime.totalTime }}
                     </div>
 
-                    <div class="absolute right-2 bottom-2.5 z-10 flex h-5 items-center rounded-full bg-black/65 px-2 text-[10px] font-bold text-white uppercase backdrop-blur-md">
+                    <div class="absolute right-2 bottom-2.5 z-10 flex h-5 items-center rounded-full bg-black/80 px-2 text-[10px] font-bold text-white uppercase">
                       EP {{ anime.episode }}
                     </div>
 
@@ -268,7 +268,7 @@
                       <div class="h-full bg-primary transition-[width] duration-500" :style="{ width: `${anime.progressPercentage}%` }"></div>
                     </div>
 
-                    <div class="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 backdrop-blur-[2px] transition-opacity duration-200 group-hover:opacity-100">
+                    <div class="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                       <div class="flex size-12 items-center justify-center rounded-full bg-primary text-white shadow-lg shadow-primary/40">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></svg>
                       </div>
@@ -287,7 +287,7 @@
 
               <button
                 @click.stop="removeAnime(anime.id, anime.mediaType)"
-                class="absolute top-2 right-2 z-40 flex h-7 w-7 items-center justify-center rounded-full bg-black/65 text-white/80 opacity-100 backdrop-blur-md transition-all hover:bg-primary hover:text-white focus:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
+                class="absolute top-2 right-2 z-40 flex h-7 w-7 items-center justify-center rounded-full bg-black/80 text-white/90 opacity-100 transition-all hover:bg-primary hover:text-white focus:opacity-100 sm:opacity-0 sm:group-hover:opacity-100"
                 aria-label="Remove from continue watching"
               >
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -589,10 +589,5 @@ const resetFilters = () => {
 
 .animate-fade-in {
   animation: fadeIn 0.3s ease-out forwards;
-}
-
-.hero-blur-layer {
-  filter: blur(20px);
-  transform: scale(1.1);
 }
 </style>

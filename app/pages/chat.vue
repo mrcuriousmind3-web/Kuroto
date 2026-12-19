@@ -310,13 +310,13 @@ watch(localLoggedIn, (val) => {
       <!-- Mobile Drawer Backdrop -->
       <div
         v-if="mobileSidebarOpen"
-        class="fixed inset-0 z-30 bg-black/45 backdrop-blur-sm md:hidden"
+        class="fixed inset-0 z-30 bg-black/55 md:hidden"
         @click="mobileSidebarOpen = false"
       />
 
       <!-- LEFT RAIL: Apple Messages Sidebar -->
       <aside
-        class="fixed inset-y-20 left-2 z-40 flex w-72 flex-col rounded-2xl border border-[var(--border)] bg-[var(--apple-surface-strong)] backdrop-blur-2xl transition-transform duration-300 md:static md:inset-auto md:flex md:w-64 md:rounded-none md:border-y-0 md:border-l-0 md:border-r md:border-[var(--border)] md:bg-[var(--apple-surface-subtle)] lg:w-72"
+        class="fixed inset-y-20 left-2 z-40 flex w-72 flex-col rounded-2xl border border-[var(--border)] bg-[var(--apple-canvas-elevated)] shadow-lg transition-transform duration-300 md:static md:inset-auto md:flex md:w-64 md:rounded-none md:border-y-0 md:border-l-0 md:border-r md:border-[var(--border)] md:bg-[var(--apple-surface-subtle)] md:shadow-none lg:w-72"
         :class="mobileSidebarOpen ? 'translate-x-0' : '-translate-x-[120%] md:translate-x-0'"
       >
         <div class="border-b border-[var(--border)] p-3.5">
@@ -414,7 +414,7 @@ watch(localLoggedIn, (val) => {
         </div>
 
         <!-- Bottom Self Bar -->
-        <div class="border-t border-[var(--border)] bg-[var(--apple-surface)] p-3 backdrop-blur-xl">
+        <div class="border-t border-[var(--border)] bg-[var(--apple-surface-strong)] p-3">
           <div class="flex items-center gap-2.5">
             <AvatarWithDecoration
               :src="effectiveAvatar"
@@ -442,7 +442,7 @@ watch(localLoggedIn, (val) => {
       <!-- CENTER PANE -->
       <main class="flex min-w-0 flex-1 flex-col">
         <!-- HEADER -->
-        <header class="flex items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--apple-surface)] px-4 py-3 backdrop-blur-xl">
+        <header class="flex items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--apple-surface-strong)] px-4 py-3">
           <div class="flex min-w-0 items-center gap-3">
             <button
               type="button"
@@ -788,7 +788,7 @@ watch(localLoggedIn, (val) => {
           </div>
 
           <!-- COMPOSER -->
-          <div class="border-t border-[var(--border)] bg-[var(--apple-surface)] p-3 backdrop-blur-xl sm:p-4">
+          <div class="border-t border-[var(--border)] bg-[var(--apple-surface-strong)] p-3 sm:p-4">
             <p v-if="chatError" class="mb-2 text-xs font-semibold text-red-500">{{ chatError }}</p>
 
             <div v-if="replyTarget" class="apple-inset mb-2 flex items-center justify-between rounded-xl px-3 py-1.5 text-xs text-[var(--muted-foreground)]">
@@ -880,14 +880,14 @@ watch(localLoggedIn, (val) => {
     <!-- PROFILE POPOUT MODAL -->
     <div
       v-if="inspectUser"
-      class="fixed inset-0 z-[10000] flex items-center justify-center bg-black/55 p-4 backdrop-blur-md"
+      class="fixed inset-0 z-[10000] flex items-center justify-center bg-black/60 p-4"
       @click.self="inspectUser = null"
     >
       <div class="apple-popover w-full max-w-sm overflow-hidden rounded-[28px]">
         <div class="relative h-24" :style="{ background: resolveBannerStyle(inspectUser.profile) }">
           <button
             type="button"
-            class="absolute right-3 top-3 flex size-8 items-center justify-center rounded-full bg-black/55 text-xs font-bold text-white backdrop-blur-md hover:bg-black/80"
+            class="absolute right-3 top-3 flex size-8 items-center justify-center rounded-full bg-black/75 text-xs font-bold text-white hover:bg-black/90"
             @click="inspectUser = null"
           >
             ✕

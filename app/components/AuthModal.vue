@@ -4,7 +4,7 @@
       v-if="showAuthModal"
       id="bits-c3"
       data-slot="dialog-overlay"
-      class="fixed inset-0 z-[10001] bg-black/45 backdrop-blur-md"
+      class="fixed inset-0 z-[10001] bg-black/60"
       data-dialog-overlay=""
       data-state="open"
       style="pointer-events: auto;"

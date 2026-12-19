@@ -184,7 +184,7 @@ onUnmounted(() => {
 <template>
   <div
     v-if="isOpen"
-    class="fixed inset-0 z-[20000] flex min-h-full items-start justify-center bg-black/40 p-4 pt-16 text-center sm:items-center sm:pt-4 backdrop-blur-md"
+    class="fixed inset-0 z-[20000] flex min-h-full items-start justify-center bg-black/60 p-4 pt-16 text-center sm:items-center sm:pt-4"
     role="dialog"
     aria-modal="true"
     @click.self="handleClose"

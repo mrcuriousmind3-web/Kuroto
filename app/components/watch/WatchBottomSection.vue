@@ -12,12 +12,12 @@
         <div class="relative">
           <div
             id="anime-community-comment-section"
-            class="p-4 transition-all duration-300"
-            :class="{ 'blur-md max-h-60 overflow-hidden pointer-events-none select-none': !showComments }"
+            class="p-4 transition-opacity duration-200"
+            :class="{ 'opacity-20 max-h-60 overflow-hidden pointer-events-none select-none': !showComments }"
             @click.capture="preventCommentTimestampJump"
           ></div>
 
-          <div v-if="!showComments" class="absolute inset-0 flex items-center justify-center backdrop-blur-[2px]">
+          <div v-if="!showComments" class="absolute inset-0 flex items-center justify-center bg-[var(--background)]/75">
             <button
               @click="$emit('show-comments')"
               class="apple-btn-secondary rounded-full px-6 py-2.5 text-sm font-semibold shadow-lg"
