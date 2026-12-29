@@ -65,7 +65,7 @@ const sections = [
 
 const issuedGrants = computed(() => localUser.value?.issuedGrants || [])
 
-const STATUS_EMOJIS = ['🍿', '🐰', '🔥', '✨', '🌙', '🎧', '📖', '⚔️', '💜', '😴']
+const STATUS_EMOJIS = ['🍿', '🐰', '🐞', '💎', '🔥', '✨', '🌙', '🎧', '📖', '⚔️', '💜', '😴']
 const GENRE_OPTIONS = [
   'Action', 'Adventure', 'Comedy', 'Drama', 'Fantasy', 'Horror',
   'Mecha', 'Mystery', 'Psychological', 'Romance', 'Sci-Fi', 'Slice of Life', 'Supernatural', 'Thriller'
@@ -117,6 +117,48 @@ function applyWin98Mode() {
     draft.badges.unshift('win98-retro')
   }
   saveBannerMsg.value = 'Applied Retro Windows 98 theme! Click Save Profile to persist.'
+  setTimeout(() => { saveBannerMsg.value = '' }, 2800)
+}
+
+function applyGiornoTheme() {
+  draft.avatarDecoration = 'giorno-ladybug-halo'
+  draft.bannerPreset = 'giorno-golden-wind'
+  draft.bannerUrl = ''
+  draft.profileEffect = 'giorno-menacing'
+  draft.nameplateStyle = 'giorno-gold'
+  draft.themeColors = { primary: '#eab308', accent: '#db2777' }
+  if (!draft.badges.includes('giorno-gangstar')) {
+    draft.badges.unshift('giorno-gangstar')
+  }
+  const preset = PRESET_AVATARS.find(a => a.id === 'giorno-crest')
+  if (preset && (!draft.avatar || draft.avatar === '/avatar-fallback.svg')) {
+    draft.avatar = preset.src
+  }
+  if (!draft.favoriteQuote) {
+    draft.favoriteQuote = 'I, Giorno Giovanna, have a dream.'
+  }
+  saveBannerMsg.value = 'Applied Giorno Giovanna theme! Click Save Profile to persist.'
+  setTimeout(() => { saveBannerMsg.value = '' }, 2800)
+}
+
+function applyJosukeTheme() {
+  draft.avatarDecoration = 'josuke-diamond-frame'
+  draft.bannerPreset = 'josuke-morioh'
+  draft.bannerUrl = ''
+  draft.profileEffect = 'josuke-dorara'
+  draft.nameplateStyle = 'josuke-crazy-diamond'
+  draft.themeColors = { primary: '#38bdf8', accent: '#f472b6' }
+  if (!draft.badges.includes('josuke-diamond')) {
+    draft.badges.unshift('josuke-diamond')
+  }
+  const preset = PRESET_AVATARS.find(a => a.id === 'josuke-crest')
+  if (preset && (!draft.avatar || draft.avatar === '/avatar-fallback.svg')) {
+    draft.avatar = preset.src
+  }
+  if (!draft.favoriteQuote) {
+    draft.favoriteQuote = 'What the heck did you just say about my hair?!'
+  }
+  saveBannerMsg.value = 'Applied Josuke Higashikata theme! Click Save Profile to persist.'
   setTimeout(() => { saveBannerMsg.value = '' }, 2800)
 }
 
@@ -343,11 +385,25 @@ function applyThemePreset(preset) {
           </div>
           <h1 class="mt-1.5 text-2xl font-bold tracking-tight text-[var(--foreground)] sm:text-3xl">Profile Customizer Studio</h1>
           <p class="mt-1 text-xs text-[var(--muted-foreground)] sm:text-sm">
-            Customize your avatar frames, animated effects, Retro Windows 98 theme, dual gradient themes, banner, custom status, and badges completely free.
+            Customize your avatar frames, animated effects, Giorno &amp; Josuke themes, Retro Windows 98 theme, dual gradient themes, banner, custom status, and badges completely free.
           </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            @click="applyGiornoTheme"
+            class="apple-pill border-amber-500/40 bg-amber-500/12 px-3.5 py-2 text-xs font-bold text-amber-700 dark:text-amber-300 hover:bg-amber-500/20"
+          >
+            🐞 Giorno Giovanna
+          </button>
+          <button
+            type="button"
+            @click="applyJosukeTheme"
+            class="apple-pill border-sky-500/40 bg-sky-500/12 px-3.5 py-2 text-xs font-bold text-sky-700 dark:text-sky-300 hover:bg-sky-500/20"
+          >
+            💎 Josuke Higashikata
+          </button>
           <button
             type="button"
             @click="applyWin98Mode"

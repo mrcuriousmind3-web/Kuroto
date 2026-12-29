@@ -29,6 +29,12 @@ const p = computed(() => props.overrideProfile || storedProfile.value)
 const isWin98Mode = computed(
   () => p.value.bannerPreset === 'win98-desktop' || p.value.nameplateStyle === 'win98-pixel' || p.value.avatarDecoration === 'win98-bevel'
 )
+const isGiornoMode = computed(
+  () => p.value.bannerPreset === 'giorno-golden-wind' || p.value.nameplateStyle === 'giorno-gold' || p.value.avatarDecoration === 'giorno-ladybug-halo'
+)
+const isJosukeMode = computed(
+  () => p.value.bannerPreset === 'josuke-morioh' || p.value.nameplateStyle === 'josuke-crazy-diamond' || p.value.avatarDecoration === 'josuke-diamond-frame'
+)
 
 const displayName = computed(() => p.value.displayName?.trim() || effectiveName.value)
 const handle = computed(() => effectiveHandle.value)
@@ -95,6 +101,8 @@ const memberSinceLabel = computed(() => {
 
 const outerGradient = computed(() => {
   if (isWin98Mode.value) return '#c0c0c0'
+  if (isGiornoMode.value) return 'linear-gradient(145deg, #fde047, #eab308, #db2777, #3b0764)'
+  if (isJosukeMode.value) return 'linear-gradient(145deg, #7dd3fc, #38bdf8, #f472b6, #312e81)'
   if (userRole.value === 'creator') {
     return `linear-gradient(145deg, #fbbf24, ${primaryColor.value}, #ef4444, ${accentColor.value})`
   }
@@ -107,7 +115,13 @@ const outerGradient = computed(() => {
 const nameplateClass = computed(() => {
   if (p.value.nameplateStyle === 'win98-pixel') return 'font-mono tracking-normal text-white'
   if (p.value.nameplateStyle === 'cyber-tag') return 'font-mono uppercase tracking-wider text-white'
-  if (p.value.nameplateStyle === 'gradient-shift' || p.value.nameplateStyle === 'creator-royal' || p.value.nameplateStyle === 'dev-hologram') {
+  if (
+    p.value.nameplateStyle === 'gradient-shift' ||
+    p.value.nameplateStyle === 'creator-royal' ||
+    p.value.nameplateStyle === 'dev-hologram' ||
+    p.value.nameplateStyle === 'giorno-gold' ||
+    p.value.nameplateStyle === 'josuke-crazy-diamond'
+  ) {
     return 'bg-clip-text text-transparent'
   }
   return 'text-white'
@@ -116,6 +130,18 @@ const nameplateClass = computed(() => {
 const nameplateStyle = computed(() => {
   if (p.value.nameplateStyle === 'crimson-glow') {
     return { textShadow: `0 0 14px ${primaryColor.value}` }
+  }
+  if (p.value.nameplateStyle === 'giorno-gold') {
+    return {
+      backgroundImage: 'linear-gradient(90deg, #fef08a, #facc15, #f472b6, #fde047)',
+      textShadow: '0 0 14px rgba(250,204,21,0.3)'
+    }
+  }
+  if (p.value.nameplateStyle === 'josuke-crazy-diamond') {
+    return {
+      backgroundImage: 'linear-gradient(90deg, #bae6fd, #38bdf8, #ffffff, #f472b6)',
+      textShadow: '0 0 14px rgba(56,189,248,0.32)'
+    }
   }
   if (p.value.nameplateStyle === 'gradient-shift') {
     return { backgroundImage: `linear-gradient(90deg, #ffffff, ${primaryColor.value}, #f472b6)` }
@@ -159,6 +185,26 @@ const nameplateStyle = computed(() => {
       </div>
     </div>
 
+    <!-- Giorno Ribbon -->
+    <div
+      v-else-if="isGiornoMode"
+      class="flex items-center justify-between px-3 py-1 text-[10px] font-extrabold tracking-widest uppercase select-none text-amber-100"
+      style="background: linear-gradient(90deg, #3b0764, #9d174d, #ca8a04);"
+    >
+      <span class="truncate">🐞 Golden Experience • Vento Aureo</span>
+      <span class="font-black text-yellow-200">ゴゴゴ</span>
+    </div>
+
+    <!-- Josuke Ribbon -->
+    <div
+      v-else-if="isJosukeMode"
+      class="flex items-center justify-between px-3 py-1 text-[10px] font-extrabold tracking-widest uppercase select-none text-sky-100"
+      style="background: linear-gradient(90deg, #1e1b4b, #0284c7, #db2777);"
+    >
+      <span class="truncate">💎 Crazy Diamond • Morioh</span>
+      <span class="font-black text-pink-200">ドドド</span>
+    </div>
+
     <div
       class="relative overflow-hidden bg-[#09090b]/95 text-white"
       :class="isWin98Mode ? 'rounded-none' : 'rounded-[13px]'"
@@ -170,6 +216,51 @@ const nameplateStyle = computed(() => {
       <div v-if="p.profileEffect === 'crimson-embers' || p.profileEffect === 'creator-domain-expansion'" aria-hidden="true" class="pointer-events-none absolute inset-0 z-20 overflow-hidden">
         <span v-for="i in (p.profileEffect === 'creator-domain-expansion' ? 18 : 12)" :key="`ember-${i}`" class="k-ember" :style="{ left: `${(i * 5.7) % 96}%`, animationDelay: `${(i * 0.35) % 3.5}s`, animationDuration: `${2.4 + (i % 3)}s` }" />
         <div v-if="p.profileEffect === 'creator-domain-expansion'" class="k-domain-slash" />
+      </div>
+
+      <div v-else-if="p.profileEffect === 'giorno-menacing'" aria-hidden="true" class="pointer-events-none absolute inset-0 z-20 overflow-hidden select-none">
+        <span
+          v-for="i in 5"
+          :key="`go-${i}`"
+          class="k-menacing"
+          :style="{
+            left: `${(i * 19 + 4) % 88}%`,
+            top: `${(i * 17 + 12) % 72}%`,
+            animationDelay: `${i * 0.45}s`,
+            color: i % 2 === 0 ? '#facc15' : '#f472b6'
+          }"
+        >ゴ</span>
+        <span
+          v-for="i in 6"
+          :key="`gspark-${i}`"
+          class="k-gold-spark"
+          :style="{ left: `${(i * 15 + 8) % 92}%`, animationDelay: `${i * 0.5}s` }"
+        />
+      </div>
+
+      <div v-else-if="p.profileEffect === 'josuke-dorara'" aria-hidden="true" class="pointer-events-none absolute inset-0 z-20 overflow-hidden select-none">
+        <span
+          v-for="i in 5"
+          :key="`do-${i}`"
+          class="k-menacing"
+          :style="{
+            left: `${(i * 18 + 6) % 86}%`,
+            top: `${(i * 16 + 10) % 70}%`,
+            animationDelay: `${i * 0.5}s`,
+            color: i % 2 === 0 ? '#7dd3fc' : '#f9a8d4'
+          }"
+        >ド</span>
+        <span
+          v-for="i in 7"
+          :key="`shard-${i}`"
+          class="k-diamond-shard"
+          :style="{
+            left: `${(i * 13 + 7) % 92}%`,
+            top: `${(i * 14 + 8) % 84}%`,
+            animationDelay: `${i * 0.4}s`,
+            borderColor: i % 2 === 0 ? '#38bdf8' : '#f472b6'
+          }"
+        />
       </div>
 
       <div v-else-if="p.profileEffect === 'sakura-petals'" aria-hidden="true" class="pointer-events-none absolute inset-0 z-20 overflow-hidden">
@@ -352,6 +443,48 @@ const nameplateStyle = computed(() => {
   background: radial-gradient(circle, #fde68a, #ef4444);
   box-shadow: 0 0 8px #ef4444;
   animation: kEmberRise 3.5s linear infinite;
+}
+
+@keyframes kMenacingFloat {
+  0%, 100% { transform: translateY(0) rotate(-10deg) scale(0.95); opacity: 0.25; }
+  50% { transform: translateY(-8px) rotate(-4deg) scale(1.1); opacity: 0.72; }
+}
+.k-menacing {
+  position: absolute;
+  font-size: 16px;
+  font-weight: 900;
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.85);
+  animation: kMenacingFloat 2.8s ease-in-out infinite;
+}
+
+@keyframes kGoldSpark {
+  0% { transform: translateY(100%) scale(0.6); opacity: 0; }
+  25% { opacity: 0.9; }
+  100% { transform: translateY(-30px) scale(0.2); opacity: 0; }
+}
+.k-gold-spark {
+  position: absolute;
+  bottom: 0;
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: #fde047;
+  box-shadow: 0 0 8px #eab308;
+  animation: kGoldSpark 3.8s linear infinite;
+}
+
+@keyframes kDiamondTwinkle {
+  0%, 100% { transform: rotate(45deg) scale(0.7); opacity: 0.2; }
+  50% { transform: rotate(45deg) scale(1.25); opacity: 0.85; }
+}
+.k-diamond-shard {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-width: 1.5px;
+  border-style: solid;
+  transform: rotate(45deg);
+  animation: kDiamondTwinkle 2.6s ease-in-out infinite;
 }
 
 @keyframes kDomainSlash {

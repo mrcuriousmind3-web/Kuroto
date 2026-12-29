@@ -44,6 +44,8 @@ export const STATUS_OPTIONS = [
 export const AVATAR_DECORATIONS = [
   { id: 'none', name: 'None', desc: 'Clean circular avatar', tier: 'free' },
   { id: 'bunny-ears', name: 'Kuroto Bunny Ears', desc: 'Signature crimson bunny ears', tier: 'free' },
+  { id: 'giorno-ladybug-halo', name: 'Golden Ladybug', desc: 'Giorno gold & rose ring with ladybug crest', tier: 'free' },
+  { id: 'josuke-diamond-frame', name: 'Crazy Diamond Ring', desc: 'Josuke cyan & pink heart diamond frame', tier: 'free' },
   { id: 'win98-bevel', name: 'Windows 98 Bevel', desc: 'Classic 3D raised pixel frame', tier: 'free' },
   { id: 'crimson-halo', name: 'Crimson Halo', desc: 'Pulsing red neon energy ring', tier: 'free' },
   { id: 'sakura-spin', name: 'Sakura Orbit', desc: 'Rotating cherry-blossom petals', tier: 'free' },
@@ -59,6 +61,8 @@ export const AVATAR_DECORATIONS = [
 export const PROFILE_EFFECTS = [
   { id: 'none', name: 'None', desc: 'No overlay effect', tier: 'free' },
   { id: 'crimson-embers', name: 'Crimson Embers', desc: 'Rising glowing sparks across card', tier: 'free' },
+  { id: 'giorno-menacing', name: 'Golden Wind (ゴゴゴ)', desc: 'Drifting gold menacing aura & life sparks', tier: 'free' },
+  { id: 'josuke-dorara', name: 'Crazy Diamond (ドドド)', desc: 'Shining cyan & pink restorative diamond shimmer', tier: 'free' },
   { id: 'win98-crt', name: 'Win98 CRT Monitor', desc: 'Retro 1998 scanlines & phosphor glow', tier: 'free' },
   { id: 'sakura-petals', name: 'Sakura Petals', desc: 'Drifting pink blossom petals', tier: 'free' },
   { id: 'starfall', name: 'Midnight Starfall', desc: 'Twinkling astral constellation', tier: 'free' },
@@ -72,6 +76,8 @@ export const PROFILE_EFFECTS = [
 export const NAMEPLATE_STYLES = [
   { id: 'default', name: 'Classic Crisp', tier: 'free' },
   { id: 'crimson-glow', name: 'Crimson Glow', tier: 'free' },
+  { id: 'giorno-gold', name: 'Golden Requiem', tier: 'free' },
+  { id: 'josuke-crazy-diamond', name: 'Crazy Diamond', tier: 'free' },
   { id: 'win98-pixel', name: 'Win98 System', tier: 'free' },
   { id: 'gradient-shift', name: 'Aurora Gradient', tier: 'free' },
   { id: 'cyber-tag', name: 'HUD Monospace', tier: 'free' },
@@ -81,6 +87,8 @@ export const NAMEPLATE_STYLES = [
 
 export const PROFILE_THEMES = [
   { id: 'crimson-void', name: 'Crimson Void', primary: '#dc2626', accent: '#18181b' },
+  { id: 'giorno-requiem', name: 'Giorno Gold', primary: '#eab308', accent: '#db2777' },
+  { id: 'josuke-diamond', name: 'Josuke Diamond', primary: '#38bdf8', accent: '#f472b6' },
   { id: 'win98-classic', name: 'Windows 98', primary: '#008080', accent: '#000080' },
   { id: 'sakura-dusk', name: 'Sakura Dusk', primary: '#ec4899', accent: '#3b0764' },
   { id: 'cyber-pulse', name: 'Cyber Pulse', primary: '#06b6d4', accent: '#0f172a' },
@@ -96,6 +104,16 @@ export const PRESET_BANNERS = [
     id: 'crimson-eclipse',
     name: 'Crimson Eclipse',
     style: 'radial-gradient(circle at 80% 20%, rgba(239,68,68,0.65), transparent 55%), linear-gradient(135deg, #09090b 0%, #450a0a 50%, #dc2626 100%)'
+  },
+  {
+    id: 'giorno-golden-wind',
+    name: 'Golden Wind (Giorno)',
+    style: 'radial-gradient(circle at 78% 22%, rgba(250,204,21,0.72), transparent 52%), radial-gradient(circle at 18% 82%, rgba(219,39,119,0.58), transparent 54%), repeating-linear-gradient(135deg, rgba(254,240,138,0.06) 0px, rgba(254,240,138,0.06) 2px, transparent 2px, transparent 16px), linear-gradient(135deg, #1e0a24 0%, #6b1448 48%, #ca8a04 100%)'
+  },
+  {
+    id: 'josuke-morioh',
+    name: 'Morioh Sky (Josuke)',
+    style: 'radial-gradient(circle at 80% 20%, rgba(244,114,182,0.58), transparent 52%), radial-gradient(circle at 22% 76%, rgba(56,189,248,0.68), transparent 56%), repeating-linear-gradient(45deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 2px, transparent 2px, transparent 18px), linear-gradient(135deg, #1e1b4b 0%, #3730a3 40%, #0284c7 78%, #f472b6 100%)'
   },
   {
     id: 'win98-desktop',
@@ -134,6 +152,16 @@ const svgDataUri = (svg) => `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`
 export const PRESET_AVATARS = [
   { id: 'kuroto-bunny', name: 'Kuroto Bunny', src: '/avatar-fallback.svg' },
   {
+    id: 'giorno-crest',
+    name: 'Giorno Ladybug',
+    src: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b0764"/><stop offset="55%" stop-color="#db2777"/><stop offset="100%" stop-color="#eab308"/></linearGradient></defs><rect width="120" height="120" fill="url(#gg)"/><circle cx="60" cy="60" r="42" fill="none" stroke="#fde047" stroke-width="4"/><ellipse cx="60" cy="66" rx="22" ry="26" fill="#eab308" stroke="#fef9c3" stroke-width="2.5"/><path d="M44 46 Q60 32 76 46 Q68 54 60 54 Q52 54 44 46 Z" fill="#09090b"/><line x1="60" y1="54" x2="60" y2="92" stroke="#09090b" stroke-width="3.5"/><circle cx="50" cy="64" r="4.5" fill="#09090b"/><circle cx="70" cy="64" r="4.5" fill="#09090b"/><circle cx="51" cy="79" r="3.8" fill="#09090b"/><circle cx="69" cy="79" r="3.8" fill="#09090b"/><circle cx="60" cy="30" r="4" fill="#fde047"/></svg>`)
+  },
+  {
+    id: 'josuke-crest',
+    name: 'Josuke Diamond',
+    src: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="jd" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e1b4b"/><stop offset="55%" stop-color="#0284c7"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><rect width="120" height="120" fill="url(#jd)"/><polygon points="60,16 98,60 60,104 22,60" fill="none" stroke="#7dd3fc" stroke-width="4"/><path d="M60 88 C60 88 30 69 30 48 C30 37 39 30 49 30 C55 30 60 35 60 35 C60 35 65 30 71 30 C81 30 90 37 90 48 C90 69 60 88 60 88 Z" fill="#f472b6" stroke="#fde68a" stroke-width="3"/><polygon points="60,44 72,58 60,72 48,58" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/></svg>`)
+  },
+  {
     id: 'crimson-kitsune',
     name: 'Crimson Kitsune',
     src: svgDataUri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#18181b"/><stop offset="100%" stop-color="#dc2626"/></linearGradient></defs><rect width="120" height="120" fill="url(#g)"/><polygon points="24,18 46,48 18,54" fill="#ef4444"/><polygon points="96,18 74,48 102,54" fill="#ef4444"/><circle cx="60" cy="68" r="30" fill="#fafafa"/><path d="M44 65 L52 61 L50 69 Z M76 65 L68 61 L70 69 Z" fill="#dc2626"/><circle cx="60" cy="76" r="3" fill="#18181b"/></svg>`)
@@ -158,6 +186,8 @@ export const PRESET_AVATARS = [
 export const PROFILE_BADGES = [
   { id: 'nitro-free', label: 'Kuroto Nitro Free', icon: '✦', color: '#ec4899', tier: 'free' },
   { id: 'kuroto-bunny', label: 'Bunny Squad', icon: '🐰', color: '#ef4444', tier: 'free' },
+  { id: 'giorno-gangstar', label: 'Gang-Star', icon: '🐞', color: '#eab308', tier: 'free' },
+  { id: 'josuke-diamond', label: 'Crazy Diamond', icon: '💎', color: '#38bdf8', tier: 'free' },
   { id: 'win98-retro', label: 'Win98 Retro', icon: '💾', color: '#2dd4bf', tier: 'free' },
   { id: 'otaku-elite', label: 'Anime Connoisseur', icon: '🎬', color: '#f59e0b', tier: 'free' },
   { id: 'manga-reader', label: 'Manga Archivist', icon: '📖', color: '#38bdf8', tier: 'free' },

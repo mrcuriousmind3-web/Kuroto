@@ -24,6 +24,43 @@ const badgeSizeClass = computed(() => (isLarge.value ? 'size-5 border-[3px]' : '
       class="pointer-events-none absolute -inset-[4px] rounded-full border-2 border-red-500/90 shadow-[0_0_16px_rgba(239,68,68,0.85)] animate-pulse"
     />
 
+    <template v-else-if="decoration === 'giorno-ladybug-halo'">
+      <div
+        aria-hidden="true"
+        class="k-spin-slow pointer-events-none absolute -inset-[5px] rounded-full"
+        style="background: conic-gradient(from 0deg, #facc15, #db2777, #fde047, #9333ea, #facc15); padding: 2.5px; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;"
+      />
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 60 36"
+        class="pointer-events-none absolute -top-[28%] left-1/2 z-20 w-[56%] -translate-x-1/2 drop-shadow-[0_2px_8px_rgba(250,204,21,0.85)]"
+      >
+        <ellipse cx="30" cy="20" rx="12" ry="13" fill="#eab308" stroke="#fef9c3" stroke-width="2" />
+        <path d="M21 11 Q30 4 39 11 Q34 15 30 15 Q26 15 21 11 Z" fill="#18181b" />
+        <line x1="30" y1="15" x2="30" y2="33" stroke="#18181b" stroke-width="2" />
+        <circle cx="24" cy="20" r="2.2" fill="#18181b" />
+        <circle cx="36" cy="20" r="2.2" fill="#18181b" />
+        <circle cx="25" cy="27" r="1.9" fill="#18181b" />
+        <circle cx="35" cy="27" r="1.9" fill="#18181b" />
+      </svg>
+    </template>
+
+    <template v-else-if="decoration === 'josuke-diamond-frame'">
+      <div
+        aria-hidden="true"
+        class="k-spin-slow pointer-events-none absolute -inset-[5px] rounded-full"
+        style="background: conic-gradient(from 0deg, #38bdf8, #f472b6, #e0f2fe, #6366f1, #38bdf8); padding: 2.5px; -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;"
+      />
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 64 36"
+        class="pointer-events-none absolute -top-[28%] left-1/2 z-20 w-[62%] -translate-x-1/2 drop-shadow-[0_2px_8px_rgba(56,189,248,0.85)]"
+      >
+        <path d="M24 31 C24 31 10 22 10 13 C10 8 14 5 18 5 C21 5 24 8 24 8 C24 8 27 5 30 5 C34 5 38 8 38 13 C38 22 24 31 24 31 Z" fill="#f472b6" stroke="#fde68a" stroke-width="2" />
+        <polygon points="46,7 56,18 46,29 36,18" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2" />
+      </svg>
+    </template>
+
     <div
       v-else-if="decoration === 'win98-bevel'"
       aria-hidden="true"
