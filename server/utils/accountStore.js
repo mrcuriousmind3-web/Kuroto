@@ -2,6 +2,9 @@ import crypto from 'node:crypto'
 
 const CACHE_TTL_SEC = 60 * 60 * 24 * 30 // 30 days
 const COOKIE_NAME = 'kuroto_session'
+const BLOB_SUSPEND_BACKOFF_MS = 10 * 60 * 1000 // 10 min
+
+let blobSuspendedUntil = 0
 
 export const CREATOR_ONLY_DECORATIONS = new Set(['creator-mythic-aura', 'creator-bunny-empress'])
 export const DEV_DECORATIONS = new Set(['dev-binary-ring', 'dev-neon-oni'])
@@ -168,11 +171,25 @@ async function getVercelRuntimeCache() {
 
 async function getVercelBlobClient() {
   if (!process.env.BLOB_READ_WRITE_TOKEN) return null
+  if (Date.now() < blobSuspendedUntil) return null
   try {
     return await import('@vercel/blob')
   } catch {
     return null
   }
+}
+
+function handleBlobError(context, err) {
+  const msg = String(err?.message || err || '')
+  if (/suspended/i.test(msg)) {
+    const alreadyCooling = Date.now() < blobSuspendedUntil
+    blobSuspendedUntil = Date.now() + BLOB_SUSPEND_BACKOFF_MS
+    if (!alreadyCooling) {
+      console.warn(`[accountStore] blob store suspended (${context}); backing off for 10m and using runtime cache/tmp.`)
+    }
+    return
+  }
+  console.error(`[accountStore] blob ${context} failed:`, msg)
 }
 
 async function readTmpRecord(folder, key) {
@@ -242,7 +259,9 @@ export async function readStoreRecord(prefix, tmpFolder, key, validateFn, event 
           return parsed
         }
       }
-    } catch {}
+    } catch (err) {
+      handleBlobError(`read ${prefix}`, err)
+    }
   }
 
   const local = await readTmpRecord(tmpFolder, key)
@@ -286,7 +305,7 @@ export async function writeStoreRecord(prefix, tmpFolder, key, payload, event = 
         contentType: 'application/json'
       })
     } catch (err) {
-      console.error(`[accountStore] blob write failed (${prefix}):`, err?.message || err)
+      handleBlobError(`write ${prefix}`, err)
     }
   }
 
