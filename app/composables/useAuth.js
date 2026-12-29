@@ -209,7 +209,7 @@ export const useAuth = () => {
     }
 
     if (syncTimer) clearTimeout(syncTimer)
-    syncTimer = setTimeout(runSync, 600)
+    syncTimer = setTimeout(runSync, 15000)
   }
 
   const loginLocal = async ({ username, password }) => {

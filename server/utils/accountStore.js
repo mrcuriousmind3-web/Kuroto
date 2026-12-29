@@ -10,6 +10,68 @@ export function isBlobStoreSuspended() {
   return Date.now() < blobSuspendedUntil
 }
 
+function getRemoteKvConfig() {
+  const rawUrl = String(process.env.KUROTO_KV_URL || '').trim()
+  const secret = String(process.env.KUROTO_KV_SECRET || '').trim()
+  if (!rawUrl || !secret) return null
+  return {
+    url: rawUrl.replace(/\/+$/, ''),
+    secret
+  }
+}
+
+export function isRemoteKvConfigured() {
+  return Boolean(getRemoteKvConfig())
+}
+
+async function remoteKvGet(cacheKey) {
+  const cfg = getRemoteKvConfig()
+  if (!cfg) return null
+  try {
+    const res = await fetch(`${cfg.url}/kv?key=${encodeURIComponent(cacheKey)}`, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${cfg.secret}`
+      }
+    })
+    if (res.status === 404) return null
+    if (!res.ok) {
+      console.warn(`[accountStore] remote KV get returned ${res.status} for ${cacheKey}`)
+      return null
+    }
+    return await res.json()
+  } catch (err) {
+    console.warn('[accountStore] remote KV get failed:', err?.message || err)
+    return null
+  }
+}
+
+async function remoteKvPut(cacheKey, payload, ttlSec = CACHE_TTL_SEC) {
+  const cfg = getRemoteKvConfig()
+  if (!cfg) return false
+  try {
+    const res = await fetch(
+      `${cfg.url}/kv?key=${encodeURIComponent(cacheKey)}&ttl=${encodeURIComponent(String(ttlSec))}`,
+      {
+        method: 'PUT',
+        headers: {
+          Authorization: `Bearer ${cfg.secret}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      }
+    )
+    if (!res.ok) {
+      console.warn(`[accountStore] remote KV put returned ${res.status} for ${cacheKey}`)
+      return false
+    }
+    return true
+  } catch (err) {
+    console.warn('[accountStore] remote KV put failed:', err?.message || err)
+    return false
+  }
+}
+
 export const CREATOR_ONLY_DECORATIONS = new Set(['creator-mythic-aura', 'creator-bunny-empress'])
 export const DEV_DECORATIONS = new Set(['dev-binary-ring', 'dev-neon-oni'])
 
@@ -235,6 +297,22 @@ export async function readStoreRecord(prefix, tmpFolder, key, validateFn, event 
   }
 
   const runtimeCache = await getVercelRuntimeCache()
+
+  const hasRemoteKv = isRemoteKvConfigured()
+  if (hasRemoteKv) {
+    const fromRemote = await remoteKvGet(cacheKey)
+    if (validateFn(fromRemote)) {
+      if (runtimeCache) {
+        runtimeCache.set(cacheKey, fromRemote, {
+          ttl: CACHE_TTL_SEC,
+          tags: ['kuroto-accounts', cacheKey]
+        }).catch(() => {})
+      }
+      await writeTmpRecord(tmpFolder, key, fromRemote)
+      return fromRemote
+    }
+  }
+
   if (runtimeCache) {
     try {
       const cached = await runtimeCache.get(cacheKey)
@@ -242,29 +320,31 @@ export async function readStoreRecord(prefix, tmpFolder, key, validateFn, event 
     } catch {}
   }
 
-  const blob = await getVercelBlobClient()
-  if (blob) {
-    try {
-      const res = await blob.get(blobPath, {
-        access: 'private',
-        useCache: false
-      })
-      if (res && res.statusCode === 200 && res.stream) {
-        const text = await new Response(res.stream).text()
-        const parsed = JSON.parse(text)
-        if (validateFn(parsed)) {
-          if (runtimeCache) {
-            runtimeCache.set(cacheKey, parsed, {
-              ttl: CACHE_TTL_SEC,
-              tags: ['kuroto-accounts', cacheKey]
-            }).catch(() => {})
+  if (!kv && !hasRemoteKv) {
+    const blob = await getVercelBlobClient()
+    if (blob) {
+      try {
+        const res = await blob.get(blobPath, {
+          access: 'private',
+          useCache: false
+        })
+        if (res && res.statusCode === 200 && res.stream) {
+          const text = await new Response(res.stream).text()
+          const parsed = JSON.parse(text)
+          if (validateFn(parsed)) {
+            if (runtimeCache) {
+              runtimeCache.set(cacheKey, parsed, {
+                ttl: CACHE_TTL_SEC,
+                tags: ['kuroto-accounts', cacheKey]
+              }).catch(() => {})
+            }
+            await writeTmpRecord(tmpFolder, key, parsed)
+            return parsed
           }
-          await writeTmpRecord(tmpFolder, key, parsed)
-          return parsed
         }
+      } catch (err) {
+        handleBlobError(`read ${prefix}`, err)
       }
-    } catch (err) {
-      handleBlobError(`read ${prefix}`, err)
     }
   }
 
@@ -289,6 +369,11 @@ export async function writeStoreRecord(prefix, tmpFolder, key, payload, event = 
     }
   }
 
+  const hasRemoteKv = isRemoteKvConfigured()
+  if (hasRemoteKv) {
+    await remoteKvPut(cacheKey, payload, CACHE_TTL_SEC)
+  }
+
   const runtimeCache = await getVercelRuntimeCache()
   if (runtimeCache) {
     try {
@@ -299,17 +384,19 @@ export async function writeStoreRecord(prefix, tmpFolder, key, payload, event = 
     } catch {}
   }
 
-  const blob = await getVercelBlobClient()
-  if (blob) {
-    try {
-      await blob.put(blobPath, JSON.stringify(payload), {
-        access: 'private',
-        addRandomSuffix: false,
-        allowOverwrite: true,
-        contentType: 'application/json'
-      })
-    } catch (err) {
-      handleBlobError(`write ${prefix}`, err)
+  if (!kv && !hasRemoteKv) {
+    const blob = await getVercelBlobClient()
+    if (blob) {
+      try {
+        await blob.put(blobPath, JSON.stringify(payload), {
+          access: 'private',
+          addRandomSuffix: false,
+          allowOverwrite: true,
+          contentType: 'application/json'
+        })
+      } catch (err) {
+        handleBlobError(`write ${prefix}`, err)
+      }
     }
   }
 
