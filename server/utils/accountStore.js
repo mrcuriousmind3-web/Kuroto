@@ -6,6 +6,10 @@ const BLOB_SUSPEND_BACKOFF_MS = 10 * 60 * 1000 // 10 min
 
 let blobSuspendedUntil = 0
 
+export function isBlobStoreSuspended() {
+  return Date.now() < blobSuspendedUntil
+}
+
 export const CREATOR_ONLY_DECORATIONS = new Set(['creator-mythic-aura', 'creator-bunny-empress'])
 export const DEV_DECORATIONS = new Set(['dev-binary-ring', 'dev-neon-oni'])
 

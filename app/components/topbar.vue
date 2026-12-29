@@ -441,15 +441,6 @@ onUnmounted(() => {
           </div>
         </template>
         <template v-else>
-          <NuxtLink to="/profile" class="apple-pill hidden items-center gap-2 px-2.5 py-1 text-xs font-semibold sm:inline-flex" title="Profile Studio (Free)">
-            <AvatarWithDecoration
-              :src="effectiveAvatar"
-              :decoration="profile.avatarDecoration"
-              :status="profile.status"
-              size-class="size-6"
-            />
-            <span>Profile</span>
-          </NuxtLink>
           <button @click="openLoginModal()" class="apple-btn-primary px-3.5 py-1.5 text-xs sm:px-4 sm:text-sm">Sign In</button>
         </template>
       </div>

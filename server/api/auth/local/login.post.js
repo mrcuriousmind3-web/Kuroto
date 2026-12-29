@@ -7,7 +7,8 @@ import {
   getEffectiveRole,
   setSessionCookie,
   mergeSnapshots,
-  toPublicUser
+  toPublicUser,
+  isBlobStoreSuspended
 } from '../../../utils/accountStore'
 
 export default defineEventHandler(async (event) => {
@@ -21,6 +22,12 @@ export default defineEventHandler(async (event) => {
 
   let account = await readAccount(check.username, event)
   if (!account) {
+    if (isBlobStoreSuspended()) {
+      throw createError({
+        statusCode: 503,
+        statusMessage: 'Cloud account storage is temporarily unavailable (Vercel Blob store quota exceeded).'
+      })
+    }
     throw createError({ statusCode: 401, statusMessage: 'Invalid username or password.' })
   }
 
