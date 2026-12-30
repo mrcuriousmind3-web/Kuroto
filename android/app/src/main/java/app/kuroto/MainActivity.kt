@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.graphics.Bitmap
-import android.net.Uri
 import android.os.Bundle
 import android.os.Message
 import android.view.View
@@ -39,9 +38,19 @@ class MainActivity : AppCompatActivity() {
     private var customView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
 
+    private var currentMirrorIndex = 0
+    private var attemptedFailovers = 0
+
     companion object {
-        private const val START_URL = "https://kuroto.vercel.app"
+        private val MIRROR_URLS = listOf(
+            "https://kuroto.mrcuriousmind3.workers.dev",
+            "https://kuroto-alt.mrcuriousmind3.workers.dev",
+            "https://kuroto-watch.mrcuriousmind3.workers.dev",
+            "https://kuroto-live.mrcuriousmind3.workers.dev"
+        )
     }
+
+    private fun currentStartUrl(): String = MIRROR_URLS[currentMirrorIndex]
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -73,7 +82,9 @@ class MainActivity : AppCompatActivity() {
 
         retryButton.setOnClickListener {
             errorOverlay.visibility = View.GONE
-            webView.loadUrl(webView.url ?: START_URL)
+            attemptedFailovers = 0
+            currentMirrorIndex = (currentMirrorIndex + 1) % MIRROR_URLS.size
+            webView.loadUrl(currentStartUrl())
         }
 
         CookieManager.getInstance().apply {
@@ -108,7 +119,7 @@ class MainActivity : AppCompatActivity() {
                 val scheme = uri.scheme?.lowercase() ?: return true
                 if (scheme == "http" || scheme == "https") {
                     val host = uri.host?.lowercase() ?: ""
-                    if (host.contains("kuroto.vercel.app") || host.contains("mrcuriousmind3.workers.dev") || host.contains("anilist.co")) {
+                    if (host.contains("mrcuriousmind3.workers.dev") || host.contains("anilist.co")) {
                         return false
                     }
                     return true
@@ -127,6 +138,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             override fun onPageFinished(view: WebView?, url: String?) {
+                attemptedFailovers = 0
                 swipeRefresh.isRefreshing = false
                 progressBar.visibility = View.GONE
                 webView.evaluateJavascript("try { window.open = function() { return null; }; } catch(e) {}", null)
@@ -138,6 +150,12 @@ class MainActivity : AppCompatActivity() {
                 error: WebResourceError?
             ) {
                 if (request?.isForMainFrame == true) {
+                    if (attemptedFailovers < MIRROR_URLS.size - 1) {
+                        attemptedFailovers++
+                        currentMirrorIndex = (currentMirrorIndex + 1) % MIRROR_URLS.size
+                        webView.loadUrl(currentStartUrl())
+                        return
+                    }
                     swipeRefresh.isRefreshing = false
                     progressBar.visibility = View.GONE
                     errorOverlay.visibility = View.VISIBLE
@@ -205,7 +223,7 @@ class MainActivity : AppCompatActivity() {
             webView.restoreState(savedInstanceState)
         } else {
             val dataUrl = intent?.dataString
-            webView.loadUrl(if (!dataUrl.isNullOrBlank() && dataUrl.startsWith("https://")) dataUrl else START_URL)
+            webView.loadUrl(if (!dataUrl.isNullOrBlank() && dataUrl.startsWith("https://")) dataUrl else currentStartUrl())
         }
     }
 

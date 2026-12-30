@@ -48,9 +48,15 @@ class TvMainActivity : AppCompatActivity() {
     private var customView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
 
-    private var usingCloudflareMirror = false
-    private val primaryHost = "https://kuroto.vercel.app"
-    private val cloudflareHost = "https://kuroto.mrcuriousmind3.workers.dev"
+    private var currentMirrorIndex = 0
+    private var attemptedFailovers = 0
+    private val mirrorHosts = listOf(
+        "https://kuroto.mrcuriousmind3.workers.dev",
+        "https://kuroto-alt.mrcuriousmind3.workers.dev",
+        "https://kuroto-watch.mrcuriousmind3.workers.dev",
+        "https://kuroto-live.mrcuriousmind3.workers.dev"
+    )
+    private val mirrorLabels = listOf("Main", "Alt", "Watch", "Live")
 
     private val uiHandler = Handler(Looper.getMainLooper())
     private val hideDockRunnable = Runnable {
@@ -94,7 +100,8 @@ class TvMainActivity : AppCompatActivity() {
         }
     }
 
-    private fun activeBaseUrl(): String = if (usingCloudflareMirror) cloudflareHost else primaryHost
+    private fun activeBaseUrl(): String = mirrorHosts[currentMirrorIndex]
+    private fun activeMirrorLabel(): String = mirrorLabels[currentMirrorIndex]
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -217,7 +224,7 @@ class TvMainActivity : AppCompatActivity() {
                     return false
                 }
                 val host = Uri.parse(url).host?.lowercase() ?: ""
-                if (host.contains("kuroto.vercel.app") || host.contains("mrcuriousmind3.workers.dev") || host.contains("anilist.co")) {
+                if (host.contains("mrcuriousmind3.workers.dev") || host.contains("anilist.co")) {
                     return false
                 }
                 return true
@@ -229,12 +236,20 @@ class TvMainActivity : AppCompatActivity() {
             }
 
             override fun onPageFinished(view: WebView?, url: String?) {
+                attemptedFailovers = 0
                 loadingBar.visibility = View.GONE
                 injectTvFocusCss()
             }
 
             override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
                 if (request?.isForMainFrame == true) {
+                    if (attemptedFailovers < mirrorHosts.size - 1) {
+                        attemptedFailovers++
+                        currentMirrorIndex = (currentMirrorIndex + 1) % mirrorHosts.size
+                        mirrorBtn.text = "Mirror: ${activeMirrorLabel()}"
+                        webView.loadUrl("${activeBaseUrl()}/home")
+                        return
+                    }
                     loadingBar.visibility = View.GONE
                     offlineOverlay.visibility = View.VISIBLE
                 }
@@ -391,9 +406,11 @@ class TvMainActivity : AppCompatActivity() {
         dock.addView(makeDockBtn("Profile") { webView.loadUrl("${activeBaseUrl()}/profile") })
         mouseBtn = makeDockBtn("Air-Mouse: ON") { toggleMouseMode() }
         dock.addView(mouseBtn)
-        mirrorBtn = makeDockBtn("Mirror: Vercel") {
-            usingCloudflareMirror = !usingCloudflareMirror
-            mirrorBtn.text = if (usingCloudflareMirror) "Mirror: Cloudflare" else "Mirror: Vercel"
+        mirrorBtn = makeDockBtn("Mirror: Main") {
+            attemptedFailovers = 0
+            currentMirrorIndex = (currentMirrorIndex + 1) % mirrorHosts.size
+            mirrorBtn.text = "Mirror: ${activeMirrorLabel()}"
+            showHint("Switched to Kuroto ${activeMirrorLabel()} mirror")
             webView.loadUrl("${activeBaseUrl()}/home")
         }
         dock.addView(mirrorBtn)
@@ -417,19 +434,22 @@ class TvMainActivity : AppCompatActivity() {
                 gravity = Gravity.CENTER
             })
             addView(TextView(this@TvMainActivity).apply {
-                text = "Check your TV internet connection or switch to the Cloudflare Mirror."
+                text = "All backup Cloudflare mirrors could not be reached. Check your TV internet connection."
                 textSize = 15f
                 setTextColor(Color.LTGRAY)
                 gravity = Gravity.CENTER
                 setPadding(0, 16, 0, 32)
             })
             addView(Button(this@TvMainActivity).apply {
-                text = "Retry Connection"
+                text = "Retry Next Mirror"
                 setBackgroundColor(Color.parseColor("#DC2626"))
                 setTextColor(Color.WHITE)
                 isFocusable = true
                 setOnClickListener {
                     offlineOverlay.visibility = View.GONE
+                    attemptedFailovers = 0
+                    currentMirrorIndex = (currentMirrorIndex + 1) % mirrorHosts.size
+                    mirrorBtn.text = "Mirror: ${activeMirrorLabel()}"
                     webView.loadUrl("${activeBaseUrl()}/home")
                 }
             })

@@ -63,8 +63,8 @@ jobs:
           tag_name: tv-v1.0.0
           name: Kuroto Android TV v1.0.0
           body: |
-            Official Kuroto Android TV / Google TV APK (`Kuroto-TV-v1.0.0.apk`).
+            Official Kuroto Android TV / Google TV APK (`Kuroto-TV-v1.0.0.apk`) powered by Cloudflare Workers (`https://kuroto.mrcuriousmind3.workers.dev`).
             - Leanback Launcher banner & landscape 10-foot UI
-            - D-pad crimson focus ring & media remote controls (Play/Pause/Back/Menu)
-            - Built-in Mirror Switcher (Vercel <-> Cloudflare Workers)
+            - D-pad Air-Mouse cursor & media remote controls (Play/Pause/Back/Menu)
+            - Built-in 4-mirror Cloudflare Switcher & auto-failover (`Main`, `Alt`, `Watch`, `Live`)
           files: Kuroto-TV-v1.0.0.apk

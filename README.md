@@ -2,14 +2,15 @@
   <img src="public/logo.svg" alt="Kuroto Bunny Logo" width="320" />
 
   <h1>Kuroto</h1>
-  <p><b>Ad-free, open-source HD anime streaming, manga reader &amp; Discord-style social hub — styled in Liquid Crimson Glassmorphism with built-in zero-config APIs.</b></p>
+  <p><b>Ad-free, open-source HD anime streaming, manga reader &amp; Discord-style social hub — powered natively by Cloudflare Workers with backup mirrors &amp; built-in zero-config APIs.</b></p>
 
   <p>
-    <a href="https://kuroto.vercel.app"><b>Live App (Vercel)</b></a> •
-    <a href="https://kuroto.mrcuriousmind3.workers.dev"><b>Alternate Mirror (Cloudflare Workers)</b></a> •
+    <a href="https://kuroto.mrcuriousmind3.workers.dev"><b>Primary (Cloudflare Workers)</b></a> •
+    <a href="https://kuroto-alt.mrcuriousmind3.workers.dev"><b>Mirror Alt</b></a> •
+    <a href="https://kuroto-watch.mrcuriousmind3.workers.dev"><b>Mirror Watch</b></a> •
+    <a href="https://kuroto-live.mrcuriousmind3.workers.dev"><b>Mirror Live</b></a> •
     <a href="https://github.com/mrcuriousmind3-web/Kuroto/releases/latest"><b>Mobile APK</b></a> •
-    <a href="https://github.com/mrcuriousmind3-web/Kuroto/releases/tag/tv-v1.0.0"><b>Android TV APK</b></a> •
-    <a href="#built-in-apis"><b>Built-In APIs</b></a>
+    <a href="https://github.com/mrcuriousmind3-web/Kuroto/releases/tag/tv-v1.0.0"><b>Android TV APK</b></a>
   </p>
 
   <p>
@@ -24,16 +25,18 @@
 
 ---
 
-## Live Links
+## Live Links & Backup Mirrors
 
-- **Primary Website (Vercel)**: https://kuroto.vercel.app
-- **Alternate Mirror (Cloudflare Workers)**: https://kuroto.mrcuriousmind3.workers.dev
+- **Primary Website (Cloudflare Workers)**: https://kuroto.mrcuriousmind3.workers.dev
+- **Backup Mirror 1 (Alt)**: https://kuroto-alt.mrcuriousmind3.workers.dev
+- **Backup Mirror 2 (Watch)**: https://kuroto-watch.mrcuriousmind3.workers.dev
+- **Backup Mirror 3 (Live)**: https://kuroto-live.mrcuriousmind3.workers.dev
 - **Mobile Android APK**: https://github.com/mrcuriousmind3-web/Kuroto/releases/latest
 - **Proprietary Android TV / Google TV APK**: https://github.com/mrcuriousmind3-web/Kuroto/releases/tag/tv-v1.0.0
 
 ## Key Features
 
-- **Liquid Crimson Glassmorphism UI & PWA Support**: Frosted translucent glass depth (`manifest.webmanifest` installable on Desktop, Android & iOS) paired with signature Kuroto Bunny theming.
+- **Apple Dark & Light UI + PWA Support**: Lightweight native Dark/Light UI (`manifest.webmanifest` installable on Desktop, Android & iOS) paired with signature Kuroto Bunny theming.
 - **Zero-Config Built-In Anime & Manga APIs**:
   - **Self-Hosted Player + Multi-Server HD Sub & Dub**: Built-in `FlixCloud` WASM/AES-CBC extractor (`/api/watch/[id]/[ep]`), multi-mirror embeds, Soft-Sub & Hard-Sub tracks, auto-skip intro/outro, and auto-next episode.
   - **Random Anime Roulette (`GET /api/random`)**: Instant discovery for indecisive watchers.
@@ -41,10 +44,11 @@
   - **Built-In Manga Reader (`/api/manga/atsu/*`)**: Fast catalog browse, search, chapters, and CDN reader.
 - **Discord-Like Chat, Friends & Free Profile Customizer (`/chat`, `/profile`)**:
   - Add friends by username, browse the community directory, chat in public channels (`#general-lounge`, `#episode-spoilers`, `#recommendations`, `#manga-club`, `#watch-party`), send 1-on-1 DMs, react with emojis, and join per-episode live comment drawers.
-  - Customize Discord-style avatar frames (Bunny Ears, Kitsune, Win98 Bevel, Cyber Visor, Crown), banners, retro Windows 98 theme, custom status, and free anime badges.
+  - Customize Discord-style avatar frames, Giorno Giovanna & Josuke Higashikata themes, Retro Windows 98 theme, custom status, and free anime badges.
   - Portable **JSON Account & Watchlist Backup** (`?` Power Tools shortcut modal).
 - **Ad-Blocked Mobile & 10-Foot Android TV APKs**:
-  - `Kuroto-TV-v1.0.0.apk` features Leanback Launcher banner support, hardware-accelerated WebView, a **60fps Virtual Air-Mouse cursor** controlled by the D-pad remote, smooth physical mouse wheel scrolling, strict external ad-redirect blocking, and a 1-click Vercel ↔ Cloudflare mirror switcher.
+  - Both APKs point directly to Cloudflare Workers with automatic failover across all 4 backup URLs (`Main`, `Alt`, `Watch`, `Live`).
+  - `Kuroto-TV-v1.0.0.apk` features Leanback Launcher banner support, hardware-accelerated WebView, a **60fps Virtual Air-Mouse cursor** controlled by the D-pad remote, smooth physical mouse wheel scrolling, strict external ad-redirect blocking, and a 4-mirror switcher in the dock.
 
 ## Built-In APIs
 

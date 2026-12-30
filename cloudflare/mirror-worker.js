@@ -1,4 +1,4 @@
-const UPSTREAM_ORIGIN = 'https://kuroto.vercel.app'
+const UPSTREAM_ORIGIN = 'https://kuroto.mrcuriousmind3.workers.dev'
 
 function rewriteSetCookie(cookieStr, currentOrigin) {
   return String(cookieStr || '')
@@ -36,7 +36,7 @@ function buildUpstreamHeaders(request) {
   } else {
     headers.set('referer', `${UPSTREAM_ORIGIN}/`)
   }
-  headers.set('x-kuroto-mirror', 'cloudflare-workers')
+  headers.set('x-kuroto-mirror', 'cloudflare-workers-backup')
   return headers
 }
 
@@ -54,7 +54,7 @@ export default {
         return new Response(
           JSON.stringify({
             ...base,
-            platform: 'cloudflare-workers',
+            platform: 'cloudflare-workers-backup',
             mirrorOrigin,
             primaryOrigin: UPSTREAM_ORIGIN,
             kvBound: Boolean(env.KUROTO_ACCOUNTS),
@@ -75,7 +75,7 @@ export default {
             ok: true,
             status: 'healthy',
             app: 'Kuroto',
-            platform: 'cloudflare-workers',
+            platform: 'cloudflare-workers-backup',
             mirrorOrigin,
             primaryOrigin: UPSTREAM_ORIGIN,
             kvBound: Boolean(env.KUROTO_ACCOUNTS)
@@ -127,7 +127,7 @@ export default {
       outHeaders.set('access-control-allow-credentials', 'true')
     }
 
-    outHeaders.set('x-kuroto-mirror', 'cloudflare-workers')
+    outHeaders.set('x-kuroto-mirror', 'cloudflare-workers-backup')
 
     return new Response(upstreamRes.body, {
       status: upstreamRes.status,

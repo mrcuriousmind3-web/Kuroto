@@ -6,6 +6,14 @@ const isCloudflareTarget = Boolean(
   process.env.CF_PAGES
 )
 
+const PRIMARY_URL = process.env.KUROTO_PRIMARY_URL || 'https://kuroto.mrcuriousmind3.workers.dev'
+const BACKUP_URLS = [
+  'https://kuroto.mrcuriousmind3.workers.dev',
+  'https://kuroto-alt.mrcuriousmind3.workers.dev',
+  'https://kuroto-watch.mrcuriousmind3.workers.dev',
+  'https://kuroto-live.mrcuriousmind3.workers.dev'
+]
+
 const prePaintThemeScript = `(function(){try{var html=document.documentElement;var saved=localStorage.getItem('kuroto:theme-mode');var mode=(saved==='light'||saved==='dark')?saved:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');html.classList.remove('dark','light');html.classList.add(mode);html.removeAttribute('data-season');html.style.colorScheme=mode;}catch(e){}})();`
 
 export default defineNuxtConfig({
@@ -50,7 +58,7 @@ export default defineNuxtConfig({
         { name: 'description', content: 'Watch free HD anime (Sub & Dub) and read manga online on Kuroto with zero ads, fast Apple Dark & Light UI, profiles & live chat.' },
         { property: 'og:site_name', content: 'Kuroto' },
         { property: 'og:type', content: 'website' },
-        { property: 'og:url', content: 'https://kuroto.vercel.app' },
+        { property: 'og:url', content: PRIMARY_URL },
         { property: 'og:title', content: 'Kuroto — Ad-Free HD Anime Streaming & Manga Reader' },
         { property: 'og:description', content: 'Watch free HD anime (Sub & Dub) and read manga online on Kuroto with zero ads, fast Apple Dark & Light UI, profiles & live chat.' },
         { property: 'og:image', content: '/og.svg' },
@@ -76,7 +84,8 @@ export default defineNuxtConfig({
       mangaVaultApiBase: process.env.MANGA_VAULT_API_BASE || '/api/manga',
       proxyApiBase: process.env.PROXY_API_BASE || '/api',
       restatusUrl: process.env.RESTATUS_URL || 'https://github.com/mrcuriousmind3-web/Kuroto',
-      cloudflareUrl: process.env.CLOUDFLARE_MIRROR_URL || 'https://kuroto.mrcuriousmind3.workers.dev',
+      cloudflareUrl: process.env.CLOUDFLARE_MIRROR_URL || PRIMARY_URL,
+      backupUrls: BACKUP_URLS,
       flixCloudMapUrl: process.env.FLIXCLOUDMAP_URL || '',
     }
   }

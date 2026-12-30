@@ -63,8 +63,8 @@ jobs:
           tag_name: v1.0.0
           name: Kuroto Android v1.0.0
           body: |
-            Official Kuroto Android APK (`Kuroto-v1.0.0.apk`) powered by https://kuroto.vercel.app.
+            Official Kuroto Android APK (`Kuroto-v1.0.0.apk`) powered by Cloudflare Workers (`https://kuroto.mrcuriousmind3.workers.dev`) with automatic failover across backup mirrors (`kuroto-alt`, `kuroto-watch`, `kuroto-live`).
             - Crimson & Black interface with cute bunny-girl launcher icon
             - Built-in zero-config anime streaming, manga reader & AniList sync
-            - Native fullscreen video playback & offline retry screen
+            - Native fullscreen video playback & automatic mirror failover
           files: Kuroto-v1.0.0.apk
