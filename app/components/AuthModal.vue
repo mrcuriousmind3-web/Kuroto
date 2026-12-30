@@ -144,7 +144,7 @@
 
         <div v-else class="space-y-4">
           <p class="text-sm leading-relaxed text-[var(--muted-foreground)]">
-            Connect your AniList account if you also want your watchlist and anime progress mirrored with AniList.
+            Connect your AniList account to sync your watchlist and anime progress with AniList.
           </p>
 
           <button
@@ -155,6 +155,31 @@
             <img src="/anilist.svg" alt="AniList Logo" class="h-5 w-5 object-contain" />
             Sign In with AniList
           </button>
+
+          <div class="border-t border-[var(--border)] pt-3 space-y-2.5">
+            <label for="kuroto-anilist-token" class="block text-xs font-semibold text-[var(--muted-foreground)]">
+              Or connect with an AniList Token
+            </label>
+            <input
+              id="kuroto-anilist-token"
+              v-model="anilistToken"
+              type="password"
+              autocomplete="off"
+              placeholder="Paste AniList access token"
+              class="apple-input w-full px-3.5 py-2 text-sm"
+            />
+            <p v-if="errorMsg" class="rounded-2xl border border-red-500/30 bg-red-500/10 px-3.5 py-2 text-xs font-medium text-red-500">
+              {{ errorMsg }}
+            </p>
+            <button
+              type="button"
+              :disabled="connectingToken"
+              class="apple-btn-secondary w-full rounded-full py-2 text-xs font-semibold disabled:opacity-50"
+              @click="submitAniListToken"
+            >
+              {{ connectingToken ? 'Verifying token...' : 'Connect AniList Token' }}
+            </button>
+          </div>
         </div>
 
         <button
@@ -191,14 +216,16 @@
 import { ref } from 'vue'
 import { useAuth } from '~/composables/useAuth'
 
-const { showAuthModal, login, loginLocal, registerLocal } = useAuth()
+const { showAuthModal, login, loginLocal, registerLocal, init } = useAuth()
 
 const activeSection = ref('local')
 const mode = ref('login')
 const username = ref('')
 const password = ref('')
 const confirmPassword = ref('')
+const anilistToken = ref('')
 const submitting = ref(false)
+const connectingToken = ref(false)
 const errorMsg = ref('')
 
 const closeModal = () => {
@@ -209,6 +236,30 @@ const closeModal = () => {
 const handleAniListLogin = () => {
   closeModal()
   login()
+}
+
+const submitAniListToken = async () => {
+  errorMsg.value = ''
+  const raw = anilistToken.value.trim()
+  if (!raw || raw.length < 20) {
+    errorMsg.value = 'Paste a valid AniList access token.'
+    return
+  }
+  connectingToken.value = true
+  try {
+    await $fetch('/api/auth/anilist/token', {
+      method: 'POST',
+      credentials: 'include',
+      body: { token: raw }
+    })
+    anilistToken.value = ''
+    await init(true)
+    closeModal()
+  } catch (err) {
+    errorMsg.value = err?.data?.statusMessage || err?.statusMessage || err?.message || 'Could not verify AniList token.'
+  } finally {
+    connectingToken.value = false
+  }
 }
 
 const submitLocalAuth = async () => {
