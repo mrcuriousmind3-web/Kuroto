@@ -1,5 +1,6 @@
 import { defineEventHandler, getQuery, getRequestURL, sendRedirect, setCookie } from 'h3'
 import { useRuntimeConfig } from '#imports'
+import { syncAniListToKurotoAccount } from '../../../utils/anilistAccount'
 
 export default defineEventHandler(async (event) => {
   const query = getQuery(event)
@@ -68,7 +69,14 @@ export default defineEventHandler(async (event) => {
       maxAge: Math.min(Number(data?.expires_in || 60 * 60 * 24 * 30), 60 * 60 * 24 * 365)
     })
 
-    return sendRedirect(event, '/settings?anilist=connected', 302)
+    // Auto-connect/create a matching Kuroto account with the same AniList profile color
+    try {
+      await syncAniListToKurotoAccount(accessToken, event)
+    } catch (err) {
+      console.warn('[anilist callback] auto-link failed:', err?.message || err)
+    }
+
+    return sendRedirect(event, '/profile?anilist=connected', 302)
   } catch {
     return sendRedirect(event, '/callback?anilist_error=network_error', 302)
   }

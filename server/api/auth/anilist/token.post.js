@@ -1,4 +1,5 @@
 import { defineEventHandler, readBody, setCookie, createError } from 'h3'
+import { syncAniListToKurotoAccount } from '../../../utils/anilistAccount'
 
 export default defineEventHandler(async (event) => {
   const body = await readBody(event)
@@ -12,21 +13,8 @@ export default defineEventHandler(async (event) => {
   }
 
   try {
-    const res = await fetch('https://graphql.anilist.co', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        'Content-Type': 'application/json',
-        Accept: 'application/json'
-      },
-      body: JSON.stringify({
-        query: 'query { Viewer { id name avatar { large } } }'
-      })
-    })
-
-    const json = await res.json().catch(() => ({}))
-    const viewer = json?.data?.Viewer
-    if (!res.ok || !viewer?.id) {
+    const linked = await syncAniListToKurotoAccount(token, event)
+    if (!linked?.viewer?.id) {
       throw createError({
         statusCode: 401,
         statusMessage: 'AniList rejected that token. Make sure it is copied completely and not expired.'
@@ -43,7 +31,10 @@ export default defineEventHandler(async (event) => {
 
     return {
       success: true,
-      user: viewer
+      user: linked.viewer,
+      kurotoUser: linked.account,
+      created: linked.created,
+      themeColors: linked.themeColors
     }
   } catch (err) {
     if (err?.statusCode) throw err
