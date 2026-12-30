@@ -51,12 +51,13 @@ class TvMainActivity : AppCompatActivity() {
     private var currentMirrorIndex = 0
     private var attemptedFailovers = 0
     private val mirrorHosts = listOf(
+        "https://kuroto-production.up.railway.app",
         "https://kuroto.mrcuriousmind3.workers.dev",
         "https://kuroto-alt.mrcuriousmind3.workers.dev",
         "https://kuroto-watch.mrcuriousmind3.workers.dev",
         "https://kuroto-live.mrcuriousmind3.workers.dev"
     )
-    private val mirrorLabels = listOf("Main", "Alt", "Watch", "Live")
+    private val mirrorLabels = listOf("Railway", "CF Main", "CF Alt", "CF Watch", "CF Live")
 
     private val uiHandler = Handler(Looper.getMainLooper())
     private val hideDockRunnable = Runnable {
@@ -224,7 +225,12 @@ class TvMainActivity : AppCompatActivity() {
                     return false
                 }
                 val host = Uri.parse(url).host?.lowercase() ?: ""
-                if (host.contains("mrcuriousmind3.workers.dev") || host.contains("anilist.co")) {
+                if (
+                    host.contains("kuroto-production.up.railway.app") ||
+                    host.contains("mrcuriousmind3.workers.dev") ||
+                    host.contains("netlify.app") ||
+                    host.contains("anilist.co")
+                ) {
                     return false
                 }
                 return true
@@ -406,7 +412,7 @@ class TvMainActivity : AppCompatActivity() {
         dock.addView(makeDockBtn("Profile") { webView.loadUrl("${activeBaseUrl()}/profile") })
         mouseBtn = makeDockBtn("Air-Mouse: ON") { toggleMouseMode() }
         dock.addView(mouseBtn)
-        mirrorBtn = makeDockBtn("Mirror: Main") {
+        mirrorBtn = makeDockBtn("Mirror: Railway") {
             attemptedFailovers = 0
             currentMirrorIndex = (currentMirrorIndex + 1) % mirrorHosts.size
             mirrorBtn.text = "Mirror: ${activeMirrorLabel()}"
@@ -434,7 +440,7 @@ class TvMainActivity : AppCompatActivity() {
                 gravity = Gravity.CENTER
             })
             addView(TextView(this@TvMainActivity).apply {
-                text = "All backup Cloudflare mirrors could not be reached. Check your TV internet connection."
+                text = "All backup mirrors could not be reached. Check your TV internet connection."
                 textSize = 15f
                 setTextColor(Color.LTGRAY)
                 gravity = Gravity.CENTER

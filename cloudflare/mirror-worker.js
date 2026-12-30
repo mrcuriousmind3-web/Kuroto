@@ -1,4 +1,4 @@
-const UPSTREAM_ORIGIN = 'https://kuroto.mrcuriousmind3.workers.dev'
+const UPSTREAM_ORIGIN = 'https://kuroto-production.up.railway.app'
 
 function rewriteSetCookie(cookieStr, currentOrigin) {
   return String(cookieStr || '')
@@ -36,7 +36,7 @@ function buildUpstreamHeaders(request) {
   } else {
     headers.set('referer', `${UPSTREAM_ORIGIN}/`)
   }
-  headers.set('x-kuroto-mirror', 'cloudflare-workers-backup')
+  headers.set('x-kuroto-mirror', 'cloudflare-workers')
   return headers
 }
 
@@ -54,7 +54,7 @@ export default {
         return new Response(
           JSON.stringify({
             ...base,
-            platform: 'cloudflare-workers-backup',
+            platform: 'cloudflare-workers-mirror',
             mirrorOrigin,
             primaryOrigin: UPSTREAM_ORIGIN,
             kvBound: Boolean(env.KUROTO_ACCOUNTS),
@@ -72,20 +72,17 @@ export default {
       } catch {
         return new Response(
           JSON.stringify({
-            ok: true,
-            status: 'healthy',
-            app: 'Kuroto',
-            platform: 'cloudflare-workers-backup',
+            ok: false,
+            status: 'upstream-unreachable',
             mirrorOrigin,
             primaryOrigin: UPSTREAM_ORIGIN,
             kvBound: Boolean(env.KUROTO_ACCOUNTS)
           }),
           {
-            status: 200,
+            status: 502,
             headers: {
               'content-type': 'application/json; charset=utf-8',
-              'cache-control': 'no-store',
-              'access-control-allow-origin': '*'
+              'cache-control': 'no-store'
             }
           }
         )
@@ -127,7 +124,7 @@ export default {
       outHeaders.set('access-control-allow-credentials', 'true')
     }
 
-    outHeaders.set('x-kuroto-mirror', 'cloudflare-workers-backup')
+    outHeaders.set('x-kuroto-mirror', 'cloudflare-workers')
 
     return new Response(upstreamRes.body, {
       status: upstreamRes.status,

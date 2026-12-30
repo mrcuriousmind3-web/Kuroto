@@ -6,8 +6,9 @@ const isCloudflareTarget = Boolean(
   process.env.CF_PAGES
 )
 
-const PRIMARY_URL = process.env.KUROTO_PRIMARY_URL || 'https://kuroto.mrcuriousmind3.workers.dev'
+const PRIMARY_URL = process.env.KUROTO_PRIMARY_URL || 'https://kuroto-production.up.railway.app'
 const BACKUP_URLS = [
+  'https://kuroto-production.up.railway.app',
   'https://kuroto.mrcuriousmind3.workers.dev',
   'https://kuroto-alt.mrcuriousmind3.workers.dev',
   'https://kuroto-watch.mrcuriousmind3.workers.dev',
@@ -84,7 +85,7 @@ export default defineNuxtConfig({
       mangaVaultApiBase: process.env.MANGA_VAULT_API_BASE || '/api/manga',
       proxyApiBase: process.env.PROXY_API_BASE || '/api',
       restatusUrl: process.env.RESTATUS_URL || 'https://github.com/mrcuriousmind3-web/Kuroto',
-      cloudflareUrl: process.env.CLOUDFLARE_MIRROR_URL || PRIMARY_URL,
+      cloudflareUrl: process.env.CLOUDFLARE_MIRROR_URL || 'https://kuroto.mrcuriousmind3.workers.dev',
       backupUrls: BACKUP_URLS,
       flixCloudMapUrl: process.env.FLIXCLOUDMAP_URL || '',
     }

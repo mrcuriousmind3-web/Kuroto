@@ -43,6 +43,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         private val MIRROR_URLS = listOf(
+            "https://kuroto-production.up.railway.app",
             "https://kuroto.mrcuriousmind3.workers.dev",
             "https://kuroto-alt.mrcuriousmind3.workers.dev",
             "https://kuroto-watch.mrcuriousmind3.workers.dev",
@@ -119,7 +120,12 @@ class MainActivity : AppCompatActivity() {
                 val scheme = uri.scheme?.lowercase() ?: return true
                 if (scheme == "http" || scheme == "https") {
                     val host = uri.host?.lowercase() ?: ""
-                    if (host.contains("mrcuriousmind3.workers.dev") || host.contains("anilist.co")) {
+                    if (
+                        host.contains("kuroto-production.up.railway.app") ||
+                        host.contains("mrcuriousmind3.workers.dev") ||
+                        host.contains("netlify.app") ||
+                        host.contains("anilist.co")
+                    ) {
                         return false
                     }
                     return true
