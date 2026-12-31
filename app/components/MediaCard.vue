@@ -23,6 +23,16 @@ const watchlistStatus = computed(() => {
   return entries.value[String(id)]?.watchlistStatus || null
 })
 
+const episodeLabel = computed(() => {
+  if (props.media?.nextAiringEpisode?.episode) {
+    return `EP ${props.media.nextAiringEpisode.episode}`
+  }
+  if (props.media?.totalEpisodes) {
+    return `${props.media.totalEpisodes} EP`
+  }
+  return ''
+})
+
 function toggleFlip() {
   emit('toggleFlip', props.media.id)
 }
@@ -49,8 +59,8 @@ async function updateWatchlistStatus(status) {
 
 function statusDotClass(status) {
   switch (status) {
-    case 'RELEASING': return 'bg-primary'
-    case 'NOT_YET_RELEASED': return 'bg-blue-500'
+    case 'RELEASING': return 'bg-emerald-400'
+    case 'NOT_YET_RELEASED': return 'bg-sky-400'
     case 'CANCELLED': return 'bg-red-800'
     default: return 'bg-zinc-400'
   }
@@ -60,64 +70,88 @@ function statusDotClass(status) {
 <template>
   <NuxtLink
     :to="media.href"
-    class="group block transition-transform duration-150 hover:-translate-y-0.5"
+    class="group block"
   >
-    <div class="relative mb-2.5 aspect-[3/4] w-full overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--apple-fill)] shadow-[var(--apple-shadow)]">
+    <div class="relative mb-2.5 aspect-[2/3] w-full overflow-hidden rounded-[14px] border border-[var(--border)] bg-[var(--apple-fill)] shadow-[var(--apple-shadow)] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1">
       <template v-if="!isFlipped">
-        <img :alt="media.title" class="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]" decoding="async" loading="lazy" :src="media.cover"/>
+        <img
+          :alt="media.title"
+          class="h-full w-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+          decoding="async"
+          loading="lazy"
+          :src="media.cover"
+        />
 
-        <div v-if="!media.isManga" class="absolute top-2 right-2 z-30 opacity-100 transition-opacity duration-150 sm:opacity-0 sm:group-hover:opacity-100">
-          <button aria-label="Manage Watchlist" class="flex size-7 items-center justify-center rounded-full bg-black/80 text-white transition-colors hover:bg-primary" @click.stop.prevent="toggleFlip">
-            <svg aria-hidden="true" class="size-4" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
-              <path d="M5 12h14"></path><path d="M12 5v14"></path>
-            </svg>
-          </button>
-        </div>
-
-        <span v-if="media.score || media.ageRating" class="rounded-full border border-white/15 bg-black/80 px-2 py-0.5 absolute top-2 left-2 flex h-5 items-center gap-1 text-[10px] font-semibold text-white" data-slot="badge">
-          <div v-if="media.score" class="flex items-center gap-1" :class="{ 'border-r border-white/20 pr-1.5': media.ageRating }">
-            <svg aria-hidden="true" class="size-2.5 fill-amber-400 text-amber-400" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
-              <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"></path>
-            </svg>
-            <span class="leading-none tabular-nums">{{ media.score }}</span>
-          </div>
-          <span v-if="media.ageRating" class="leading-none text-white/90 uppercase">{{ media.ageRating }}</span>
+        <!-- Minimal Animetsu-style single score pill -->
+        <span
+          v-if="media.score"
+          class="absolute top-2.5 right-2.5 z-20 inline-flex items-center gap-1 rounded-full border border-white/12 bg-black/75 px-2 py-0.5 text-[11px] font-bold text-white tabular-nums"
+        >
+          <svg aria-hidden="true" class="size-2.5 fill-amber-400 text-amber-400" viewBox="0 0 24 24">
+            <path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z" />
+          </svg>
+          {{ media.score }}
         </span>
 
-        <div v-if="media.totalEpisodes || media.nextAiringEpisode" class="absolute bottom-2 left-2 flex">
-          <span v-if="media.nextAiringEpisode" class="border border-white/15 py-0.5 flex h-5 items-center gap-1.5 rounded-full bg-black/80 px-2 text-[10px] font-semibold text-white" data-slot="badge">
-            <span class="leading-none tabular-nums">EP {{ media.nextAiringEpisode.episode }}</span>
-          </span>
-          <span v-else-if="media.totalEpisodes" class="border border-white/15 py-0.5 flex h-5 items-center gap-1.5 rounded-full bg-black/80 px-2 text-[10px] font-semibold text-white" data-slot="badge">
-            <div class="flex items-center gap-1" title="Subbed Episodes" v-if="media.subEpisodes !== undefined">
-              <span class="leading-none tabular-nums">SUB {{ media.subEpisodes }}</span>
-            </div>
-            <span class="text-white/30" v-if="media.subEpisodes !== undefined">/</span>
-            <div class="flex items-center gap-1" title="Dubbed Episodes" v-if="media.dubEpisodes !== undefined">
-              <span class="leading-none tabular-nums">DUB {{ media.dubEpisodes }}</span>
-            </div>
-            <span class="text-white/30" v-if="media.dubEpisodes !== undefined">/</span>
-            <div class="flex items-center gap-1" title="Total Episodes">
-              <span class="leading-none tabular-nums">{{ media.totalEpisodes }}</span>
-            </div>
-          </span>
+        <!-- Subtle bottom vignette & hover quick-actions (HinataTV style) -->
+        <div class="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/80 via-black/25 to-transparent opacity-65 transition-opacity duration-200 group-hover:opacity-100" />
+
+        <div
+          v-if="episodeLabel"
+          class="pointer-events-none absolute bottom-2.5 left-2.5 z-20 inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-black/75 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase tabular-nums transition-opacity duration-200 sm:group-hover:opacity-0"
+        >
+          <span class="size-1.5 rounded-full" :class="statusDotClass(media.status)" />
+          {{ episodeLabel }}
         </div>
 
-        <div class="pointer-events-none absolute inset-0 hidden items-center justify-center bg-black/35 opacity-0 transition-opacity duration-150 sm:flex sm:group-hover:opacity-100">
-          <div class="flex size-11 items-center justify-center rounded-full bg-white/95 text-primary shadow-md">
-            <svg aria-hidden="true" class="size-5 translate-x-0.5 fill-current" fill="none" height="24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg">
-              <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"></path>
-            </svg>
+        <!-- Hover Quick-Action Overlay (Desktop) -->
+        <div class="absolute inset-0 z-20 hidden flex-col items-center justify-end gap-2 bg-gradient-to-t from-black/90 via-black/35 to-transparent p-3 opacity-0 transition-opacity duration-200 sm:flex sm:group-hover:opacity-100">
+          <div class="flex w-full items-center gap-2">
+            <span class="flex flex-1 items-center justify-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[11px] font-bold text-black shadow-md transition-transform duration-150 hover:scale-[1.03]">
+              <svg class="size-3.5 translate-x-px fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+              Watch
+            </span>
+            <button
+              v-if="!media.isManga"
+              type="button"
+              aria-label="Manage Watchlist"
+              class="flex size-8 shrink-0 items-center justify-center rounded-full border border-white/25 bg-black/75 text-white transition-colors hover:border-primary hover:bg-primary"
+              @click.stop.prevent="toggleFlip"
+            >
+              <svg v-if="!watchlistStatus" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path d="M5 12h14" /><path d="M12 5v14" />
+              </svg>
+              <svg v-else class="size-4 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m5 13 4 4L19 7" />
+              </svg>
+            </button>
+          </div>
+          <div v-if="episodeLabel || media.ageRating" class="flex w-full items-center justify-between text-[10px] font-semibold text-white/80">
+            <span class="tabular-nums">{{ episodeLabel || 'Series' }}</span>
+            <span v-if="media.ageRating" class="truncate max-w-[90px]">{{ media.ageRating }}</span>
           </div>
         </div>
+
+        <!-- Mobile quick-add pill -->
+        <button
+          v-if="!media.isManga"
+          type="button"
+          aria-label="Manage Watchlist"
+          class="absolute right-2 bottom-2 z-30 flex size-7 items-center justify-center rounded-full border border-white/20 bg-black/80 text-white sm:hidden"
+          @click.stop.prevent="toggleFlip"
+        >
+          <svg class="size-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M5 12h14" /><path d="M12 5v14" />
+          </svg>
+        </button>
       </template>
 
-      <div v-else class="apple-popover relative flex h-full flex-col rounded-2xl">
+      <div v-else class="apple-popover relative flex h-full flex-col rounded-[14px]">
         <div class="flex items-center justify-between px-3 pt-3 pb-2">
           <span class="text-[10px] font-bold tracking-wider text-primary uppercase">Add to list</span>
           <button aria-label="Close" class="flex size-6 items-center justify-center rounded-full bg-[var(--apple-fill)] text-[var(--muted-foreground)] transition-colors hover:text-[var(--foreground)]" @click.stop.prevent="closeFlip">
-            <svg class="size-3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>
+            <svg class="size-3" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24">
+              <path d="M18 6 6 18" /><path d="m6 6 12 12" />
             </svg>
           </button>
         </div>
@@ -147,11 +181,19 @@ function statusDotClass(status) {
     </div>
 
     <div class="px-0.5">
-      <div class="flex items-center gap-2">
-        <span class="size-1.5 shrink-0 rounded-full" :class="statusDotClass(media.status)"></span>
-        <h3 :title="media.title" class="min-w-0 flex-1 py-0.5 text-[13px] font-semibold text-[var(--foreground)] truncate">{{ media.title }}</h3>
-      </div>
-      <p class="mt-0.5 truncate text-[11px] font-medium text-[var(--muted-foreground)]">{{ media.format }}<template v-if="media.duration"> · {{ media.duration }}</template></p>
+      <h3
+        :title="media.title"
+        class="truncate text-[13.5px] font-semibold tracking-tight text-[var(--foreground)] transition-colors group-hover:text-primary"
+      >
+        {{ media.title }}
+      </h3>
+      <p class="mt-0.5 flex items-center gap-1.5 truncate text-[11px] font-medium text-[var(--muted-foreground)] tabular-nums">
+        <span class="truncate">{{ media.format }}</span>
+        <template v-if="media.duration">
+          <span class="opacity-40">·</span>
+          <span>{{ media.duration }}</span>
+        </template>
+      </p>
     </div>
   </NuxtLink>
 </template>

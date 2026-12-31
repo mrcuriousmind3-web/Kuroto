@@ -34,99 +34,99 @@
 }
 
 /* ============================================================================
-   KUROTO LIGHTWEIGHT CUPERTINO DESIGN SYSTEM (IPAD / WEBKIT OPTIMIZED)
+   KUROTO CINEMA DESIGN SYSTEM (HINATATV + ANIMETSU + CUPERTINO, IPAD-FAST)
    ============================================================================ */
 
 :root,
 html.dark {
-  --radius: 1rem;
-  --background: #0b0b0f;
-  --foreground: #f5f5f7;
-  --card: #16161b;
-  --card-foreground: #f5f5f7;
-  --popover: #1c1c22;
-  --popover-foreground: #f5f5f7;
+  --radius: 0.9rem;
+  --background: #070709;
+  --foreground: #f4f4f6;
+  --card: #101014;
+  --card-foreground: #f4f4f6;
+  --popover: #14141a;
+  --popover-foreground: #f4f4f6;
   --primary: #ef4444;
   --primary-rgb: 239, 68, 68;
   --primary-foreground: #ffffff;
-  --secondary: rgba(120, 120, 128, 0.24);
-  --secondary-foreground: #f5f5f7;
-  --muted: rgba(120, 120, 128, 0.18);
-  --muted-foreground: #aeaeb2;
-  --accent: rgba(239, 68, 68, 0.15);
+  --secondary: rgba(255, 255, 255, 0.08);
+  --secondary-foreground: #f4f4f6;
+  --muted: rgba(255, 255, 255, 0.06);
+  --muted-foreground: #9ca3af;
+  --accent: rgba(239, 68, 68, 0.14);
   --accent-foreground: #fecaca;
   --destructive: #ff453a;
-  --border: rgba(255, 255, 255, 0.10);
-  --input: rgba(120, 120, 128, 0.22);
+  --border: rgba(255, 255, 255, 0.08);
+  --input: rgba(255, 255, 255, 0.07);
   --ring: #ef4444;
   --chart-1: #ef4444;
   --chart-2: #dc2626;
   --chart-3: #991b1b;
   --chart-4: #f87171;
   --chart-5: #7f1d1d;
-  --sidebar: #141419;
-  --sidebar-foreground: #f5f5f7;
+  --sidebar: #0c0c10;
+  --sidebar-foreground: #f4f4f6;
   --sidebar-primary: #ef4444;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: rgba(239, 68, 68, 0.18);
-  --sidebar-accent-foreground: #f5f5f7;
-  --sidebar-border: rgba(255, 255, 255, 0.10);
+  --sidebar-accent: rgba(239, 68, 68, 0.16);
+  --sidebar-accent-foreground: #f4f4f6;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
   --sidebar-ring: #ef4444;
 
-  --apple-canvas-elevated: #16161b;
-  --apple-surface: #15151a;
-  --apple-surface-strong: rgba(22, 22, 28, 0.94);
-  --apple-surface-subtle: #1c1c23;
-  --apple-fill: rgba(120, 120, 128, 0.20);
-  --apple-fill-hover: rgba(120, 120, 128, 0.30);
-  --apple-chip: #22222a;
-  --apple-shadow: 0 6px 20px -6px rgba(0, 0, 0, 0.48);
-  --apple-shadow-popover: 0 14px 36px -8px rgba(0, 0, 0, 0.65);
-  --apple-specular: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --apple-scrim-strong: rgba(11, 11, 15, 0.90);
+  --apple-canvas-elevated: #101014;
+  --apple-surface: #101014;
+  --apple-surface-strong: rgba(12, 12, 16, 0.88);
+  --apple-surface-subtle: #15151b;
+  --apple-fill: rgba(255, 255, 255, 0.07);
+  --apple-fill-hover: rgba(255, 255, 255, 0.12);
+  --apple-chip: #181820;
+  --apple-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.65);
+  --apple-shadow-popover: 0 18px 46px -12px rgba(0, 0, 0, 0.8);
+  --apple-specular: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --apple-scrim-strong: rgba(7, 7, 9, 0.92);
 }
 
 html.light {
-  --radius: 1rem;
-  --background: #f2f2f7;
-  --foreground: #1d1d1f;
+  --radius: 0.9rem;
+  --background: #f4f4f7;
+  --foreground: #111115;
   --card: #ffffff;
-  --card-foreground: #1d1d1f;
+  --card-foreground: #111115;
   --popover: #ffffff;
-  --popover-foreground: #1d1d1f;
+  --popover-foreground: #111115;
   --primary: #dc2626;
   --primary-rgb: 220, 38, 38;
   --primary-foreground: #ffffff;
-  --secondary: rgba(118, 118, 128, 0.12);
-  --secondary-foreground: #1d1d1f;
-  --muted: rgba(118, 118, 128, 0.10);
-  --muted-foreground: #636366;
-  --accent: rgba(220, 38, 38, 0.10);
+  --secondary: rgba(17, 17, 21, 0.06);
+  --secondary-foreground: #111115;
+  --muted: rgba(17, 17, 21, 0.05);
+  --muted-foreground: #5f6368;
+  --accent: rgba(220, 38, 38, 0.09);
   --accent-foreground: #b91c1c;
   --destructive: #ff3b30;
-  --border: rgba(60, 60, 67, 0.12);
-  --input: rgba(118, 118, 128, 0.12);
+  --border: rgba(17, 17, 21, 0.09);
+  --input: rgba(17, 17, 21, 0.06);
   --ring: #dc2626;
   --sidebar: #ffffff;
-  --sidebar-foreground: #1d1d1f;
+  --sidebar-foreground: #111115;
   --sidebar-primary: #dc2626;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: rgba(220, 38, 38, 0.10);
-  --sidebar-accent-foreground: #1d1d1f;
-  --sidebar-border: rgba(60, 60, 67, 0.12);
+  --sidebar-accent-foreground: #111115;
+  --sidebar-border: rgba(17, 17, 21, 0.09);
   --sidebar-ring: #dc2626;
 
   --apple-canvas-elevated: #ffffff;
   --apple-surface: #ffffff;
-  --apple-surface-strong: rgba(255, 255, 255, 0.94);
+  --apple-surface-strong: rgba(255, 255, 255, 0.92);
   --apple-surface-subtle: #f7f7fa;
-  --apple-fill: rgba(118, 118, 128, 0.10);
-  --apple-fill-hover: rgba(118, 118, 128, 0.17);
-  --apple-chip: #f2f2f7;
-  --apple-shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.04);
-  --apple-shadow-popover: 0 14px 36px -8px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.05);
-  --apple-specular: inset 0 1px 0 rgba(255, 255, 255, 0.90);
-  --apple-scrim-strong: rgba(242, 242, 247, 0.94);
+  --apple-fill: rgba(17, 17, 21, 0.06);
+  --apple-fill-hover: rgba(17, 17, 21, 0.11);
+  --apple-chip: #f2f2f6;
+  --apple-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.10), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --apple-shadow-popover: 0 16px 40px -10px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.05);
+  --apple-specular: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --apple-scrim-strong: rgba(244, 244, 247, 0.95);
 }
 
 :focus-visible {
@@ -146,6 +146,13 @@ html.light {
   }
 }
 
+/* Split-weight editorial section heading (HinataTV style) */
+.kuroto-heading-light {
+  font-weight: 400;
+  color: var(--muted-foreground);
+  letter-spacing: -0.02em;
+}
+
 /* Adaptive Light/Dark Wordmark SVG Swap */
 img.kuroto-logo-light {
   display: none !important;
@@ -163,14 +170,14 @@ html.light img.kuroto-logo-dark {
 }
 
 /* ============================================================================
-   LIGHTWEIGHT APPLE SURFACES & CONTROLS (NO REPEATED BACKDROP-FILTER LAYERS)
+   LIGHTWEIGHT SURFACES & CONTROLS (GPU-FAST, SINGLE BLUR TOPBAR ONLY)
    ============================================================================ */
 
 .kuroto-topbar {
   background: var(--apple-surface-strong);
   border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
 
 .apple-sheet,
@@ -194,12 +201,12 @@ html.light img.kuroto-logo-dark {
   border: 1px solid var(--border);
   box-shadow: var(--apple-specular);
   border-radius: 9999px;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
 }
 
 .apple-pill:hover {
   background: var(--apple-fill-hover);
-  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+  border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
 }
 
 .apple-inset {
@@ -249,7 +256,7 @@ html.light img.kuroto-logo-dark {
 .apple-segment.is-active {
   background: var(--apple-surface);
   color: var(--foreground);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
 }
 
 .apple-chip {
@@ -280,12 +287,12 @@ html.light img.kuroto-logo-dark {
   background: var(--primary);
   color: #ffffff;
   font-weight: 600;
-  box-shadow: 0 4px 14px -4px rgba(var(--primary-rgb), 0.38);
+  box-shadow: 0 6px 18px -6px rgba(var(--primary-rgb), 0.52);
   transition: filter 0.15s ease, transform 0.15s ease;
 }
 
 .apple-btn-primary:hover:not(:disabled) {
-  filter: brightness(1.06);
+  filter: brightness(1.08);
   transform: translateY(-1px);
 }
 
@@ -317,6 +324,10 @@ html.light img.kuroto-logo-dark {
   border-color: var(--border);
 }
 
+.clearart-shadow {
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.72));
+}
+
 input,
 textarea,
 select {
@@ -338,13 +349,13 @@ option {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(var(--primary-rgb), 0.35);
+  background: rgba(var(--primary-rgb), 0.32);
   border-radius: 9999px;
   border: 1px solid transparent;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(var(--primary-rgb), 0.65);
+  background: rgba(var(--primary-rgb), 0.6);
 }
 
 @keyframes shimmer {

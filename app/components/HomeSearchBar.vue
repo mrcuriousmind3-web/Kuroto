@@ -1,14 +1,14 @@
 <template>
-  <div ref="containerRef" class="relative z-40 mx-auto mb-7 w-full max-w-4xl px-4 sm:px-6">
+  <div ref="containerRef" class="relative z-40 mx-auto mb-8 w-full max-w-3xl px-4 sm:px-6">
     <form @submit.prevent="submitSearch" class="relative w-full">
       <div
-        class="apple-sheet relative flex items-center gap-2 rounded-full px-3.5 py-1.5 transition-all focus-within:ring-2 focus-within:ring-[color-mix(in_srgb,var(--primary)_35%,transparent)]"
+        class="apple-sheet relative flex items-center gap-2 rounded-full px-3 py-1 transition-all focus-within:ring-2 focus-within:ring-[color-mix(in_srgb,var(--primary)_35%,transparent)]"
       >
-        <div class="pl-1.5 text-primary">
+        <div class="pl-2 text-[var(--muted-foreground)]">
           <svg
             xmlns="http://www.w3.org/2000/svg"
-            width="18"
-            height="18"
+            width="17"
+            height="17"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -26,11 +26,18 @@
           ref="inputRef"
           v-model="query"
           type="text"
-          :placeholder="mode === 'anime' ? 'Search anime on Kuroto...' : 'Search manga on Kuroto...'"
-          class="w-full border-none bg-transparent py-2.5 text-sm font-medium text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:ring-0 focus:outline-none sm:text-base"
+          :placeholder="mode === 'anime' ? 'Search anime...' : 'Search manga...'"
+          class="w-full border-none bg-transparent py-2 text-sm font-medium text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:ring-0 focus:outline-none"
           autocomplete="off"
           @focus="isOpen = true"
         />
+
+        <span
+          v-if="!query.length"
+          class="hidden shrink-0 rounded-md border border-[var(--border)] bg-[var(--apple-fill)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--muted-foreground)] md:inline-block"
+        >
+          Ctrl K
+        </span>
 
         <button
           v-if="query.length > 0"
@@ -39,7 +46,7 @@
           class="rounded-full p-1.5 text-[var(--muted-foreground)] transition-colors hover:bg-[var(--apple-fill)] hover:text-[var(--foreground)]"
           @click="clearQuery"
         >
-          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M18 6 6 18" />
             <path d="m6 6 12 12" />
           </svg>
@@ -48,7 +55,7 @@
         <div class="apple-segmented hidden sm:flex">
           <button
             type="button"
-            class="apple-segment"
+            class="apple-segment !px-2.5 !py-1 !text-[11px]"
             :class="{ 'is-active': mode === 'anime' }"
             @click="switchMode('anime')"
           >
@@ -56,7 +63,7 @@
           </button>
           <button
             type="button"
-            class="apple-segment"
+            class="apple-segment !px-2.5 !py-1 !text-[11px]"
             :class="{ 'is-active': mode === 'manga' }"
             @click="switchMode('manga')"
           >
@@ -66,7 +73,7 @@
 
         <button
           type="submit"
-          class="apple-btn-primary shrink-0 px-4 py-2 text-xs sm:text-sm"
+          class="apple-btn-primary shrink-0 px-4 py-1.5 text-xs"
         >
           Search
         </button>
@@ -74,7 +81,7 @@
 
       <div
         v-if="isOpen && query.trim()"
-        class="apple-popover absolute top-full right-0 left-0 z-50 mt-2.5 overflow-hidden rounded-[22px]"
+        class="apple-popover absolute top-full right-0 left-0 z-50 mt-2.5 overflow-hidden rounded-[20px]"
       >
         <div v-if="loading" class="flex items-center justify-center py-6">
           <div class="h-6 w-6 animate-spin rounded-full border-2 border-[var(--border)] border-t-primary" />

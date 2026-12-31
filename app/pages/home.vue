@@ -5,16 +5,16 @@
     </div>
 
     <template v-else>
-      <!-- ================= Hero (Apple TV+ Framed Theater) ================= -->
+      <!-- ================= Cinematic Hero (HinataTV + Animetsu Inspired) ================= -->
       <section class="mx-auto max-w-[1640px] px-3 pt-4 pb-6 sm:px-6">
         <div
           v-if="pending"
-          class="h-[62vh] w-full animate-pulse rounded-[28px] bg-[var(--apple-fill)] sm:h-[58vh] lg:h-[66vh]"
+          class="h-[64vh] w-full animate-pulse rounded-[26px] bg-[var(--apple-fill)] sm:h-[60vh] lg:h-[68vh]"
         />
         <div
           v-else
           aria-label="Hero carousel"
-          class="relative h-[62vh] w-full overflow-hidden rounded-[28px] shadow-[var(--apple-shadow-popover)] ring-1 ring-black/10 dark:ring-white/10 select-none sm:h-[58vh] lg:h-[66vh] cursor-grab touch-pan-y bg-[#0b0b0f]"
+          class="relative h-[64vh] w-full overflow-hidden rounded-[26px] shadow-[var(--apple-shadow-popover)] ring-1 ring-black/10 dark:ring-white/10 select-none sm:h-[60vh] lg:h-[68vh] cursor-grab touch-pan-y bg-[#070709]"
           :class="heroDragging && 'cursor-grabbing'"
           role="region"
           @mouseenter="heroPaused = true"
@@ -33,11 +33,11 @@
                 :style="{
                   backgroundImage: `url(${anime.bannerImage || anime.coverImage?.extraLarge})`,
                   opacity: index === heroActive ? 1 : 0,
-                  transition: 'opacity 500ms ease-in-out',
+                  transition: 'opacity 520ms ease-in-out',
                 }"
               >
-                <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/10" />
-                <div class="absolute inset-0 bg-gradient-to-r from-black/80 via-black/30 to-transparent" />
+                <div class="absolute inset-0 bg-gradient-to-t from-[#070709] via-black/40 to-black/10" />
+                <div class="absolute inset-0 bg-gradient-to-r from-[#070709]/92 via-black/45 to-transparent" />
               </div>
               <div
                 aria-hidden="true"
@@ -45,10 +45,10 @@
                 :style="{
                   backgroundImage: `url(${anime.coverImage?.extraLarge})`,
                   opacity: index === heroActive ? 1 : 0,
-                  transition: 'opacity 500ms ease-in-out',
+                  transition: 'opacity 520ms ease-in-out',
                 }"
               >
-                <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/60 to-black/25" />
+                <div class="absolute inset-0 bg-gradient-to-t from-[#070709] via-black/55 to-black/20" />
               </div>
             </template>
           </template>
@@ -58,33 +58,35 @@
               v-for="(anime, index) in heroSlides"
               :key="anime.id"
               :aria-hidden="index !== heroActive"
-              class="absolute right-6 bottom-6 left-6 max-w-2xl text-center sm:right-10 sm:bottom-10 sm:left-10 sm:text-left lg:right-14 lg:bottom-14 lg:left-14"
+              class="absolute right-6 bottom-8 left-6 max-w-2xl text-center sm:right-10 sm:bottom-12 sm:left-10 sm:text-left lg:right-14 lg:bottom-14 lg:left-14"
               :style="{
                 opacity: index === heroActive ? 1 : 0,
-                transform: index === heroActive ? 'translateY(0px)' : 'translateY(12px)',
-                transition: 'opacity 400ms ease-out 100ms, transform 400ms ease-out 100ms',
+                transform: index === heroActive ? 'translateY(0px)' : 'translateY(14px)',
+                transition: 'opacity 420ms ease-out 80ms, transform 420ms ease-out 80ms',
                 pointerEvents: index === heroActive ? 'auto' : 'none',
               }"
             >
-              <div class="mb-3 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+              <div class="mb-3 flex flex-wrap items-center justify-center gap-2 text-xs font-semibold text-white/90 sm:justify-start">
+                <span class="rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase">
+                  Trending #{{ index + 1 }}
+                </span>
                 <span
                   v-if="formatScore(anime.meanScore)"
-                  class="rounded-full border border-white/15 bg-black/75 px-3 py-1 text-xs font-semibold text-white"
+                  class="inline-flex items-center gap-1 rounded-full border border-white/15 bg-black/70 px-2.5 py-0.5 text-xs font-bold text-amber-300 tabular-nums"
                 >
                   ★ {{ formatScore(anime.meanScore) }}
                 </span>
                 <span
-                  v-for="genre in anime.genres?.slice(0, 2)"
-                  :key="genre"
-                  class="rounded-full border border-white/15 bg-black/70 px-3 py-1 text-xs font-medium text-white/95"
+                  v-if="anime.genres?.length"
+                  class="text-white/80"
                 >
-                  {{ genre }}
+                  {{ anime.genres.slice(0, 3).join(' • ') }}
                 </span>
               </div>
 
               <h1
                 v-if="!anime.logo || failedLogos.has(anime.id)"
-                class="mb-3 line-clamp-1 text-2xl leading-tight font-bold tracking-tight text-white sm:text-4xl lg:text-5xl drop-shadow-md"
+                class="mb-3 line-clamp-2 text-3xl leading-[1.08] font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl drop-shadow-lg"
               >
                 {{ getAnimeTitle(anime.title) }}
               </h1>
@@ -92,24 +94,20 @@
                 v-else
                 :src="anime.logo"
                 :alt="getAnimeTitle(anime.title)"
-                class="clearart-shadow mx-auto mb-3 h-24 w-auto max-w-full object-contain sm:mx-0 sm:h-28 lg:h-30"
+                class="clearart-shadow mx-auto mb-3.5 h-24 w-auto max-w-full object-contain sm:mx-0 sm:h-28 lg:h-32"
                 @error="onLogoError(anime.id)"
               >
 
-              <p v-if="getAnimeDescription(anime.description)" class="mx-auto mb-5 line-clamp-2 sm:line-clamp-3 max-w-xl text-sm text-white/85 sm:mx-0 sm:text-base">
+              <p v-if="getAnimeDescription(anime.description)" class="mx-auto mb-5 line-clamp-2 sm:line-clamp-3 max-w-xl text-sm leading-relaxed text-white/80 sm:mx-0 sm:text-[15px]">
                 {{ getAnimeDescription(anime.description) }}
               </p>
 
               <div class="mt-4 flex items-center justify-center gap-3 sm:justify-start">
                 <NuxtLink
                   :to="getHeroWatchLink(anime.id)"
-                  class="apple-btn-primary rounded-full px-6 py-2.5 text-sm font-semibold sm:px-7 sm:py-3"
+                  class="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-2.5 text-sm font-bold text-black shadow-lg transition-all hover:bg-zinc-100 hover:-translate-y-0.5 active:scale-95 sm:px-7 sm:py-3"
                 >
-                  <svg
-                    aria-hidden="true"
-                    class="size-4 fill-current"
-                    viewBox="0 0 24 24"
-                  >
+                  <svg aria-hidden="true" class="size-4 fill-current" viewBox="0 0 24 24">
                     <path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" />
                   </svg>
                   <span>Watch Now</span>
@@ -117,18 +115,9 @@
 
                 <NuxtLink
                   :to="`/anime/${anime.id}`"
-                  class="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-black/55 px-6 py-2.5 text-sm font-semibold text-white transition-all hover:bg-black/75 active:scale-95 sm:px-7 sm:py-3"
+                  class="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-black/55 px-6 py-2.5 text-sm font-semibold text-white transition-all hover:border-white/50 hover:bg-black/75 active:scale-95 sm:px-6 sm:py-3"
                 >
-                  <svg
-                    aria-hidden="true"
-                    class="size-4"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    viewBox="0 0 24 24"
-                  >
+                  <svg aria-hidden="true" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
                     <circle cx="12" cy="12" r="10" />
                     <path d="M12 16v-4" />
                     <path d="M12 8h.01" />
@@ -143,7 +132,7 @@
           <div class="absolute top-5 right-5 z-40 flex gap-2">
             <button
               aria-label="Previous slide"
-              class="flex size-9 items-center justify-center rounded-full border border-white/20 bg-black/75 text-white transition-all hover:bg-black/90 active:scale-95"
+              class="flex size-9 items-center justify-center rounded-full border border-white/20 bg-black/65 text-white transition-all hover:border-white/45 hover:bg-black/85 active:scale-95"
               @click="heroPrev"
             >
               <svg aria-hidden="true" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
@@ -152,7 +141,7 @@
             </button>
             <button
               aria-label="Next slide"
-              class="flex size-9 items-center justify-center rounded-full border border-white/20 bg-black/75 text-white transition-all hover:bg-black/90 active:scale-95"
+              class="flex size-9 items-center justify-center rounded-full border border-white/20 bg-black/65 text-white transition-all hover:border-white/45 hover:bg-black/85 active:scale-95"
               @click="heroNext"
             >
               <svg aria-hidden="true" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
@@ -161,13 +150,14 @@
             </button>
           </div>
 
+          <!-- Slim progress-bar indicators (HinataTV style) -->
           <div class="absolute right-6 bottom-6 hidden items-center gap-1.5 sm:right-10 sm:bottom-10 sm:flex">
             <button
               v-for="(anime, index) in heroSlides"
               :key="anime.id"
               :aria-label="`Go to ${getAnimeTitle(anime.title)}`"
-              class="h-1.5 rounded-full bg-white/35 transition-[width,background-color] duration-300 hover:bg-white/60"
-              :class="index === heroActive ? 'w-7 !bg-white' : 'w-1.5'"
+              class="h-1 rounded-full transition-all duration-300"
+              :class="index === heroActive ? 'w-9 bg-white' : 'w-4 bg-white/30 hover:bg-white/55'"
               @click="heroActive = index"
             />
           </div>
@@ -178,15 +168,14 @@
       <HomeSearchBar />
 
       <!-- ================= Main content + sidebar ================= -->
-      <div class="mx-auto grid max-w-[1640px] grid-cols-1 gap-7 px-4 sm:px-6 lg:grid-cols-12">
-        <div class="space-y-10 lg:col-span-8 xl:col-span-9">
+      <div class="mx-auto grid max-w-[1640px] grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-12">
+        <div class="space-y-11 lg:col-span-8 xl:col-span-9">
           <!-- Continue Watching Carousel Section -->
           <section v-if="continueWatchingList.length > 0">
             <div class="mb-4 flex items-center justify-between">
-              <div class="flex items-center gap-2.5">
-                <div class="h-5 w-1.5 rounded-full bg-primary"></div>
-                <h2 class="text-xl font-bold tracking-tight text-[var(--foreground)] sm:text-2xl">Continue Watching</h2>
-              </div>
+              <h2 class="text-xl font-bold tracking-tight text-[var(--foreground)] sm:text-2xl">
+                <span class="kuroto-heading-light">Continue</span> Watching
+              </h2>
               <NuxtLink
                 to="/continue-watching"
                 class="rounded-full px-3 py-1 text-xs font-semibold text-[var(--muted-foreground)] transition-colors hover:bg-[var(--apple-fill)] hover:text-primary"
@@ -217,15 +206,15 @@
                             class="h-full w-full transform object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/cw:scale-105 opacity-100"
                             :alt="getAnimeTitle(anime.title)"
                           >
-                          <div class="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+                          <div class="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
 
                           <div class="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity duration-200 group-hover/cw:opacity-100">
-                            <span class="flex size-11 items-center justify-center rounded-full bg-primary text-white shadow-lg shadow-primary/40">
+                            <span class="flex size-11 items-center justify-center rounded-full bg-white text-black shadow-lg">
                               <svg class="h-5 w-5 translate-x-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
                             </span>
                           </div>
 
-                          <div class="absolute top-2 left-2 rounded-full bg-black/80 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                          <div class="absolute top-2 left-2 rounded-full bg-black/80 px-2.5 py-0.5 text-[10px] font-bold text-white uppercase tabular-nums">
                             {{ anime.type === 'manga' ? 'CH' : 'EP' }} {{ anime.ch || anime.currentEpisode || (anime.progress + 1) }}
                           </div>
 
@@ -244,7 +233,7 @@
                             <div class="h-full bg-primary transition-[width] duration-500" :style="{ width: `${anime.progressPercentage}%` }"></div>
                           </div>
 
-                          <div class="absolute right-2 bottom-2.5 rounded-full bg-black/80 px-2 py-0.5 text-[10px] font-semibold text-white">
+                          <div class="absolute right-2 bottom-2.5 rounded-full bg-black/80 px-2 py-0.5 text-[10px] font-semibold text-white tabular-nums">
                             {{ anime.timeString }}
                           </div>
                         </div>
@@ -261,12 +250,9 @@
 
           <section v-for="section in gridSections" :key="section.key">
             <div class="mb-4 flex items-center justify-between">
-              <div class="flex items-center gap-2.5">
-                <div class="h-5 w-1.5 rounded-full bg-primary" />
-                <h2 class="text-xl font-bold tracking-tight text-[var(--foreground)] sm:text-2xl">
-                  {{ section.title }}
-                </h2>
-              </div>
+              <h2 class="text-xl font-bold tracking-tight text-[var(--foreground)] sm:text-2xl">
+                <span class="kuroto-heading-light">{{ section.prefix }}</span> {{ section.label }}
+              </h2>
               <div class="flex items-center gap-1.5">
                 <button
                   aria-label="Previous"
@@ -292,8 +278,9 @@
             </div>
 
             <div class="relative">
-              <div class="grid select-none grid-cols-2 gap-4 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 xl:grid-cols-6">
-                <div v-for="anime in pagedItems(section)" :key="anime.id" class="mb-4">
+              <!-- Wider 5-across cinematic poster grid (HinataTV proportions) -->
+              <div class="grid select-none grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-5">
+                <div v-for="anime in pagedItems(section)" :key="anime.id" class="mb-3">
                   <MediaCard
                     :media="anime"
                     :is-flipped="flippedId === anime.id"
@@ -309,17 +296,19 @@
           </section>
         </div>
 
-        <!-- ---- Right: Apple Maps Inspector Place Cards ---- -->
+        <!-- ---- Right: Banner-Strip Top 10 & Airing Schedule (HinataTV style) ---- -->
         <div class="hidden space-y-6 md:col-span-4 md:block xl:col-span-3">
-          <!-- Top Trending -->
-          <div class="apple-sheet rounded-[24px] p-5 min-h-[480px]">
-            <div class="mb-4 flex items-center justify-between gap-2 border-b border-[var(--border)] pb-3.5">
-              <h2 class="text-lg font-bold tracking-tight text-[var(--foreground)]">Top Trending</h2>
+          <!-- Top 10 Banner Strips -->
+          <div class="apple-sheet rounded-[22px] p-4 min-h-[480px]">
+            <div class="mb-4 flex items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+              <h2 class="text-base font-bold tracking-tight text-[var(--foreground)]">
+                <span class="kuroto-heading-light">Top</span> Trending
+              </h2>
               <div class="apple-segmented">
                 <button
                   v-for="range in trendingRanges"
                   :key="range.key"
-                  class="apple-segment !px-2.5 !py-1 !text-[11px]"
+                  class="apple-segment !px-2.5 !py-1 !text-[10.5px]"
                   :class="{ 'is-active': trendingRange === range.key }"
                   @click="trendingRange = range.key"
                 >
@@ -328,50 +317,46 @@
               </div>
             </div>
 
-            <div class="space-y-2.5">
-              <div v-for="(anime, index) in trendingList" :key="anime.id">
+            <div class="space-y-2">
+              <div v-for="(anime, index) in trendingList.slice(0, 10)" :key="anime.id">
                 <button
-                  class="group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--apple-surface-subtle)] p-2.5 text-left transition-all duration-300 hover:-translate-y-0.5 hover:bg-[var(--apple-surface-strong)] hover:shadow-[var(--apple-shadow)]"
+                  class="group relative flex h-[62px] w-full items-center gap-3 overflow-hidden rounded-xl border border-white/10 bg-[#121218] px-3 text-left transition-transform duration-200 hover:-translate-y-0.5"
                   @click="navigateTo(`/anime/${anime.id}`)"
                 >
+                  <!-- Dimmed wide banner background -->
                   <div
-                    class="flex size-8 shrink-0 items-center justify-center rounded-xl text-sm font-bold transition-colors"
-                    :class="index < 3 ? 'bg-primary text-white shadow-sm shadow-primary/25' : 'bg-[var(--apple-fill)] text-[var(--muted-foreground)] group-hover:text-primary'"
+                    v-if="anime.bannerImage || anime.coverImage?.large"
+                    aria-hidden="true"
+                    class="absolute inset-0 bg-cover bg-center opacity-35 transition-transform duration-500 group-hover:scale-105 group-hover:opacity-50"
+                    :style="{ backgroundImage: `url(${anime.bannerImage || anime.coverImage?.large})` }"
+                  />
+                  <div
+                    aria-hidden="true"
+                    class="absolute inset-0 bg-gradient-to-r from-[#09090d]/95 via-[#09090d]/72 to-[#09090d]/40"
+                  />
+
+                  <span
+                    class="relative z-10 w-7 shrink-0 text-center font-mono text-lg font-extrabold tabular-nums leading-none"
+                    :class="index < 3 ? 'text-primary drop-shadow-[0_0_8px_rgba(239,68,68,0.45)]' : 'text-white/50 group-hover:text-white'"
                   >
-                    {{ index + 1 }}
-                  </div>
+                    {{ String(index + 1).padStart(2, '0') }}
+                  </span>
 
-                  <div class="h-14 w-10 shrink-0 overflow-hidden rounded-lg bg-[var(--apple-fill)] ring-1 ring-black/10 dark:ring-white/10">
-                    <img
-                      v-if="anime.coverImage?.large || anime.bannerImage"
-                      :src="anime.coverImage?.large || anime.bannerImage"
-                      :alt="getAnimeTitle(anime.title)"
-                      class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                      loading="lazy"
-                    />
-                  </div>
-
-                  <div class="flex min-w-0 flex-1 flex-col gap-1">
-                    <h3 class="line-clamp-1 text-sm font-semibold text-[var(--foreground)] transition-colors group-hover:text-primary">
+                  <div class="relative z-10 flex min-w-0 flex-1 flex-col gap-0.5">
+                    <h3 class="line-clamp-1 text-[13px] font-bold text-white transition-colors group-hover:text-primary">
                       {{ getAnimeTitle(anime.title) }}
                     </h3>
-                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <div class="flex items-center gap-2 text-[11px] text-white/70">
                       <span
                         v-if="formatScore(anime.meanScore)"
-                        class="flex items-center gap-1 font-semibold text-amber-500 dark:text-amber-400"
+                        class="font-bold text-amber-400 tabular-nums"
                       >
                         ★ {{ formatScore(anime.meanScore) }}
                       </span>
-                      <span v-if="anime.genres?.[0]" class="truncate text-[var(--muted-foreground)]">
+                      <span v-if="anime.genres?.[0]" class="truncate">
                         {{ anime.genres[0] }}
                       </span>
                     </div>
-                  </div>
-
-                  <div class="flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--apple-fill)] text-[var(--muted-foreground)] opacity-0 transition-all duration-200 group-hover:text-primary group-hover:opacity-100">
-                    <svg class="size-3.5 translate-x-0.5 fill-current" viewBox="0 0 24 24">
-                      <path d="M8 5v14l11-7z" />
-                    </svg>
                   </div>
                 </button>
               </div>
@@ -383,8 +368,8 @@
           </div>
 
           <!-- Airing Schedule Card -->
-          <div class="apple-sheet rounded-[24px] p-5">
-            <div class="mb-4 flex items-center justify-between border-b border-[var(--border)] pb-4">
+          <div class="apple-sheet rounded-[22px] p-4">
+            <div class="mb-4 flex items-center justify-between border-b border-[var(--border)] pb-3.5">
               <button
                 aria-label="Previous day"
                 class="apple-pill flex size-8 items-center justify-center !p-0 disabled:pointer-events-none disabled:opacity-35"
@@ -396,7 +381,7 @@
                 </svg>
               </button>
 
-              <div class="flex items-center gap-2.5">
+              <div class="flex items-center gap-2">
                 <button
                   v-for="day in visibleScheduleDays"
                   :key="day.offset"
@@ -410,7 +395,7 @@
                     {{ day.weekday }}
                   </span>
                   <span
-                    class="flex h-8 w-14 items-center justify-center rounded-xl text-xs font-bold transition-all duration-200"
+                    class="flex h-8 w-12 items-center justify-center rounded-xl text-xs font-bold transition-all duration-200 tabular-nums"
                     :class="day.offset === selectedDayOffset
                       ? 'bg-primary text-white shadow-md shadow-primary/25'
                       : 'bg-[var(--apple-fill)] text-[var(--foreground)] group-hover:bg-[var(--apple-fill-hover)]'"
@@ -442,16 +427,16 @@
 
                   <NuxtLink
                     :to="`/anime/${item.id}`"
-                    class="group flex h-[40px] items-center justify-between rounded-xl px-2.5 transition-all duration-200 hover:bg-[var(--apple-fill)]"
+                    class="group flex h-[38px] items-center justify-between rounded-xl px-2 transition-all duration-200 hover:bg-[var(--apple-fill)]"
                   >
                     <div class="flex h-full min-w-0 flex-1 items-center">
                       <span
-                        class="w-12 shrink-0 text-right font-mono text-[12px] font-medium transition-colors"
+                        class="w-11 shrink-0 text-right font-mono text-[11px] font-medium transition-colors tabular-nums"
                         :class="isPastAiring(item.airingAt) ? 'text-[var(--muted-foreground)] opacity-60' : 'text-[var(--muted-foreground)] group-hover:text-primary'"
                       >
                         {{ formatAirTime(item.airingAt) }}
                       </span>
-                      <div class="relative flex h-full w-6 shrink-0 items-center justify-center">
+                      <div class="relative flex h-full w-5 shrink-0 items-center justify-center">
                         <div
                           class="h-full w-[1px]"
                           :class="isPastAiring(item.airingAt) ? 'bg-primary/40' : 'bg-[var(--border)]'"
@@ -462,7 +447,7 @@
                         />
                       </div>
                       <span
-                        class="truncate text-[13px] font-medium transition-colors"
+                        class="truncate text-[12.5px] font-medium transition-colors"
                         :class="isPastAiring(item.airingAt) ? 'text-[var(--muted-foreground)]' : 'text-[var(--foreground)] group-hover:text-primary'"
                       >
                         {{ getAnimeTitle(item.title) }}
@@ -470,16 +455,10 @@
                     </div>
 
                     <div
-                      class="ml-3 flex shrink-0 items-center gap-1.5"
+                      class="ml-2 flex shrink-0 items-center gap-1.5"
                       :class="isPastAiring(item.airingAt) && 'opacity-55 group-hover:opacity-100'"
                     >
-                      <span
-                        v-if="item.genres?.[0]"
-                        class="hidden rounded-full bg-[var(--apple-fill)] px-2 py-0.5 text-[10px] font-semibold text-[var(--muted-foreground)] xl:inline-block"
-                      >
-                        {{ item.genres[0] }}
-                      </span>
-                      <span class="font-mono text-[11px] font-semibold text-[var(--muted-foreground)] group-hover:text-primary">
+                      <span class="font-mono text-[10.5px] font-semibold text-[var(--muted-foreground)] group-hover:text-primary tabular-nums">
                         EP {{ item.episode }}
                       </span>
                     </div>
@@ -493,7 +472,7 @@
             </div>
 
             <div class="mt-3 flex items-center justify-between border-t border-[var(--border)] pt-3">
-              <span class="font-mono text-[11px] text-[var(--muted-foreground)]">{{ nowLabel }}</span>
+              <span class="font-mono text-[10.5px] text-[var(--muted-foreground)] tabular-nums">{{ nowLabel }}</span>
               <button
                 v-if="selectedDaySchedule.length > SCHEDULE_COLLAPSED_LIMIT"
                 class="flex cursor-pointer items-center gap-1 text-xs font-semibold text-[var(--muted-foreground)] transition-colors hover:text-primary"
@@ -720,11 +699,11 @@ function onHeroDragEnd(evt) {
 }
 
 const gridSections = computed(() => [
-  { key: 'latestUpdates', title: 'Latest Episodes', items: data.value?.latestUpdates ?? [] },
-  { key: 'topRated', title: 'Top Rated', items: data.value?.topRated ?? [] },
-  { key: 'upcoming', title: 'Upcoming', items: data.value?.upcoming ?? [] }
+  { key: 'latestUpdates', prefix: 'Latest', label: 'Episodes', items: data.value?.latestUpdates ?? [] },
+  { key: 'topRated', prefix: 'Top', label: 'Rated', items: data.value?.topRated ?? [] },
+  { key: 'upcoming', prefix: 'Coming', label: 'Soon', items: data.value?.upcoming ?? [] }
 ])
-const PAGE_SIZE = 12
+const PAGE_SIZE = 10
 const pages = reactive({ latestUpdates: 0, topRated: 0, upcoming: 0 })
 
 function pageCount(section) {
