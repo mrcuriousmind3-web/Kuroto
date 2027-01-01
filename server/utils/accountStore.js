@@ -1,10 +1,14 @@
 import crypto from 'node:crypto'
 
-const CACHE_TTL_SEC = 60 * 60 * 24 * 30 // 30 days
+const CACHE_TTL_SEC = 60 * 60 * 24 * 30 // 30 days (sessions & ephemeral cache only)
 const COOKIE_NAME = 'kuroto_session'
 const BLOB_SUSPEND_BACKOFF_MS = 10 * 60 * 1000 // 10 min
 
 let blobSuspendedUntil = 0
+
+function isPermanentPrefix(prefix) {
+  return prefix === 'acct' || prefix === 'grant' || prefix === 'dir'
+}
 
 export function isBlobStoreSuspended() {
   return Date.now() < blobSuspendedUntil
@@ -46,12 +50,13 @@ async function remoteKvGet(cacheKey) {
   }
 }
 
-async function remoteKvPut(cacheKey, payload, ttlSec = CACHE_TTL_SEC) {
+async function remoteKvPut(cacheKey, payload, ttlSec = 0) {
   const cfg = getRemoteKvConfig()
   if (!cfg) return false
   try {
+    const ttlQuery = ttlSec >= 60 ? `&ttl=${encodeURIComponent(String(ttlSec))}` : ''
     const res = await fetch(
-      `${cfg.url}/kv?key=${encodeURIComponent(cacheKey)}&ttl=${encodeURIComponent(String(ttlSec))}`,
+      `${cfg.url}/kv?key=${encodeURIComponent(cacheKey)}${ttlQuery}`,
       {
         method: 'PUT',
         headers: {
@@ -355,15 +360,15 @@ export async function readStoreRecord(prefix, tmpFolder, key, validateFn, event 
 export async function writeStoreRecord(prefix, tmpFolder, key, payload, event = null) {
   const cacheKey = `${prefix}:${key}`
   const blobPath = `${tmpFolder}/${key}.json`
+  const ttlSec = isPermanentPrefix(prefix) ? 0 : CACHE_TTL_SEC
 
   await writeTmpRecord(tmpFolder, key, payload)
 
   const kv = getCloudflareKv(event)
   if (kv) {
     try {
-      await kv.put(cacheKey, JSON.stringify(payload), {
-        expirationTtl: CACHE_TTL_SEC
-      })
+      const opts = ttlSec >= 60 ? { expirationTtl: ttlSec } : undefined
+      await kv.put(cacheKey, JSON.stringify(payload), opts)
     } catch (err) {
       console.error(`[accountStore] kv write failed (${prefix}):`, err?.message || err)
     }
@@ -371,7 +376,7 @@ export async function writeStoreRecord(prefix, tmpFolder, key, payload, event = 
 
   const hasRemoteKv = isRemoteKvConfigured()
   if (hasRemoteKv) {
-    await remoteKvPut(cacheKey, payload, CACHE_TTL_SEC)
+    await remoteKvPut(cacheKey, payload, ttlSec)
   }
 
   const runtimeCache = await getVercelRuntimeCache()
