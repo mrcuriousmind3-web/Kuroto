@@ -2,15 +2,13 @@
   <img src="public/logo.svg" alt="Kuroto Bunny Logo" width="320" />
 
   <h1>Kuroto</h1>
-  <p><b>Ad-free, open-source HD anime streaming, manga reader &amp; Discord-style social hub — hosted on Railway with Cloudflare backup mirrors &amp; built-in zero-config APIs.</b></p>
+  <p><b>Ad-free, open-source HD anime streaming, manga reader &amp; Discord-style social hub — hosted on Railway with short free Cloudflare Pages &amp; Workers mirrors.</b></p>
 
   <p>
+    <a href="https://kuroto.pages.dev"><b>kuroto.pages.dev</b></a> •
+    <a href="https://kuroto-ani.pages.dev"><b>kuroto-ani.pages.dev</b></a> •
     <a href="https://kuroto-production.up.railway.app"><b>Main (Railway)</b></a> •
-    <a href="https://kuroto-ani.mrcuriousmind3.workers.dev"><b>kuroto-ani</b></a> •
-    <a href="https://kuroto.mrcuriousmind3.workers.dev"><b>CF Mirror 1</b></a> •
-    <a href="https://kuroto-alt.mrcuriousmind3.workers.dev"><b>CF Alt</b></a> •
-    <a href="https://kuroto-watch.mrcuriousmind3.workers.dev"><b>CF Watch</b></a> •
-    <a href="https://kuroto-live.mrcuriousmind3.workers.dev"><b>CF Live</b></a> •
+    <a href="https://kuroto.mrcuriousmind3.workers.dev"><b>CF Mirror</b></a> •
     <a href="https://github.com/mrcuriousmind3-web/Kuroto/releases/latest"><b>Mobile APK</b></a> •
     <a href="https://github.com/mrcuriousmind3-web/Kuroto/releases/tag/tv-v1.0.0"><b>Android TV APK</b></a>
   </p>
@@ -19,7 +17,7 @@
     <img src="https://img.shields.io/badge/Nuxt-4-dc2626?style=flat-square&logo=nuxt&logoColor=white" alt="Nuxt 4" />
     <img src="https://img.shields.io/badge/Vue-3-ef4444?style=flat-square&logo=vuedotjs&logoColor=white" alt="Vue 3" />
     <img src="https://img.shields.io/badge/Railway-Primary-0b0d0e?style=flat-square&logo=railway&logoColor=white" alt="Railway Primary" />
-    <img src="https://img.shields.io/badge/Cloudflare-Mirrors-f38020?style=flat-square&logo=cloudflare&logoColor=white" alt="Cloudflare Mirrors" />
+    <img src="https://img.shields.io/badge/Cloudflare-Pages_&_Workers-f38020?style=flat-square&logo=cloudflare&logoColor=white" alt="Cloudflare Pages & Workers" />
     <img src="https://img.shields.io/badge/Android_&_TV-APKs-dc2626?style=flat-square&logo=android&logoColor=white" alt="Android & TV APKs" />
     <img src="https://img.shields.io/badge/Zero_Ads-Sub_%26_Dub-ef4444?style=flat-square" alt="Zero Ads Sub & Dub" />
   </p>
@@ -29,12 +27,14 @@
 
 ## Live Links & Backup Mirrors
 
-- **Primary Website (Railway)**: https://kuroto-production.up.railway.app
-- **Simple Mirror (`kuroto-ani`)**: https://kuroto-ani.mrcuriousmind3.workers.dev
-- **Alternate Mirror 1 (Cloudflare Workers)**: https://kuroto.mrcuriousmind3.workers.dev
-- **Alternate Mirror 2 (CF Alt)**: https://kuroto-alt.mrcuriousmind3.workers.dev
-- **Alternate Mirror 3 (CF Watch)**: https://kuroto-watch.mrcuriousmind3.workers.dev
-- **Alternate Mirror 4 (CF Live)**: https://kuroto-live.mrcuriousmind3.workers.dev
+- **Short URL 1 (Cloudflare Pages)**: https://kuroto.pages.dev
+- **Short URL 2 (Cloudflare Pages)**: https://kuroto-ani.pages.dev
+- **Primary Backend (Railway)**: https://kuroto-production.up.railway.app
+- **Alternate Mirror 1 (`kuroto-ani`)**: https://kuroto-ani.mrcuriousmind3.workers.dev
+- **Alternate Mirror 2 (`kuroto`)**: https://kuroto.mrcuriousmind3.workers.dev
+- **Alternate Mirror 3 (`kuroto-alt`)**: https://kuroto-alt.mrcuriousmind3.workers.dev
+- **Alternate Mirror 4 (`kuroto-watch`)**: https://kuroto-watch.mrcuriousmind3.workers.dev
+- **Alternate Mirror 5 (`kuroto-live`)**: https://kuroto-live.mrcuriousmind3.workers.dev
 - **Mobile Android APK**: https://github.com/mrcuriousmind3-web/Kuroto/releases/latest
 - **Proprietary Android TV / Google TV APK**: https://github.com/mrcuriousmind3-web/Kuroto/releases/tag/tv-v1.0.0
 
