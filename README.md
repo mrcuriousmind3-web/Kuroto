@@ -6,6 +6,7 @@
 
   <p>
     <a href="https://kuroto-production.up.railway.app"><b>Main (Railway)</b></a> •
+    <a href="https://kuroto-ani.mrcuriousmind3.workers.dev"><b>kuroto-ani</b></a> •
     <a href="https://kuroto.mrcuriousmind3.workers.dev"><b>CF Mirror 1</b></a> •
     <a href="https://kuroto-alt.mrcuriousmind3.workers.dev"><b>CF Alt</b></a> •
     <a href="https://kuroto-watch.mrcuriousmind3.workers.dev"><b>CF Watch</b></a> •
@@ -29,6 +30,7 @@
 ## Live Links & Backup Mirrors
 
 - **Primary Website (Railway)**: https://kuroto-production.up.railway.app
+- **Simple Mirror (`kuroto-ani`)**: https://kuroto-ani.mrcuriousmind3.workers.dev
 - **Alternate Mirror 1 (Cloudflare Workers)**: https://kuroto.mrcuriousmind3.workers.dev
 - **Alternate Mirror 2 (CF Alt)**: https://kuroto-alt.mrcuriousmind3.workers.dev
 - **Alternate Mirror 3 (CF Watch)**: https://kuroto-watch.mrcuriousmind3.workers.dev
@@ -38,7 +40,7 @@
 
 ## Key Features
 
-- **Apple Dark & Light UI + PWA Support**: Lightweight native Dark/Light UI (`manifest.webmanifest` installable on Desktop, Android & iOS) paired with signature Kuroto Bunny theming.
+- **HinataTV & Animetsu-Inspired Cinema UI + PWA Support**: Deep OLED obsidian Dark Mode & crisp Light Mode (`manifest.webmanifest` installable on Desktop, Android & iOS), clean `2:3` poster cards, banner-strip Top Trending sidebar, and lightweight iPad-fast performance.
 - **Zero-Config Built-In Anime & Manga APIs**:
   - **Self-Hosted Player + Multi-Server HD Sub & Dub**: Built-in `FlixCloud` WASM/AES-CBC extractor (`/api/watch/[id]/[ep]`), multi-mirror embeds, Soft-Sub & Hard-Sub tracks, auto-skip intro/outro, and auto-next episode.
   - **Random Anime Roulette (`GET /api/random`)**: Instant discovery for indecisive watchers.
@@ -46,7 +48,7 @@
   - **Built-In Manga Reader (`/api/manga/atsu/*`)**: Fast catalog browse, search, chapters, and CDN reader.
 - **Discord-Like Chat, Friends & Free Profile Customizer (`/chat`, `/profile`)**:
   - Shared persistent **Cloudflare KV** account storage (`kuroto-accounts`) accessible across all mirrors.
-  - Add friends by username, browse the community directory, chat in public channels (`#general-lounge`, `#episode-spoilers`, `#recommendations`, `#manga-club`, `#watch-party`), send 1-on-1 DMs, react with emojis, and join per-episode live comment drawers.
+  - One-click **AniList OAuth** & token sign-in with automatic Kuroto account linking and matching profile color.
   - Customize Discord-style avatar frames, Giorno Giovanna & Josuke Higashikata themes, Retro Windows 98 theme, custom status, and free anime badges.
 - **Ad-Blocked Mobile & 10-Foot Android TV APKs**:
   - Both APKs open **Railway** as the primary host with **automatic failover** across all backup mirrors.
