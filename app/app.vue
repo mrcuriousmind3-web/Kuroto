@@ -4,6 +4,9 @@ import { useAuth } from '~/composables/useAuth'
 import { useThemeMode } from '~/composables/useThemeMode'
 
 const route = useRoute()
+const config = useRuntimeConfig()
+const canonicalBase = String(config.public.siteUrl || 'https://kuroto.pages.dev').replace(/\/+$/, '')
+
 onMounted(() => {
   useAuth().init()
   useThemeMode().initThemeMode()
@@ -45,18 +48,36 @@ const { progress, isLoading } = useLoadingIndicator()
 const customProgress = computed(() => Math.min(100, progress.value * 1.35))
 
 const pageTitle = computed(() => {
-  if (route.path === '/') return 'Kuroto — Stream Anime Free Online'
-  if (route.path === '/anime') return 'Anime - Watch Free on Kuroto'
-  if (route.path === '/manga') return 'Manga - Read Free on Kuroto'
+  if (route.path === '/') return 'Kuroto — Free Anime Streaming & Manga Reader'
+  if (route.path === '/anime') return 'Anime — Watch Free on Kuroto'
+  if (route.path === '/manga') return 'Manga — Read Free on Kuroto'
   const names = {
     '/home': 'Home', '/chat': 'Friends & Chat', '/profile': 'Profile Studio',
     '/watchlist': 'Watchlist', '/settings': 'Settings',
-    '/search': 'Search', '/schedule': 'Schedule', '/continue-watching': 'Continue Watching',
+    '/search': 'Search Anime', '/schedule': 'Airing Schedule', '/continue-watching': 'Continue Watching',
     '/continue-reading': 'Continue Reading', '/terms': 'Terms', '/privacy': 'Privacy', '/source': 'Source Code'
   }
-  return `${names[route.path] || 'Kuroto'} - Kuroto`
+  return `${names[route.path] || 'Kuroto'} — Kuroto`
 })
-useHead(() => ({ title: pageTitle.value, titleTemplate: '%s' }))
+
+const canonicalUrl = computed(() => {
+  const path = route.path && route.path !== '/' ? route.path : ''
+  return `${canonicalBase}${path}`
+})
+
+const isPrivateRoute = computed(() =>
+  route.path === '/callback' || route.path === '/settings' || route.path === '/watchlist'
+)
+
+useHead(() => ({
+  title: pageTitle.value,
+  titleTemplate: '%s',
+  link: [{ rel: 'canonical', href: canonicalUrl.value }],
+  meta: [
+    { property: 'og:url', content: canonicalUrl.value },
+    ...(isPrivateRoute.value ? [{ name: 'robots', content: 'noindex, nofollow' }] : [])
+  ]
+}))
 </script>
 
 <template>

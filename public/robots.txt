@@ -1,2 +1,7 @@
 User-Agent: *
-Disallow:
+Allow: /
+Disallow: /api/auth/
+Disallow: /api/proxy
+Disallow: /callback
+
+Sitemap: https://kuroto.pages.dev/sitemap.xml
