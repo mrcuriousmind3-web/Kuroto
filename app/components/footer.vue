@@ -1,43 +1,32 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import { CONTACT_PERKS_URL } from '~/composables/useProfile'
 
 const config = useRuntimeConfig()
 const currentYear = new Date().getFullYear()
-const backupUrls = computed(() => {
-  const list = Array.isArray(config.public.backupUrls) ? config.public.backupUrls : []
-  if (list.length) return list
-  return [
-    'https://kuroto-production.up.railway.app',
-    'https://kuroto.mrcuriousmind3.workers.dev',
-    'https://kuroto-alt.mrcuriousmind3.workers.dev',
-    'https://kuroto-watch.mrcuriousmind3.workers.dev',
-    'https://kuroto-live.mrcuriousmind3.workers.dev'
-  ]
-})
+const shortUrls = [
+  'https://kuroto.pages.dev',
+  'https://kuroto-ani.pages.dev'
+]
 
 const copiedMirror = ref(false)
 let copyTimer = null
 
 const footerLinks = ref([
-  { label: 'Source Code', action: config.public.restatusUrl || 'https://github.com/mrcuriousmind3-web/Kuroto' },
-  { label: 'Main (Railway)', action: 'https://kuroto-production.up.railway.app' },
-  { label: 'CF Mirror 1', action: 'https://kuroto.mrcuriousmind3.workers.dev' },
-  { label: 'CF Alt', action: 'https://kuroto-alt.mrcuriousmind3.workers.dev' },
-  { label: 'CF Watch', action: 'https://kuroto-watch.mrcuriousmind3.workers.dev' },
-  { label: 'CF Live', action: 'https://kuroto-live.mrcuriousmind3.workers.dev' },
+  { label: 'kuroto.pages.dev', action: 'https://kuroto.pages.dev' },
+  { label: 'kuroto-ani.pages.dev', action: 'https://kuroto-ani.pages.dev' },
+  { label: 'GitHub', action: config.public.restatusUrl || 'https://github.com/mrcuriousmind3-web/Kuroto' },
   { label: 'Profile Studio', action: '/profile' },
   { label: 'Contact for Perks', action: CONTACT_PERKS_URL },
   { label: 'Terms', action: '/terms' },
   { label: 'Privacy', action: '/privacy' },
-  { label: 'Start Page', action: '/' },
   { label: 'API Health', action: '/api/health' }
 ])
 
 async function copyAllMirrors() {
   if (typeof navigator === 'undefined' || !navigator.clipboard) return
   try {
-    await navigator.clipboard.writeText(backupUrls.value.join('\n'))
+    await navigator.clipboard.writeText(shortUrls.join('\n'))
     copiedMirror.value = true
     if (copyTimer) clearTimeout(copyTimer)
     copyTimer = setTimeout(() => { copiedMirror.value = false }, 2200)
@@ -53,7 +42,7 @@ async function copyAllMirrors() {
           <img src="/logo.svg" alt="Kuroto" class="kuroto-logo-dark mb-2 h-10 w-auto sm:h-12">
           <img src="/logo-light.svg" alt="Kuroto" class="kuroto-logo-light mb-2 h-10 w-auto sm:h-12">
           <p class="mt-2.5 text-xs leading-relaxed text-[var(--muted-foreground)] sm:text-sm">
-            Ad-free HD anime streaming &amp; manga reader powered by open-source APIs on Railway with Cloudflare backup mirrors.
+            Ad-free, lightweight HD anime streaming &amp; manga reader built to stay fast on older devices.
           </p>
         </div>
 
@@ -75,9 +64,9 @@ async function copyAllMirrors() {
             type="button"
             @click="copyAllMirrors"
             class="apple-chip cursor-pointer px-3.5 py-2 text-xs font-semibold text-primary"
-            title="Copy Railway + all Cloudflare backup URLs"
+            title="Copy kuroto.pages.dev and kuroto-ani.pages.dev"
           >
-            <span>{{ copiedMirror ? '✓ Copied All Backup URLs' : 'Copy All Backup URLs' }}</span>
+            <span>{{ copiedMirror ? '✓ Copied Short URLs' : 'Copy Short URLs' }}</span>
           </button>
         </div>
       </div>

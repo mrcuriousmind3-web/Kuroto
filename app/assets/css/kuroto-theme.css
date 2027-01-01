@@ -1,6 +1,6 @@
 @theme inline {
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -34,103 +34,103 @@
 }
 
 /* ============================================================================
-   KUROTO CINEMA DESIGN SYSTEM (HINATATV + ANIMETSU + CUPERTINO, IPAD-FAST)
+   KUROTO LUNARX-LITE DESIGN SYSTEM (2 GB RAM OPTIMIZED — ZERO BLUR BLOAT)
    ============================================================================ */
 
 :root,
 html.dark {
-  --radius: 0.9rem;
-  --background: #070709;
-  --foreground: #f4f4f6;
-  --card: #101014;
-  --card-foreground: #f4f4f6;
-  --popover: #14141a;
-  --popover-foreground: #f4f4f6;
+  --radius: 0.75rem;
+  --background: #0d0d0d;
+  --foreground: #fafafa;
+  --card: #171717;
+  --card-foreground: #fafafa;
+  --popover: #171717;
+  --popover-foreground: #fafafa;
   --primary: #ef4444;
   --primary-rgb: 239, 68, 68;
   --primary-foreground: #ffffff;
-  --secondary: rgba(255, 255, 255, 0.08);
-  --secondary-foreground: #f4f4f6;
-  --muted: rgba(255, 255, 255, 0.06);
-  --muted-foreground: #9ca3af;
+  --secondary: #262626;
+  --secondary-foreground: #fafafa;
+  --muted: #1f1f1f;
+  --muted-foreground: #a3a3a3;
   --accent: rgba(239, 68, 68, 0.14);
   --accent-foreground: #fecaca;
-  --destructive: #ff453a;
-  --border: rgba(255, 255, 255, 0.08);
-  --input: rgba(255, 255, 255, 0.07);
+  --destructive: #ef4444;
+  --border: #262626;
+  --input: #1f1f1f;
   --ring: #ef4444;
   --chart-1: #ef4444;
   --chart-2: #dc2626;
   --chart-3: #991b1b;
   --chart-4: #f87171;
   --chart-5: #7f1d1d;
-  --sidebar: #0c0c10;
-  --sidebar-foreground: #f4f4f6;
+  --sidebar: #111111;
+  --sidebar-foreground: #fafafa;
   --sidebar-primary: #ef4444;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: rgba(239, 68, 68, 0.16);
-  --sidebar-accent-foreground: #f4f4f6;
-  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: #262626;
   --sidebar-ring: #ef4444;
 
-  --apple-canvas-elevated: #101014;
-  --apple-surface: #101014;
-  --apple-surface-strong: rgba(12, 12, 16, 0.88);
-  --apple-surface-subtle: #15151b;
-  --apple-fill: rgba(255, 255, 255, 0.07);
-  --apple-fill-hover: rgba(255, 255, 255, 0.12);
-  --apple-chip: #181820;
-  --apple-shadow: 0 10px 28px -10px rgba(0, 0, 0, 0.65);
-  --apple-shadow-popover: 0 18px 46px -12px rgba(0, 0, 0, 0.8);
-  --apple-specular: inset 0 1px 0 rgba(255, 255, 255, 0.07);
-  --apple-scrim-strong: rgba(7, 7, 9, 0.92);
+  --apple-canvas-elevated: #171717;
+  --apple-surface: #141414;
+  --apple-surface-strong: #0d0d0d;
+  --apple-surface-subtle: #1c1c1c;
+  --apple-fill: #222222;
+  --apple-fill-hover: #2a2a2a;
+  --apple-chip: #1c1c1c;
+  --apple-shadow: none;
+  --apple-shadow-popover: 0 12px 28px rgba(0, 0, 0, 0.65);
+  --apple-specular: none;
+  --apple-scrim-strong: #0d0d0d;
 }
 
 html.light {
-  --radius: 0.9rem;
-  --background: #f4f4f7;
-  --foreground: #111115;
+  --radius: 0.75rem;
+  --background: #f5f5f5;
+  --foreground: #0a0a0a;
   --card: #ffffff;
-  --card-foreground: #111115;
+  --card-foreground: #0a0a0a;
   --popover: #ffffff;
-  --popover-foreground: #111115;
+  --popover-foreground: #0a0a0a;
   --primary: #dc2626;
   --primary-rgb: 220, 38, 38;
   --primary-foreground: #ffffff;
-  --secondary: rgba(17, 17, 21, 0.06);
-  --secondary-foreground: #111115;
-  --muted: rgba(17, 17, 21, 0.05);
-  --muted-foreground: #5f6368;
-  --accent: rgba(220, 38, 38, 0.09);
+  --secondary: #ebebeb;
+  --secondary-foreground: #0a0a0a;
+  --muted: #f0f0f0;
+  --muted-foreground: #525252;
+  --accent: rgba(220, 38, 38, 0.10);
   --accent-foreground: #b91c1c;
-  --destructive: #ff3b30;
-  --border: rgba(17, 17, 21, 0.09);
-  --input: rgba(17, 17, 21, 0.06);
+  --destructive: #dc2626;
+  --border: #e5e5e5;
+  --input: #f0f0f0;
   --ring: #dc2626;
   --sidebar: #ffffff;
-  --sidebar-foreground: #111115;
+  --sidebar-foreground: #0a0a0a;
   --sidebar-primary: #dc2626;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: rgba(220, 38, 38, 0.10);
-  --sidebar-accent-foreground: #111115;
-  --sidebar-border: rgba(17, 17, 21, 0.09);
+  --sidebar-accent-foreground: #0a0a0a;
+  --sidebar-border: #e5e5e5;
   --sidebar-ring: #dc2626;
 
   --apple-canvas-elevated: #ffffff;
   --apple-surface: #ffffff;
-  --apple-surface-strong: rgba(255, 255, 255, 0.92);
-  --apple-surface-subtle: #f7f7fa;
-  --apple-fill: rgba(17, 17, 21, 0.06);
-  --apple-fill-hover: rgba(17, 17, 21, 0.11);
-  --apple-chip: #f2f2f6;
-  --apple-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.10), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --apple-shadow-popover: 0 16px 40px -10px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.05);
-  --apple-specular: inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  --apple-scrim-strong: rgba(244, 244, 247, 0.95);
+  --apple-surface-strong: #ffffff;
+  --apple-surface-subtle: #f7f7f7;
+  --apple-fill: #efefef;
+  --apple-fill-hover: #e5e5e5;
+  --apple-chip: #f2f2f2;
+  --apple-shadow: none;
+  --apple-shadow-popover: 0 10px 24px rgba(0, 0, 0, 0.12);
+  --apple-specular: none;
+  --apple-scrim-strong: #f5f5f5;
 }
 
 :focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--primary) 65%, transparent) !important;
+  outline: 2px solid var(--primary) !important;
   outline-offset: 2px;
 }
 
@@ -146,11 +146,17 @@ html.light {
   }
 }
 
-/* Split-weight editorial section heading (HinataTV style) */
+/* Split-weight editorial section heading */
 .kuroto-heading-light {
   font-weight: 400;
   color: var(--muted-foreground);
   letter-spacing: -0.02em;
+}
+
+/* Performance helper for 2 GB RAM devices: defer offscreen paint */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
 }
 
 /* Adaptive Light/Dark Wordmark SVG Swap */
@@ -170,14 +176,12 @@ html.light img.kuroto-logo-dark {
 }
 
 /* ============================================================================
-   LIGHTWEIGHT SURFACES & CONTROLS (GPU-FAST, SINGLE BLUR TOPBAR ONLY)
+   SOLID HAIRLINE SURFACES (NO BACKDROP-FILTER — FAST ON 2 GB RAM DEVICES)
    ============================================================================ */
 
 .kuroto-topbar {
   background: var(--apple-surface-strong);
   border-bottom: 1px solid var(--border);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
 }
 
 .apple-sheet,
@@ -185,28 +189,26 @@ html.light img.kuroto-logo-dark {
   background: var(--apple-surface) !important;
   color: var(--foreground);
   border: 1px solid var(--border) !important;
-  box-shadow: var(--apple-specular), var(--apple-shadow) !important;
 }
 
 .apple-popover {
   background: var(--popover) !important;
   color: var(--popover-foreground);
   border: 1px solid var(--border) !important;
-  box-shadow: var(--apple-specular), var(--apple-shadow-popover) !important;
+  box-shadow: var(--apple-shadow-popover) !important;
 }
 
 .apple-pill {
   background: var(--apple-surface-subtle);
   color: var(--foreground);
   border: 1px solid var(--border);
-  box-shadow: var(--apple-specular);
   border-radius: 9999px;
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
 }
 
 .apple-pill:hover {
   background: var(--apple-fill-hover);
-  border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+  border-color: var(--primary);
 }
 
 .apple-inset {
@@ -219,8 +221,8 @@ html.light img.kuroto-logo-dark {
   background: var(--apple-fill);
   color: var(--foreground);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
+  border-radius: 12px;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
 }
 
 .apple-input::placeholder {
@@ -230,14 +232,13 @@ html.light img.kuroto-logo-dark {
 .apple-input:focus {
   background: var(--apple-surface);
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
   outline: none;
 }
 
 .apple-segmented {
   display: inline-flex;
   align-items: center;
-  padding: 3px;
+  padding: 2px;
   border-radius: 9999px;
   background: var(--apple-fill);
   border: 1px solid var(--border);
@@ -249,14 +250,13 @@ html.light img.kuroto-logo-dark {
   font-size: 12px;
   font-weight: 600;
   color: var(--muted-foreground);
-  transition: background-color 0.18s ease, color 0.18s ease;
+  transition: background-color 0.14s ease, color 0.14s ease;
   cursor: pointer;
 }
 
 .apple-segment.is-active {
   background: var(--apple-surface);
   color: var(--foreground);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22);
 }
 
 .apple-chip {
@@ -270,11 +270,11 @@ html.light img.kuroto-logo-dark {
   padding: 4px 12px;
   font-size: 12px;
   font-weight: 600;
-  transition: border-color 0.15s ease, color 0.15s ease;
+  transition: border-color 0.14s ease, color 0.14s ease;
 }
 
 .apple-chip:hover {
-  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+  border-color: var(--primary);
   color: var(--primary);
 }
 
@@ -287,17 +287,11 @@ html.light img.kuroto-logo-dark {
   background: var(--primary);
   color: #ffffff;
   font-weight: 600;
-  box-shadow: 0 6px 18px -6px rgba(var(--primary-rgb), 0.52);
-  transition: filter 0.15s ease, transform 0.15s ease;
+  transition: opacity 0.14s ease;
 }
 
 .apple-btn-primary:hover:not(:disabled) {
-  filter: brightness(1.08);
-  transform: translateY(-1px);
-}
-
-.apple-btn-primary:active:not(:disabled) {
-  transform: scale(0.97);
+  opacity: 0.92;
 }
 
 .apple-btn-secondary {
@@ -310,12 +304,12 @@ html.light img.kuroto-logo-dark {
   color: var(--foreground);
   border: 1px solid var(--border);
   font-weight: 600;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
 }
 
 .apple-btn-secondary:hover:not(:disabled) {
   background: var(--apple-fill-hover);
-  border-color: color-mix(in srgb, var(--primary) 35%, var(--border));
+  border-color: var(--primary);
 }
 
 .bg-card-background {
@@ -325,7 +319,7 @@ html.light img.kuroto-logo-dark {
 }
 
 .clearart-shadow {
-  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.72));
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.7));
 }
 
 input,
@@ -340,8 +334,8 @@ option {
 }
 
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -349,22 +343,19 @@ option {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(var(--primary-rgb), 0.32);
+  background: #333333;
   border-radius: 9999px;
-  border: 1px solid transparent;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(var(--primary-rgb), 0.6);
+  background: var(--primary);
 }
 
-@keyframes shimmer {
-  to { transform: translate(100%); }
-}
-
-@keyframes menu-item-in {
-  0% { opacity: 0; transform: translateY(-4px); }
-  to { opacity: 1; transform: translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @keyframes fadeIn {
@@ -373,7 +364,7 @@ option {
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.3s ease-out both;
+  animation: fadeIn 0.2s ease-out both;
 }
 
 .no-scrollbar {
