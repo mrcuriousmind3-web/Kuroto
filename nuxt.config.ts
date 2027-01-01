@@ -62,6 +62,7 @@ export default defineNuxtConfig({
         { type: 'application/ld+json', innerHTML: jsonLdSchema }
       ],
       meta: [
+        { name: 'google-site-verification', content: 'FSUWOqGqCMHTGRzcEGbLHiscYFCcILSe1eu13NF-aO8' },
         { name: 'robots', content: 'index, follow, max-image-preview:large' },
         { name: 'theme-color', content: '#0d0d0d' },
         { name: 'application-name', content: 'Kuroto' },
